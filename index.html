@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mijn voeding</title>
+<meta name="description" content="Eenvoudige voedings- en calorieëntracker met barcodescanner, maaltijden, koelkast, boodschappenlijst en gewicht.">
+<meta name="theme-color" content="#0e5a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Voeding">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Mijn voeding<span class="status" id="status">Bewaard op dit toestel</span></h1>
+  <button class="icon-btn" id="btnCal" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="8.5" cy="14.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor"/></svg></button>
+  <button class="icon-btn" id="btnGoals" aria-label="Mijn doelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
+</div></header>
+
+<div id="view"><p class="wrap" style="padding-top:24px">App laden…</p></div>
+
+<div class="selbar hid" id="selbar"><div class="wrap">
+  <b id="selCount">0 geselecteerd</b>
+  <div class="selbtns">
+    <button class="btn" id="selCopy">Kopiëren</button>
+    <button class="btn" id="selMove">Verplaatsen</button>
+    <button class="btn" id="selMeal">Als maaltijd</button>
+    <button class="btn danger" id="selDel">Verwijderen</button>
+    <button class="btn" id="selCancel">Klaar</button>
+  </div>
+</div></div>
+
+<nav class="tabs" aria-label="Tabbladen"><div class="wrap">
+  <button data-tab="dag" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Dag</button>
+  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Week</button>
+  <button data-tab="lichaam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10.5l1.5-2"/></svg>Lichaam</button>
+  <button data-tab="koelkast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12M9 6v2M9 13v3"/></svg>Koelkast</button>
+  <button data-tab="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Meer</button>
+</div></nav>
+
+<dialog id="dlg"><div class="sh" id="sh"></div></dialog>
+<div class="toast hid" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn"></button></div>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

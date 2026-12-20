@@ -1,0 +1,55 @@
+# Mijn voeding
+
+Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beginscherm van je telefoon en gebruikt hem als een gewone app.
+
+**Wat hij kan**
+
+- Calorieën, eiwit, koolhydraten, vet en vezels per dag en per dagdeel, met een weekbudget dat meegroeit.
+- Barcode scannen met de camera. Onbekende producten worden opgezocht in [Open Food Facts](https://world.openfoodfacts.org).
+- Toevoegen via Recent, Vaak gebruikt en Mijn maaltijden. Meerdere producten tegelijk aanvinken.
+- Waarden per 100 g, eigen porties (bijvoorbeeld 1 eetlepel = 15 g) en het merk bij elk product.
+- Items selecteren en in één keer kopiëren of verplaatsen naar één of meer dagen.
+- Een kalender met groene en rode bolletjes, plus een weekevaluatie met verbeterpunten.
+- Doelen berekend uit geslacht, leeftijd, lengte, gewicht en hoe actief je bent. De macro's stel je in procenten in (samen 100%) en de app controleert of ze haalbaar zijn.
+- Gewicht en lichaamsafmetingen met een grafiek, weekgemiddelden en advies.
+- Koelkast met snack- en receptsuggesties, en een boodschappenlijst.
+- Water bijhouden, snel calorieën invullen, een back-up maken en werken zonder internet.
+
+Alles wordt bewaard op je eigen toestel. Wil je dat je telefoon en computer hetzelfde laten zien? Volg dan stap 3.
+
+## 1. Online zetten (gratis, met GitHub Pages)
+
+1. Open deze repository op github.com en ga naar **Settings → Pages**.
+2. Kies bij **Source** de optie **Deploy from a branch**, bij **Branch** `main` en de map `/ (root)`, en klik op **Save**.
+3. Wacht 1 à 2 minuten. Bovenaan verschijnt je adres, bijvoorbeeld `https://jouwnaam.github.io/mijn-voeding/`.
+
+## 2. Op je telefoon zetten
+
+- **iPhone:** open het adres in **Safari**, tik op het Deel-icoon en kies **Zet op beginscherm**.
+- **Android:** open het adres in **Chrome**, tik op ⋮ en kies **App installeren** (of **Toevoegen aan startscherm**).
+
+De eerste keer dat je scant, vraagt de app of hij de camera mag gebruiken: kies **Toestaan**.
+
+## 3. Telefoon en computer gelijk houden (optioneel, gratis)
+
+1. Maak een gratis account aan op [supabase.com](https://supabase.com) en klik op **New project**. Kies een naam en een wachtwoord, en als regio iets in Europa.
+2. Open in je project **SQL Editor**. Plak de code uit `supabase.sql` (die staat ook in de app, onder Meer → Synchroniseren en back-up) en klik op **Run**.
+3. Ga naar **Project Settings → API** (of **Connect**). Kopieer de **Project URL** en de publieke sleutel (**anon** of **publishable**). Gebruik nooit de *service_role*- of *secret*-sleutel.
+4. Ga naar **Authentication → URL Configuration** en zet je app-adres uit stap 1 bij **Site URL**.
+5. Open in de app **Meer → Synchroniseren en back-up**. Plak de URL en de sleutel, tik op **Koppelen**, en daarna op **Account aanmaken**. Bevestig je e-mailadres via de mail die je krijgt.
+6. Doe op je andere toestel hetzelfde, maar tik daar op **Inloggen** met hetzelfde e-mailadres en wachtwoord.
+
+## Een nieuwe versie
+
+Verhoog in `sw.js` het versienummer (`mijn-voeding-v1` → `mijn-voeding-v2`). Daarna krijgt iedereen de nieuwe versie de volgende keer dat de app opent.
+
+## Bestanden
+
+| Bestand | Wat erin staat |
+|---|---|
+| `index.html`, `style.css` | De pagina en het uiterlijk |
+| `data.js` | Standaardproducten, recepten en vaste instellingen |
+| `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
+| `app.js` | Alle schermen en knoppen |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installeren als app en werken zonder internet |
+| `vendor/` | Barcodelezer (ZXing) en Supabase-koppeling |
