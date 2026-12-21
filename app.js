@@ -1428,7 +1428,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=13;
+const APPV=14;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));

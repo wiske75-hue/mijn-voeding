@@ -225,7 +225,7 @@ const FIXED=['olie','honing','mayo'];
 /* Wat niet samengaat in een sjabloon */
 const NOGO=[['pinda','tomaat'],['pinda','komkommer'],['honing','cottage'],['tonijn','avocado'],['zalm','pasta']];
 
-const SLOTS=[['o','Ontbijt'],['l','Lunch'],['d','Diner'],['t','Tussendoor']];
+const SLOTS=[['o','Ontbijt'],['l','Lunch'],['d','Diner'],['t','Tussendoortje']];
 const DAYS=['zo','ma','di','wo','do','vr','za'];
 const DAYL=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
 const MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
