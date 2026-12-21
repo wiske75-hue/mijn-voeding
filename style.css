@@ -903,3 +903,23 @@ main.wrap>.card+.card,main.wrap>section+section{margin-top:14px}
 @media (prefers-reduced-motion:no-preference){.wchip.splash{animation:splash .8s ease-out}.wchip.splash svg{animation:drip .8s ease-out}}
 @keyframes splash{0%{box-shadow:0 0 0 0 rgba(127,180,236,.6)}100%{box-shadow:0 0 0 14px rgba(127,180,236,0)}}
 @keyframes drip{30%{transform:translateY(-3px) scale(1.2)}}
+
+/* trainingsdag */
+.trcard{padding:18px 18px 14px}
+.trh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.trh h3{margin:0;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.2}
+.trh h3 small{display:block;font-family:Manrope,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:2px}
+.trh .sico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--accsoft);color:var(--acct);flex:none}
+.trh .sico svg{width:21px;height:21px}
+.trt{margin:0 0 10px}
+.trrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.trrow>b{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acct);padding-top:3px}
+.trrow p{margin:0;font-size:14.5px;line-height:1.45;font-weight:600}
+.trrow small{display:block;color:var(--mut);font-size:13px;margin-top:4px;line-height:1.4}
+.trmore{border-top:1px solid var(--line);padding-top:8px}
+.trmore summary{list-style:none;cursor:pointer;font-weight:700;font-size:14px;color:var(--acct);display:flex;align-items:center;gap:6px;padding:4px 0}
+.trmore summary::-webkit-details-marker{display:none}
+.trmore summary svg{width:16px;height:16px;transition:transform .2s}
+.trmore[open] summary svg{transform:rotate(180deg)}
+.trmore ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.trmore li{margin:4px 0}

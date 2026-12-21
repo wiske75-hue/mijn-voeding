@@ -66,7 +66,7 @@ const goals=()=>{const s=S.settings.main||{},g={...DEF,...s,cyc:{...DEF.cyc,...(
 const trDef=k=>{const tr=goals().train;return tr.days.includes(pk(k).getDay())?'train':'rest'};
 const dayType=k=>{if(!goals().train.on)return 'rest';const d=S.days[k];return d&&d.dt?d.dt:trDef(k)};
 function gDay(k){const g=goals();if(dayType(k)!=='train')return g;const ex=+g.train.extra||250;return {...g,kcal:g.kcal+ex,c:g.c+ex/4,isTrain:true,ex}}
-const keepDay=d=>(d.recDone&&d.recDone.length)||(d.water&&d.water.length)||d.dt;
+const keepDay=d=>(d.recDone&&d.recDone.length)||(d.water&&d.water.length)||d.dt||d.tt;
 const quiz=()=>goals().quiz||{};
 const saveSet=o=>put('settings','main',{...(S.settings.main||{}),...o});
 const fixP=p=>{const por=(p.por&&p.por.length?p.por:[{n:'100 g',g:100}]);return {brand:'',cat:'overig',tags:[],...p,vz:+p.vz||0,por}};
@@ -383,7 +383,7 @@ function viewDay(){
    '<button class="wkline" data-budget aria-label="Weekbudget openen"><span>Week</span><span class="bbar'+(wo?' over':'')+'"><i class="eat" style="width:'+Math.min(100,eat/wb*100)+'%"></i><i class="plan" style="width:'+Math.max(0,Math.min(100-eat/wb*100,plan/wb*100))+'%"></i></span><span class="v">'+(wo?n0(eat+plan-wb)+' kcal te veel':'nog '+n0(wb-eat-plan)+' kcal')+'</span>'+(rh?'<span class="wk2">'+esc(rh)+'</span>':'')+'</button></div>'+
    (chips?'<div class="hchips">'+chips+'</div>':'')+
   '</div></section>'+
-  '<main class="wrap">'+tour+slots+(selOn||!empty.length?'':quickCard(k,empty))+
+  '<main class="wrap">'+tour+trainCard(k,t)+slots+(selOn||!empty.length?'':quickCard(k,empty))+
   (selOn?'':(()=>{const notes=[k===td&&bkDue()?'<button class="mrow2" data-bkdo><span class="ico new">'+I.dl+'</span><span class="tx">Tijd voor een back-up?<small>'+(lastBk()?'Je laatste was '+agoTxt(lastBk()):'Je hebt er nog geen')+' · tik om er nu een te maken</small></span><span class="chev">'+I.r+'</span></button>':'',
      rv?'<button class="mrow2" data-review="'+rv+'"><span class="ico new">'+I.spark+'</span><span class="tx">Je weekoverzicht staat klaar<small>Week van '+esc(nice(rv))+'</small></span><span class="chev">'+I.r+'</span></button>':'',insTeaser()].filter(Boolean),more=notes.length-1;
     return '<div class="mini">'+(notes[0]||'')+'<details><summary class="mrow2"><span class="ico">'+I.bolt+'</span><span class="tx">Meer voor deze dag<small>'+(more>0?more+(more===1?' melding':' meldingen')+' · ':'')+ins.length+' tips</small></span><span class="chev">'+I.down+'</span></summary>'+notes.slice(1).join('')+'<ul>'+ins.map(x=>'<li><span>'+esc(x)+'</span></li>').join('')+'</ul></details></div>'})())+'</main>';
@@ -1375,7 +1375,7 @@ function viewIdeas(){
   let i=0;const q=goals().quiz;
   return '<section class="hero"><div class="wrap">'+isegHTML()+'<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>Waar heb je zin in?<small>'+(rem.kcal>0?'nog '+n0(rem.kcal)+' kcal over':'je zit op je doel')+' · '+esc(nice(k))+'</small></h2><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
   '<div class="big2"><button data-want="snack" class="'+(st.want==='snack'?'sel':'')+'">Snack<small>klein tussendoortje</small></button><button data-want="maaltijd" class="'+(st.want==='maaltijd'?'sel':'')+'">Maaltijd<small>ontbijt, lunch of diner</small></button></div>'+
-  '<div class="chips scroll">'+[['','Alles'],['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
+  '<div class="chips scroll">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" data-fridgeopen>Mijn koelkast · '+fr.length+'</button>'+(ci?'<button class="cyc" data-cycinfo><i style="background:'+ci.P.kleur+'"></i>'+ci.P.n+'</button>':'')+'</div></div></section>'+
   '<main class="wrap">'+(q?'':'<button class="banner" data-quiz>'+I.spark+'<span>Doe de korte quiz, dan worden de ideeën persoonlijker</span>'+I.r+'</button>')+
   (()=>{const L=canMake();if(!L.length)return '';const nA=L.filter(x=>x.hv.all).length;
@@ -1453,7 +1453,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=15;
+const APPV=16;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2362,6 +2362,34 @@ function bindRec(){
   fillRecList();
 }
 
+/* ---------- Trainingsdag: wat eet je best voor en na krachttraining ---------- */
+const TT={o:['ochtend','Ochtend'],m:['middag','Middag'],a:['avond','Avond']};
+const r5=x=>Math.round(x/5)*5;
+function trainPlan(k){
+  const g=goals(),w=+g.w||70,tt=(S.days[k]&&S.days[k].tt)||g.train.tt||'a';
+  const pre={c:Math.min(60,Math.max(25,r5(w*.6))),p:20},post={p:Math.min(40,Math.max(20,r5(w*.4))),c:Math.min(70,Math.max(30,r5(w*.8)))};
+  const when={o:{pre:'Licht ontbijt 1 à 2 uur ervoor, of iets kleins 30–60 min ervoor',post:'Je ontbijt of lunch na de training',preS:'o',postS:'l'},
+    m:{pre:'Je lunch, 2 à 3 uur ervoor',post:'Een eiwitrijk tussendoortje meteen erna',preS:'l',postS:'t'},
+    a:{pre:'Een tussendoortje rond 16 uur, 1 à 2 uur ervoor',post:'Je avondeten na de training',preS:'t',postS:'d'}}[tt];
+  return {g,w,tt,pre,post,when,day:r5(w*1.6),perMeal:Math.min(40,Math.max(20,r5(w*.4)))};
+}
+function trainCard(k,t){
+  const g=gDay(k);if(!g.isTrain||k<today())return '';
+  const P=trainPlan(k),open=st.trOpen,ci=cycInfo(k),pLeft=Math.max(0,g.p-t.p);
+  const tips=[];
+  if(g.p<P.day-5)tips.push('Voor spierbehoud en -opbouw is ±1,6 g eiwit per kilo een goed minimum: voor jou ±'+P.day+' g per dag. Je eiwitdoel staat nu op '+n0(g.p)+' g; dat kan je bij Mijn doelen verhogen.');
+  tips.push('Verdeel je eiwit over 4 momenten van ±'+P.perMeal+' g. Je spieren gebruiken het zo beter dan in één grote maaltijd.');
+  tips.push('Drink ±500 ml in de 2 uur voor je training en drink tijdens het sporten regelmatig een slok.');
+  if(ci&&ci.ph==='lut')tips.push('Je zit in je luteale fase: je verbruikt iets meer en hebt vaak meer honger. Een extra eiwitrijk tussendoortje past goed.');
+  if(ci&&ci.ph==='men')tips.push('Tijdens je menstruatie mag je training lichter. Eet ijzerrijk (rood vlees, linzen, spinazie) samen met vitamine C.');
+  if(ci&&(ci.ph==='fol'||ci.ph==='ov'))tips.push('In deze fase heb je vaak de meeste kracht: een goed moment om zwaarder te trainen.');
+  return '<section class="card trcard"><div class="trh"><span class="sico">'+I.dumb+'</span><h3>Trainingsdag<small>Krachttraining · nog '+n0(pLeft)+' g eiwit vandaag</small></h3></div>'+
+   '<div class="seg trt" role="group" aria-label="Wanneer train je?">'+Object.entries(TT).map(([x,[,n]])=>'<button data-trtime="'+x+'" class="'+(P.tt===x?'sel':'')+'" aria-pressed="'+(P.tt===x)+'">'+n+'</button>').join('')+'</div>'+
+   '<div class="trrow"><b>Voor</b><div><p>'+P.when.pre+': ±'+P.pre.c+' g koolhydraten en ±'+P.pre.p+' g eiwit, met weinig vet en vezels zodat het licht ligt.</p><small>Bv. banaan met rijstwafels, boterham met honing, witte rijst met kip.</small></div><button class="btn sm" data-trideas="voor">Ideeën</button></div>'+
+   '<div class="trrow"><b>Na</b><div><p>'+P.when.post+' (binnen ±2 uur): ±'+P.post.p+' g eiwit en ±'+P.post.c+' g koolhydraten om aan te vullen.</p><small>Bv. kwark met banaan en granola, kip of zalm met aardappel, omelet met een boterham.</small></div><button class="btn sm" data-trideas="na">Ideeën</button></div>'+
+   '<details class="trmore"'+(open?' open':'')+'><summary>Meer tips voor vandaag'+I.down+'</summary><ul>'+tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="note">Algemene richtlijnen voor gezonde volwassenen die aan krachttraining doen. Heb je een medische aandoening, overleg dan met een diëtist.</p></details></section>';
+}
+
 /* ---------- Coach-rapport voor AI: anoniem, op je klembord ---------- */
 function coachReport(N){
   const g=goals(),q=quiz(),to=addD(today(),-1),from=addD(to,-(N-1)),days=[];
@@ -2682,6 +2710,7 @@ const RICO={
 };
 
 /* ---------- Klikken ---------- */
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('trmore'))st.trOpen=e.target.open},true);
 document.addEventListener('change',e=>{if(e.target.id==='shopFr'){saveSet({shopFridge:e.target.checked});haveC=null;toast(e.target.checked?'Afgevinkte boodschappen komen voortaan in je koelkast':'Afgevinkte boodschappen blijven uit je koelkast');render()}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.closest('#sh'))return;
@@ -2744,6 +2773,8 @@ document.addEventListener('click',e=>{
   if(d.mood!=null){st.mood=d.mood;render();return}
   if('fridgeopen' in d){openFridge();return}
   if('coachrep' in d){openCoachRep(14);return}
+  if(d.trtime){const k=st.date,cur=S.days[k]||{items:[]};put('days',k,{...cur,items:cur.items||[],tt:d.trtime});const tr=goals().train;saveSet({train:{...tr,tt:d.trtime}});return}
+  if(d.trideas){st.tab='ideeen';st.iseg='ideeen';st.mood=d.trideas;st.want=null;render();scrollTo(0,0);return}
   if('rcan' in d){st.rcan=!st.rcan;render();return}
   if(d.sug){addSug(+d.sug);return}
   if(d.sugshop){const s=sugCache[+d.sugshop];if(s){s.miss.forEach(x=>shopAdd({text:x.name,pid:x.id,note:s.base||s.name}));toast(nItems(s.miss.length)+' op je boodschappenlijst','Bekijk',()=>{st.tab='lijst';render();scrollTo(0,0)})}return}

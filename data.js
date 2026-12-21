@@ -200,10 +200,43 @@ const RECIPES=[
 ['Linzensalade met tomaat en komkommer','maaltijd','hartig licht',10,[['linzen',150],['tomaat',100],['komkommer',100],['olie',5]]],
 ['Quinoabowl met kikkererwten en avocado','maaltijd','hartig licht',20,[['quinoa',60],['kikker',120],['avocado',70],['spinazie',50]]],
 ['Zalm met broccoli en zilvervliesrijst','maaltijd','hartig warm',25,[['zalm',125],['broccoli',150],['rijst',60]]],
-['Kip met zoete aardappel en broccoli','maaltijd','hartig warm',30,[['kip',125],['zoeteaard',200],['broccoli',150],['olie',5]]],
+['Kip met zoete aardappel en broccoli','maaltijd','hartig warm na',30,[['kip',125],['zoeteaard',200],['broccoli',150],['olie',5]]],
 ['Tofu-roerbak met broccoli en rijst','maaltijd','hartig warm',20,[['tofu',150],['broccoli',150],['rijst',60],['olie',5]]],
 ['Volkoren pasta met gehakt en tomatensaus','maaltijd','hartig warm',25,[['pasta',75],['gehakt',100],['tomaat',200],['spinazie',50]]],
-['Chili met bonen en rijst','maaltijd','hartig warm',30,[['gehakt',100],['bonen',125],['paprika',100],['rijst',60]]]
+['Chili met bonen en rijst','maaltijd','hartig warm',30,[['gehakt',100],['bonen',125],['paprika',100],['rijst',60]]],
+/* extra ideeën */
+['Griekse yoghurt met mango en pistache','snack','zoet licht snel',3,[['griekse',150],['mango',100],['pistache',10]]],
+['Skyr met kiwi en lijnzaad','snack','zoet licht snel',3,[['skyr',150],['kiwi',100],['lijnzaad',10]]],
+['Cottage cheese met ananas','snack','zoet licht snel na',3,[['cottage',150],['ananas',100]]],
+['Peer met walnoten','snack','zoet snel',2,[['peer',150],['walnoot',15]]],
+['Chiapudding met frambozen','snack','zoet licht',5,[['chia',20],['melk',200],['framboos',75]]],
+['Edamame met een snufje zout','snack','hartig licht snel',5,[['edamame',125]]],
+['Druiven met jonge kaas','snack','zoet snel',2,[['druiven',100],['kaas',30]]],
+['Boterham met avocado en ei','maaltijd','hartig snel',10,[['brood',70],['avocado',50],['ei',55]]],
+['Havermoutpannenkoekjes met banaan','maaltijd','zoet warm',15,[['havermout',40],['ei',110],['banaan',100],['skyr',100]]],
+['Shakshuka met ei en paprika','maaltijd','hartig warm',25,[['ei',110],['passata',200],['paprika',100],['ui',50],['olie',5],['brood',35]]],
+['Couscous met feta, komkommer en tomaat','maaltijd','hartig licht',15,[['couscous',60],['feta',50],['komkommer',100],['tomaat',100],['kikker',80]]],
+['Bulgur met kipdij en courgette','maaltijd','hartig warm',25,[['bulgur',60],['kipdij',125],['courgette',150],['olie',5]]],
+['Rodelinzensoep met wortel en kokos','maaltijd','hartig warm',30,[['rodelinzen',60],['wortel',100],['ui',50],['kokosmelk',50]]],
+['Kabeljauw met aardappel en spinazie','maaltijd','hartig warm',25,[['kabeljauw',150],['aardappel',200],['spinazie',150],['olie',5]]],
+['Noedels met garnalen en paksoi','maaltijd','hartig warm snel',15,[['noedels',60],['garnaal',125],['paksoi',150],['sojasaus',10]]],
+['Gnocchi met pesto, tomaat en mozzarella','maaltijd','hartig warm snel',15,[['gnocchi',200],['pesto',15],['tomaat',150],['mozza',60]]],
+['Biefstuk met aardappel en sperziebonen','maaltijd','hartig warm na',25,[['biefstuk',150],['aardappel',250],['sperzie',150],['olie',5]]],
+['Tempeh met rijst en edamame','maaltijd','hartig warm na',20,[['tempeh',125],['rijst',60],['edamame',75],['sojasaus',10]]],
+/* voor de training: vooral koolhydraten, wat eiwit, weinig vet en vezels */
+['Rijstwafels met banaan en honing','snack','zoet snel voor',3,[['rijstwafel',24],['banaan',100],['honing',10]]],
+['Boterham met banaan en honing','snack','zoet snel voor',3,[['brood',35],['banaan',100],['honing',10]]],
+['Dadels met skyr','snack','zoet snel voor',2,[['dadels',30],['skyr',150]]],
+['Banaan en een glas melk','snack','zoet snel voor',1,[['banaan',120],['melk',250]]],
+['Stokbrood met kalkoen en tomaat','maaltijd','hartig snel voor',5,[['stokbrood',80],['kalkoen',60],['tomaat',100]]],
+['Witte rijst met kip en paprika','maaltijd','hartig warm voor',20,[['rijstwit',70],['kip',100],['paprika',100]]],
+/* na de training: veel eiwit plus koolhydraten om aan te vullen */
+['Kwark met banaan en granola','snack','zoet snel na',3,[['kwark',250],['banaan',100],['granola',30]]],
+['Skyr met bessen en havermout','snack','zoet snel na',3,[['skyr',200],['bessen',100],['havermout',30]]],
+['Wrap met kalkoen en hummus','maaltijd','hartig snel na',5,[['wrap',60],['kalkoen',100],['hummus',30],['sla',30]]],
+['Omelet met kalkoen en een boterham','maaltijd','hartig warm snel na',10,[['ei',165],['kalkoen',50],['brood',70],['tomaat',100]]],
+['Pasta met kip, pesto en spinazie','maaltijd','hartig warm na',20,[['pasta',75],['kip',125],['pesto',15],['spinazie',75]]],
+['Zalm met zoete aardappel en sperziebonen','maaltijd','hartig warm na',30,[['zalm',125],['zoeteaard',200],['sperzie',150]]]
 ].map(([name,type,moods,min,ing])=>({name,type,moods:moods.split(' '),min,ing}));
 
 /* Sjablonen voor "maak het met wat je in huis hebt": alleen combinaties die bij elkaar passen.
