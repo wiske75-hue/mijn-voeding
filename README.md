@@ -18,6 +18,11 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Kleuren die vertellen hoe het gaat: groen met ✓ als je eiwit of vezels haalt, een koraal stuk als je te veel vet of koolhydraten at, en een groene ring als je bijna op je caloriedoel zit. Bolletjes per dag en een overzicht "Doelen per dag" in Week.
 - Eén coachregel onder de ring met wat nog past vandaag, en een klein feestje als je een doel haalt.
 - Back-up: maak met één tik een back-upbestand (komt bij Downloads), exporteer je dagboek, dagtotalen en metingen naar Excel, en zet een back-up terug (samenvoegen of vervangen, met ongedaan maken). Na 14 dagen zonder back-up krijg je een zachte herinnering.
+- Water: tik op het waterknopje voor 250, 330, 500 of 750 ml, je eigen hoeveelheden of een eigen getal. Het kleine ＋ voegt meteen je meest gebruikte hoeveelheid toe. Voorgesteld doel: ongeveer 33 ml per kilo (aan te passen).
+- Een eerlijke reeks: een dag telt als geslaagd binnen 10% van je doel (5, 10 of 15% instelbaar), en één vrije dag per week breekt je reeks niet. Je beste reeks wordt onthouden.
+- Weekbudget: tik op de weekbalk om te zien hoeveel je nog per dag hebt, en plan een etentje in. De app rekent uit hoeveel je de andere dagen minder eet.
+- Sneller invoeren: "Rond deze tijd" toont wat je op dit uur meestal eet, zoeken verdraagt tikfouten en accenten, je vorige keuze staat bovenaan, en wat je ooit snel invulde kun je opnieuw kiezen. Bij ⋯ per moment: kopieer van gisteren of naar morgen.
+- Inzichten (Voortgang): je week in één zin, je top 5 bronnen van calorieën of eiwit, en twee weken eten, water en gewicht in één oogopslag.
 - Elke zondagavond een weekoverzicht met wat opvalt, wat goed ging en verbeterpunten. Eerdere overzichten blijven bewaard.
 - Voortgang: gewicht met start, nu en streefgewicht, en een schatting van het aantal weken; afmetingen met links en rechts apart; grafieken per periode.
 - Cyclus bijhouden, met tips per fase op het eerste scherm en in de kalender.
