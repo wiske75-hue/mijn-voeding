@@ -729,3 +729,32 @@ body.dag #view{touch-action:pan-y}
 .impl{margin:6px 0 8px;padding-left:20px;display:grid;gap:2px}
 .rtips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .rtips li{background:var(--accsoft);border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.5}
+
+/* ---------- Fase 10: verfijning ---------- */
+/* zachte overgang bij wisselen van tabblad */
+@media (prefers-reduced-motion:no-preference){
+  #view.vin{animation:vin .32s cubic-bezier(.2,.75,.25,1)}
+  .btn:active,.chips button:active,.lnk button:active,nav.tabs button:active{transform:scale(.97)}
+  nav.tabs button{transition:background-color .2s,color .2s}
+}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+/* receptkaarten: rijkere afbeelding zonder foto, kcal als label */
+.rph:not(.has){background-image:radial-gradient(120% 90% at 15% 10%,rgba(255,255,255,.6),transparent 55%),radial-gradient(70% 60% at 95% 100%,rgba(255,255,255,.35),transparent 60%)}
+@media (prefers-color-scheme:dark){.rph:not(.has){background-image:radial-gradient(120% 90% at 15% 10%,rgba(255,255,255,.07),transparent 55%)}}
+.rph svg{transition:transform .25s}
+.rph:not(.has) svg{width:28px;height:28px;padding:14px;box-sizing:content-box;border-radius:50%;opacity:1;background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.07));box-shadow:0 8px 18px -8px rgba(47,30,60,.35)}
+.rph.has::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(20,12,26,.38));pointer-events:none}
+.rkb{position:absolute;left:8px;bottom:8px;z-index:1;background:light-dark(rgba(255,255,255,.92),rgba(33,26,38,.88));color:var(--ink);font-size:12px;font-weight:800;line-height:1;padding:6px 9px;border-radius:999px;box-shadow:0 2px 8px -2px rgba(47,30,60,.25);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rcard .rb b{letter-spacing:-.01em}
+/* lijst met grote, duidelijke knoppen (onder de week) */
+.lnk{display:grid;gap:8px;margin:14px 0 4px}
+.lnk button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--surf);color:var(--ink);border-radius:var(--r2);padding:12px 14px;min-height:62px;box-shadow:var(--sh);transition:transform .12s}
+.lnk button>svg:first-child{width:22px;height:22px;padding:9px;box-sizing:content-box;border-radius:12px;background:var(--accsoft);color:var(--acct)}
+.lnk button>svg:last-child{width:18px;height:18px;color:var(--mut);margin-left:auto}
+.lnk span{display:flex;flex-direction:column;font-weight:700;line-height:1.25}
+.lnk small{font-weight:500;color:var(--mut);font-size:var(--t-s)}
+/* rustige details */
+.card{transition:box-shadow .2s}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+h2,h3{text-wrap:balance}
+p,.note{text-wrap:pretty}

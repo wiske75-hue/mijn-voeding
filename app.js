@@ -179,10 +179,11 @@ const momentSel=(id,v)=>'<details class="more"><summary><span>Moment: <b>'+slotN
 const catSel=(id,v)=>'<select id="'+id+'">'+CATS.map(([c,n])=>'<option value="'+c+'"'+(c===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
 
 /* ---------- Render ---------- */
-let rT;
+let rT,lastTab='';
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===st.tab));
   const v=$('#view');
+  if(st.tab!==lastTab){if(lastTab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}lastTab=st.tab}
   v.innerHTML=st.tab==='dag'?viewDay():st.tab==='week'?viewWeek():st.tab==='voortgang'?viewProgress():st.tab==='ideeen'?(st.iseg==='ideeen'?viewIdeas():viewRecipes()):st.tab==='lijst'?viewShop():viewMore();
   document.body.classList.toggle('dag',st.tab==='dag');
   if(st.tab==='dag')animRing();else ringPrev=null;
@@ -1104,7 +1105,7 @@ function viewWeek(){
     [['Calorieën','kcal'],['Eiwit','p'],['Vezels','vz'],['Koolhydraten','c'],['Vet','f']].map(([n,k])=>{let c=0,m=0;const ds=wd.map(x=>{if(x.fut||!x.n)return '<i></i>';m++;const gd=gDay(x.d),h=hitG(k,x.t[k],gd[k]);if(h)c++;return '<i class="'+(h?'ok':k==='kcal'&&x.t.kcal<gd.kcal?'lo':'ov')+'"></i>'}).join('');
       return '<div class="drow"><span>'+n+'</span><span class="dd">'+ds+'</span><b>'+(m?c+'/'+m:'–')+'</b></div>'}).join('')+'</div>':'')+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
-  '<div class="actions"><button class="btn" data-goals>Mijn doelen</button><button class="btn" data-copyweek>Kopieer week naar volgende week</button></div></main>';
+  '<div class="lnk"><button data-goals>'+I.chart+'<span>Mijn doelen<small>Calorieën en macro\'s aanpassen</small></span>'+I.r+'</button><button data-copyweek>'+I.copy+'<span>Kopieer deze week<small>Naar volgende week, als planning</small></span>'+I.r+'</button></div></main>';
 }
 function copyWeek(){const mon=st.week;let c=0;
   for(let i=0;i<7;i++){const src=addD(mon,i),dst=addD(mon,i+7),its=dayItems(src);if(its.length){c+=its.length;setDay(dst,[...dayItems(dst),...its.map(x=>({...x,id:uid()}))])}}
@@ -1804,10 +1805,10 @@ const UPL={teentje:'teentjes',blik:'blikken',blikje:'blikjes',kopje:'kopjes',pla
 const QW={een:1,'één':1,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,twaalf:12,half:.5,halve:.5,anderhalve:1.5,anderhalf:1.5};
 const FRC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
 const NOUNIT=/^(snufje|snufjes|snuifje|snuif|snuf|mespunt|mespuntje|scheutje|scheut|takje|takjes|blaadje|blaadjes|handje|handvol|bosje|klontje|klont|teentje|teentjes)$/i;
-const NEGL=/^(zout|grof zout|zeezout|fleur de sel|peper|zwarte peper|witte peper|peper en zout|zout en peper|peper & zout|peper uit de molen|versgemalen peper|zout en versgemalen peper|water|lauw water|koud water|kokend water|heet water|ijsblokjes|ijs|kruiden|verse kruiden|gedroogde kruiden|specerijen|[a-zé]*poeder|[a-zé]*kruiden|kaneel|nootmuskaat|oregano|basilicum|peterselie|krulpeterselie|bieslook|koriander|korianderzaad|komijn|komijnzaad|tijm|rozemarijn|dille|dragon|kervel|salie|munt|muntblaadjes|tuinkers|waterkers|kiemgroenten|laurier|laurierblad|laurierblaadjes|kruidnagel|kruidnagels|steranijs|kardemom|saffraan|venkelzaad|mosterdzaad|sesamzaadjes|chilivlokken|chilipeper|rode peper|groene peper|rode chilipeper|chili|peperoni|jalapeño|jalapeno|cayennepeper|piment d'espelette|kerrie|garam masala|ras el hanout|za'atar|sumak|vanille[a-z]*|vanillestokje|bakpoeder|baking soda|zuiveringszout|gist|droge gist|gelatine|agar agar|[a-zé]*\s?azijn|citroensap|limoensap|citroenrasp|limoenrasp|sinaasappelrasp|limoenblad|limoenblaadjes|kaffirlimoenblaadjes|citroengras|kappertjes|worcestershiresaus|tabasco|sriracha|sambal|harissa|bakpapier|olie om in te vetten|boter om in te vetten|bloem om te bestuiven|kookspray|bakspray|tandenstokers)$/;
+const NEGL=/^(peper,? zout|zout,? peper|[a-zé]+ poeder|kurkuma|geelwortel|italiaanse kruiden|cajun|zout|grof zout|zeezout|fleur de sel|peper|zwarte peper|witte peper|peper en zout|zout en peper|peper & zout|peper uit de molen|versgemalen peper|zout en versgemalen peper|water|lauw water|koud water|kokend water|heet water|ijsblokjes|ijs|kruiden|verse kruiden|gedroogde kruiden|specerijen|[a-zé]*poeder|[a-zé]*kruiden|kaneel|nootmuskaat|oregano|basilicum|peterselie|krulpeterselie|bieslook|koriander|korianderzaad|komijn|komijnzaad|tijm|rozemarijn|dille|dragon|kervel|salie|munt|muntblaadjes|tuinkers|waterkers|kiemgroenten|laurier|laurierblad|laurierblaadjes|kruidnagel|kruidnagels|steranijs|kardemom|saffraan|venkelzaad|mosterdzaad|sesamzaadjes|chilivlokken|chilipeper|rode peper|groene peper|rode chilipeper|chili|peperoni|jalapeño|jalapeno|cayennepeper|piment d'espelette|kerrie|garam masala|ras el hanout|za'atar|sumak|vanille[a-z]*|vanillestokje|bakpoeder|baking soda|zuiveringszout|gist|droge gist|gelatine|agar agar|[a-zé]*\s?azijn|citroensap|limoensap|citroenrasp|limoenrasp|sinaasappelrasp|limoenblad|limoenblaadjes|kaffirlimoenblaadjes|citroengras|kappertjes|worcestershiresaus|tabasco|sriracha|sambal|harissa|bakpapier|olie om in te vetten|boter om in te vetten|bloem om te bestuiven|kookspray|bakspray|tandenstokers)$/;
 const SYN=[[/^(look|lookteentjes?|knoflookteentjes?)$/,'knoflook'],[/^rode (ajuin|ajuinen|uien)$/,'rodeui'],[/^(ajuin|ajuinen|uitjes?|zilveruitjes|gele uien?|witte uien?)$/,'ui'],
- [/^(patatten|krieltjes|krielaardappel(tje)?s|kriel(tje)?s|(vastkokende|bloemige) aardappel(en|s)?|aardappel(en|s)?)$/,'aardappel'],[/^(kippenwit|kippenfilets?|kipfilets?|kippenborst(en)?|kipreepjes|kipblokjes|kipstukjes)$/,'kip'],
- [/^(kippendij(en|filet|filets)?|kippenbouten|kipdijen|kipdijfilet)$/,'kipdij'],[/^(boontjes|prinsessenbonen|princessenbonen|sperziebonen|groene bonen)$/,'sperzie'],[/^(spruiten|spruitjes)$/,'spruitjes'],
+ [/^(patatten|krieltjes|krielaardappel(tje)?s|kriel(tje)?s|(vastkokende|bloemige) aardappel(en|s)?|aardappel(en|s)?)$/,'aardappel'],[/^(kippenwit|kippenfilets?|kipfilets?|kippenborst(en)?|kipreepjes|kipblokjes|kipstukjes|kip(filet)?haasjes|kippenhaasjes|kiphaas|kipfilet haasjes)$/,'kip'],
+ [/^(kippendij(en|filet|filets)?|kippenbouten|kipdij(en|filet|filets)?)$/,'kipdij'],[/^(boontjes|prinsessenbonen|princessenbonen|sperziebonen|groene bonen)$/,'sperzie'],[/^(spruiten|spruitjes)$/,'spruitjes'],
  [/^(selder|selderij|bleekselderij|selderstengels?|stengel selder)$/,'selder'],[/^((kastanje|bruine|witte)?\s?champignons?|paddenstoelen|cantharellen|oesterzwammen|shiitakes?|boschampignons)$/,'champignon'],
  [/^(spaghetti|spaghettini|penne|tagliatelle|macaroni|fusilli|farfalle|lasagne|lasagnebladen|lasagnevellen|linguine|orzo|rigatoni|conchiglie|pasta|pastaschelpjes)$/,'pastawit'],
  [/^(basmatirijst|jasmijnrijst|witte rijst|risottorijst|arboriorijst|sushirijst|rijst|langgraanrijst|pandanrijst)$/,'rijstwit'],[/^(volkoren rijst|bruine rijst|zilvervliesrijst)$/,'rijst'],[/^volkoren (pasta|penne|spaghetti|fusilli|macaroni|tagliatelle)$/,'pasta'],
@@ -1829,7 +1830,7 @@ const SYN=[[/^(look|lookteentjes?|knoflookteentjes?)$/,'knoflook'],[/^rode (ajui
  [/^(stoofvlees|runderstoofvlees|rundsstoofvlees|stoofvlees van het rund|runderlappen|sukadelappen|klapstuk)$/,'stoofvl'],[/^(biefstuk|steak|entrecote|rib-?eye|ossenhaas|rundvlees)$/,'biefstuk'],
  [/^(varkenshaas|varkensfilet|varkenshaasje)$/,'varkhaas'],[/^(tomatenpuree|tomatenconcentraat)$/,'tompuree'],[/^(rode currypasta|groene currypasta|gele currypasta|currypasta)$/,'currypasta'],
  [/^(ahornsiroop|maple ?syrup|agavesiroop|agavesiroop)$/,'ahorn'],[/^(kokosmelk|light kokosmelk)$/,'kokosmelk'],[/^(gerookte zalm|zalmsnippers)$/,'gerzalm'],[/^(zalmfilets?|zalm)$/,'zalm'],
- [/^(sojasaus|ketjap( manis)?|tamari|oestersaus|vissaus|teriyakisaus)$/,'sojasaus'],[/^(honing)$/,'honing'],[/^(kwark|magere kwark)$/,'kwark']];
+ [/^(sojasaus|soja saus|soyasaus|soya saus|ketjap( manis)?|tamari|oestersaus|vissaus|teriyakisaus)$/,'sojasaus'],[/^(honing)$/,'honing'],[/^(karnemelk|buttermilk)$/,'karnemelk'],[/^(zoete )?chili ?saus$/,'chilisaus'],[/^(frieten|friet|frites|kreukelfriet|patat|ovenfrieten)$/,'frieten'],[/^(brioche|briochebrood(jes)?|briochebroodjes|brioche ?broodjes?|brioche brood)$/,'brioche'],[/^(kwark|magere kwark)$/,'kwark']];
 const TOOLRE=/(folie|bakpapier|ovenschaal|kookring|handmixer|staafmixer|mixer|blender|keukenmachine|springvorm|bakvorm|cakevorm|muffinvorm|taartvorm|quichevorm|ovenrooster|bakplaat|spuitzak|spuitfles|prikkers|stokjes|mandoline|\brasp\b|\bgarde\b|deegroller|\bwok\b|koekenpan|grillpan|braadpan|kookpot|vergiet|\bzeef\b|airfryer|slowcooker|vijzel|thermometer|ijsjesvorm|ramekin|weckpot|bakblik|keukentouw|snijplank|wafelijzer|dunschiller)/i;
 const isToolLine=x=>{const l=String(x).toLowerCase();return TOOLRE.test(l)&&!/^\d+\s*(g|gr|gram|ml|cl|dl|el|tl)\b/.test(l)&&l.length<70};
 function ingBase(n){
@@ -1949,18 +1950,18 @@ const qtyOnly=l=>{const m=l.match(/^((?:\d+\s+\d\/\d|\d\/\d|\d*\s*[½¼¾⅓⅔]
 const VERB=/^(verwarm|snijd|snij|hak|kook|bak|meng|voeg|doe|giet|schep|roer|breng|laat|zet|leg|verdeel|klop|smelt|rasp|pel|schil|was|spoel|week|dep|serveer|werk|haal|draai|vouw|rol|vul|strooi|bestrooi|besprenkel|bestrijk|kruid|proef|pureer|mix|fruit|stoof|grill|gril|rooster|blancheer|marineer|wrijf|zeef|plaats|neem|maak|garneer|halveer|kneed|dek|controleer|keer|stort|schenk|pers|hussel|wok|frituur|prik|pocheer|reduceer|blus|snipper|spatel|verhit|verwijder|warm|bind|klaar|verdun|vet|bekleed|beboter|maal|kneus|trek|weeg|pak|scheur|smeer|knip|dresseer|verkruimel|ontpit|schud|duw|druk|steek|zout|peper|begin|herhaal|stamp|bedek|wikkel|spuit|bewaar|koel|ontdooi|portioneer|gebruik|combineer|vermeng|meng)\b/i;
 const isSent=l=>l.length>=70||(/[.!?]$/.test(l)&&l.split(' ').length>=5)||(VERB.test(l)&&l.split(' ').length>=4);
 const SUBH=/^(voor (de|het|een) [^\d]{2,30}|afwerking|garnering|garnituur|saus|dressing|topping|marinade|deeg|vulling|beslag|crumble|glazuur|bodem|optioneel|om te serveren|om af te werken|erbij|extra|basis|serveren|toppings)$/i;
-const isSubhead=l=>l.length<=40&&!/[.!?]$/.test(l)&&!isQtyStart(l)&&(/[:：]$/.test(l)||SUBH.test(l));
+const isSubhead=l=>l.length<=40&&!/[.!?]$/.test(l)&&!isQtyStart(l)&&(/[:：]$/.test(l)||SUBH.test(l)||/^[A-ZÀ-ÝË][A-ZÀ-ÝË &]{2,24}$/.test(l));
 const PORL=[/^(?:voor\s+)?(\d+)\s*(?:(?:-|à|tot)\s*\d+\s*)?(?:personen|persoon|pers\b\.?|porties?|servings?|people)\b/i,/^(?:aantal\s+)?(?:personen|porties|servings|yield|opbrengst|aantal)\s*:?\s*(\d+)/i,
- /\b(?:voor|recept voor)\s+(\d+)\s+(?:personen|porties|pers\b)/i,/\((?:voor\s+)?(\d+)\s*(?:personen|porties|pers\.?)\)/i];
+ /\b(?:voor|recept voor)\s+(\d+)\s+(?:personen|porties|pers\b)/i,/\((?:voor\s+)?(\d+)\s*(?:personen|porties|pers\.?|stuks)\)/i];
 const porOf=l=>{if(l.length>70)return 0;for(const re of PORL){const m=l.match(re);if(m&&+m[1]>0&&+m[1]<100)return +m[1]}return 0};
 const unglue=l=>{const m=l.match(/^([A-ZÀ-Ý][a-zà-ÿ]{2,}?)(van|of|gespoeld|gewassen|geschild|uitgelekt|ontpit|gepeld)(\s.*|$)/);return m&&!findProd(m[1]+m[2])?m[1]+' ('+(m[2]+m[3]).trim()+')':l};
 const capF=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 function mdClean(t){return String(t).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/\*\*|__/g,'').replace(/^\s*>\s?/gm,'')}
-const cleanLine=l=>l.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').replace(/(\d)\uFE0F?\u20E3\s*/g,'$1. ').replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'').replace(/^[\s\-–—•*▢□☐✓✔·>◦▪▫■○●]+/,'').replace(/(\s#[\wÀ-ÿ]+)+\s*$/,'').replace(/\s+/g,' ').replace(/\s+([,.;:!?)])/g,'$1').replace(/\(\s+/g,'(').trim();
+const cleanLine=l=>l.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').replace(/(\d)\uFE0F?\u20E3\s*/g,'$1. ').replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'').replace(/[\u2800\u3000\u2000-\u200A\u202F\u205F]/g,' ').replace(/^[\s\-–—•*▢□☐✓✔·>◦▪▫■○●\u2190-\u21FF\u27A1-\u27BF\u25B6\u25BA\u2794\u2192]+/,'').replace(/(\s#[\wÀ-ÿ]+)+\s*$/,'').replace(/\s+/g,' ').replace(/\s+([,.;:!?)])/g,'$1').replace(/\(\s+/g,'(').trim();
 
 function parseRecipeText(txt,opt){
   opt=opt||{};const d=blankDraft();const raw=mdClean(String(txt||'')).split(/\r?\n/).map(cleanLine);
-  const L=[];for(const l of raw){if(!l||/^(#[\wÀ-ÿ]+\s*)+$/.test(l)||/^!?\[?image/i.test(l))continue;
+  const L=[];for(const l of raw){if(!l||/^[.\-–—_•·,;:!?…~*=\s]+$/.test(l)||/^(#[\wÀ-ÿ]+\s*)+$/.test(l)||/^!?\[?image/i.test(l))continue;
     const u=l.match(/^https?:\/\/\S+$/);if(u){if(!d.url)d.url=u[0];continue}
     if(/^(title|url source|markdown content|published time)\s*:/i.test(l)){const t=l.match(/^title\s*:\s*(.+)$/i);if(t&&!opt.title)opt.title=t[1];continue}
     L.push(l)}
@@ -1980,7 +1981,7 @@ function parseRecipeText(txt,opt){
       const pp=porOf(l);if(pp&&l.length<40){por=por||pp;continue}
       if(/^\d+$/.test(l)&&/^(personen|porties|pers\.?|persoon|stuks)$/i.test(L[j+1]||'')){por=por||+l;j++;continue}
       if(/^(personen|porties)$/i.test(l))continue;
-      if(isSent(l)&&!isQtyStart(l)){if(items.length)break;continue}
+      if(isSent(l)&&!isQtyStart(l)){if(items.length){const n1=L[j+1]||'';if(l.length<70&&!sec[j+1]&&(isQtyStart(n1)||isSubhead(n1)&&isQtyStart(L[j+2]||'')||!/[.!?]$/.test(l)&&l.length<45&&n1&&!isSent(n1)&&n1.length<60)){items.push(l.replace(/\.$/,''));score+=.4;continue}break}continue}
       if(l.length>110){if(items.length)break;continue}
       if(qtyOnly(l)){if(bare===j-1&&items.length){items[items.length-1]=l+' '+items[items.length-1];score+=1.4;nq++;bare=-1}else pend=l;continue}
       if(isSubhead(l)){items.push(l.replace(/[:：]?$/,':'));continue}
@@ -2039,7 +2040,7 @@ function parseRecipeText(txt,opt){
       if(isSubhead(l))ing.push(l.replace(/[:：]?$/,':'));else if(isQtyStart(x)||(!isSent(x)&&x.split(' ').length<=5&&!/[.!?]$/.test(x)))ing.push(x);else steps.push(x.replace(/^\d{1,2}[.)]\s*/,''))}
   }
   /* ingrediënten opschonen: dubbels weg, gereedschap apart */
-  const seenI=new Set();ing=ing.filter(x=>{const k=x.toLowerCase().replace(/\s+/g,' ');if(seenI.has(k))return false;seenI.add(k);if(!/:$/.test(x)&&isToolLine(x)&&!(parseIng(x)||{}).pid){tools.push(x);return false}return true});
+  const seenI=new Set();let subI='';ing=ing.filter(x=>{const k0=x.toLowerCase().replace(/\s+/g,' ');if(/:$/.test(x))subI=k0;const k=/:$/.test(x)?k0:subI+'|'+k0;if(seenI.has(k))return false;seenI.add(k);if(!/:$/.test(x)&&isToolLine(x)&&!(parseIng(x)||{}).pid){tools.push(x);return false}return true});
   /* één lange lap tekst: splitsen op nummers of zinnen */
   if(steps.length===1&&steps[0].length>220){const s=steps[0];const parts=/\s\d{1,2}[.)]\s/.test(s)?s.split(/\s(?=\d{1,2}[.)]\s)/):s.match(/[^.!?]+[.!?]+(\s|$)/g)||[s];
     const out=[];let cur='';for(const p of parts){cur=(cur+' '+p).trim();if(cur.length>=60||/\d[.)]\s/.test(p)){out.push(cur);cur=''}}if(cur)out.push(cur);steps=out}
@@ -2142,6 +2143,28 @@ async function fromURL(url){
   d.url=url;if(!d._img&&ogI)d._img=ogI;if(!d.name&&ogT)d.name=ogT;
   return d;
 }
+const isTT=u=>/(^|\.)tiktok\.com$/i.test((()=>{try{return new URL(u).hostname}catch(e){return ''}})());
+function ttTitle(t){let l=(t.split('\n').map(cleanLine).find(x=>x&&!/^#/.test(x))||'');
+  l=l.replace(/(\s#[\wÀ-ÿ]+)+/g,'').replace(/\b(recept|recipe|ingredi[eë]nten)\b\s*[:!.]*\s*$/i,'').replace(/[(\[]?(⬇|👇|↓)[)\]]?/g,'').trim();
+  l=l.replace(/^(recept|recipe)\s*[:\-–]?\s+/i,'');const m=l.match(/^(.{8,80}?)[.!?]+\s+\S/);if(m)l=m[1];l=l.replace(/[\s:!.,\-–]+$/,'').replace(/!+/g,'');return l.length>=3&&!RSEC.ing.test(l)?capF(l.slice(0,90)):''}
+async function fromTikTok(url){
+  const h=await getText('https://r.jina.ai/'+url,35000,{'X-Return-Format':'html'});
+  let cap='',img='',who='',m;
+  if(h&&h!=='BLOCKED'&&(m=h.match(/<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/))){
+    const j=parseJSONsafe(m[1]);const it=j&&j.__DEFAULT_SCOPE__&&j.__DEFAULT_SCOPE__['webapp.video-detail'];const s=it&&it.itemInfo&&it.itemInfo.itemStruct;
+    if(s){cap=Array.isArray(s.contents)&&s.contents.length?s.contents.map(c=>c&&c.desc||'').join('\n'):(s.desc||'');
+      if(!/\n/.test(cap))cap=cap.replace(/\s{2,}/g,'\n');
+      const v=s.video||{};img=v.originCover||v.cover||(s.imagePost&&s.imagePost.cover&&s.imagePost.cover.imageURL&&s.imagePost.cover.imageURL.urlList&&s.imagePost.cover.imageURL.urlList[0])||'';who=s.author&&(s.author.nickname||s.author.uniqueId)||''}}
+  if(!cap){const md=await getText('https://r.jina.ai/'+url,30000);const a=md&&md!=='BLOCKED'&&md.match(/!\[Image \d+:\s*([^\]]{40,})\]/);if(a)cap=a[1].replace(/\s{2,}/g,'\n')}
+  if(!cap)return null;
+  cap=cap.replace(/(^|\s)#[\wÀ-ÿ]+/g,'$1');
+  cap=cap.split('\n').map(l=>{const ps=l.replace(/[.\s]+$/,'').split(/\s*[,;]\s+/);return ps.length>=3&&ps.filter(x=>isQtyStart(cleanLine(x))).length>=ps.length*.6?ps.join('\n'):l}).join('\n');
+  const d=parseRecipeText(cap);let nm=ttTitle(cap);
+  if(nm.length>55){const q=cap.match(/[‘"“']([^’"”'\n]{8,60})[’"”']/);nm=q?capF(q[1]):d.name&&d.name.length<=55?d.name:nm.slice(0,60).replace(/\s+\S*$/,'')+'…'}
+  if(nm)d.name=nm;
+  {const pm=cap.match(/\b(?:voor|recept voor)\s+(\d{1,2})\s*(?:personen|porties|pers\b)/i);if(d.por===2&&pm&&+pm[1]>0)d.por=+pm[1]}
+  d.url=url;if(img)d._img=img;d._tt=true;d._who=who;d._hasRec=!!(d.ingT&&d.ingT.split('\n').filter(x=>x&&!/:$/.test(x)).length>=2);
+  return d}
 async function grabImg(u,id){
   for(const src of ['https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1100&output=jpg',u]){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);const r=await fetch(src,{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const b=await r.blob();if(b.size>2000&&/^image\//.test(b.type||'image/')){await fotoPut(id,await toJpeg(b));return true}}catch(e){}}
   return false;
@@ -2149,7 +2172,9 @@ async function grabImg(u,id){
 async function importRecipe(raw){
   const s=String(raw||'').trim(),um=s.match(/https?:\/\/[^\s<>"]+/);
   if(um&&s.replace(um[0],'').trim().length<200){
-    const url=um[0].replace(/[).,]+$/,'');const d=await fromURL(url);if(d)return {d,how:'link'};
+    const url=um[0].replace(/[).,]+$/,'');
+    if(isTT(url)){const d=await fromTikTok(url);if(d)return {d,how:d._hasRec?'tiktok':'ttnorec'};const x=blankDraft();x.url=url;return {d:x,how:'nolink',tt:true}}
+    const d=await fromURL(url);if(d)return {d,how:'link'};
     const x=blankDraft();x.url=url;const rest=s.replace(um[0],'').trim();
     if(rest.length>3)x.name=rest.split('\n')[0].slice(0,90);
     else{try{const sl=decodeURIComponent(new URL(url).pathname).split('/').filter(Boolean).pop()||'';const w=sl.replace(/\.(html?|php|aspx?)$/,'').replace(/^r-r?\d+$/i,'').replace(/[-_]+/g,' ').replace(/\s\d{3,}$/,'').replace(/^\d+\s/,'').trim();if(w.split(' ').length>=2)x.name=capF(w.replace(/\s+recept$/,''))}catch(e){}}
@@ -2189,9 +2214,9 @@ function viewRecipes(){
 }
 function fillRecList(){
   const el=$('#rlist');if(!el)return;const L=recList(),n=Object.keys(S.recipes).length;
-  el.innerHTML=L.length?'<div class="rgrid">'+L.map(({id,r,N,tags})=>'<button class="rcard" data-rec="'+esc(id)+'"><div class="rph c-'+esc(r.cat)+'"'+(r.photo?' data-foto="'+esc(id)+'"':r.img?' data-img="'+esc(r.img)+'"':'')+'>'+(SI[r.cat]||'')+'</div><div class="rb"><b>'+esc(r.name)+'</b><small>'+(N.known?n0(N.per.kcal)+' kcal · '+n0(N.per.p)+' g eiwit':'nog geen waarden')+(r.time?' · '+r.time+' min':'')+'</small>'+(tags.length?'<span class="rtags">'+tags.slice(0,2).map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>':'')+'</div></button>').join('')+'</div>':
+  el.innerHTML=L.length?'<div class="rgrid">'+L.map(({id,r,N,tags})=>'<button class="rcard" data-rec="'+esc(id)+'"><div class="rph c-'+esc(r.cat)+'"'+(r.photo?' data-foto="'+esc(id)+'"':r.img?' data-img="'+esc(r.img)+'"':'')+'>'+(SI[r.cat]||'')+(N.known?'<span class="rkb">'+n0(N.per.kcal)+' kcal</span>':'')+'</div><div class="rb"><b>'+esc(r.name)+'</b><small>'+(N.known?n0(N.per.p)+' g eiwit':'nog geen waarden')+(r.time?' · '+r.time+' min':'')+'</small>'+(tags.length?'<span class="rtags">'+tags.slice(0,2).map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>':'')+'</div></button>').join('')+'</div>':
    n?'<div class="card empty">'+ILL.list+'<b>Geen recepten gevonden</b><p>Pas je zoekwoord of filters aan.</p><div class="actions"><button class="btn" data-rfclear>Filters wissen</button></div></div>':
-   '<div class="card empty">'+ILL.list+'<b>Je receptenboek is nog leeg</b><p>Plak een link of de tekst van een recept, of schrijf je eigen recept. Elk recept krijgt dezelfde overzichtelijke opmaak.</p><div class="actions"><button class="btn pri" data-rnew>'+I.plus+'Eerste recept</button></div></div>';
+   '<div class="card empty">'+ILL.list+'<b>Je receptenboek is nog leeg</b><p>Plak een link (ook van TikTok) of de tekst van een recept, of schrijf je eigen recept. Elk recept krijgt dezelfde overzichtelijke opmaak.</p><div class="actions"><button class="btn pri" data-rnew>'+I.plus+'Eerste recept</button></div></div>';
   fillFotos(el);
 }
 function bindRec(){
@@ -2287,7 +2312,7 @@ function ingPreview(d){
 function drawRecipeForm(){
   const d=recDraft;if(!d)return;const isNew=!S.recipes[d.id];
   sheet(isNew?'Nieuw recept':'Recept bewerken',
-   (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link naar een recept, of de volledige tekst van een recept"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:10px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
+   (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link (website of TikTok) of de volledige tekst van een recept"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:10px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
    '<div class="rphoto c-'+esc(d.cat)+'"'+(d.photo?' data-foto="'+esc(d.id)+'"':d.img?' data-img="'+esc(d.img)+'"':'')+'><label class="btn sm light">'+I.cam+(d.photo?'Andere foto':'Foto toevoegen')+'<input type="file" accept="image/*" id="rfile" hidden></label>'+(d.photo||d.img?'<button class="btn sm light" id="rfdel">Foto weg</button>':'')+'</div>'+
    '<label class="f" for="rn">Naam</label><input type="text" id="rn" value="'+esc(d.name)+'" placeholder="bv. Pasta met spinazie en kip">'+
    '<label class="f">Soort</label><div class="seg" id="rcs" style="margin-top:0">'+SLOTS.map(([s,n])=>'<button data-rc="'+s+'" class="'+(d.cat===s?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
@@ -2307,16 +2332,17 @@ function drawRecipeForm(){
   $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await toJpeg(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet lezen')}};
   if($('#rfdel'))$('#rfdel').onclick=()=>{if(d.photo){d.photo=false;d._delFoto=true}else d.img='';drawRecipeForm()};
   if($('#rimpgo'))$('#rimpgo').onclick=async()=>{const v=$('#rimp').value.trim();if(!v){toast('Plak eerst een link of tekst');return}
-    const b=$('#rimpgo');b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">Ik lees de website. Dit kan tot een halve minuut duren.</p>');
-    const {d:nd,how}=await importRecipe(v);if(recDraft!==d)return;
+    const b=$('#rimpgo');b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje. Even geduld.':'Ik lees de website. Dit kan tot een halve minuut duren.')+'</p>');
+    const {d:nd,how,tt}=await importRecipe(v);if(recDraft!==d)return;
     const keep={id:d.id,photo:d.photo,map:d.map};Object.assign(d,nd,keep,{tags:d.tags.length?d.tags:nd.tags,img:nd._img||d.img||'',url:nd.url||d.url||'',name:nd.name||d.name||''});
     const lines=k=>(d[k]||'').split('\n').filter(x=>x.trim()&&!/:$/.test(x.trim())).length;
-    if(how==='nolink'){d._ok=false;d._msg='Deze website kon ik niet lezen. De link is bewaard. Kopieer de tekst van het recept op de website (houd je vinger op de tekst, kies Alles selecteren en dan Kopiëren) en plak die hierboven. Dan vul ik de rest in.'}
+    if(how==='nolink'&&tt){d._ok=false;d._msg='Dit TikTok-filmpje kon ik niet openen. Misschien is het privé of verwijderd, of is er even geen verbinding. De link is bewaard. Kopieer het onderschrift in TikTok (houd je vinger op de tekst onder het filmpje en kies Kopiëren) en plak het hierboven.'}
+    else if(how==='nolink'){d._ok=false;d._msg='Deze website kon ik niet lezen. De link is bewaard. Kopieer de tekst van het recept op de website (houd je vinger op de tekst, kies Alles selecteren en dan Kopiëren) en plak die hierboven. Dan vul ik de rest in.'}
     else if(!d.name&&!d.ingT&&!d.stepsT){d._ok=false;d._msg='Ik vond geen recept in deze tekst. Staan de ingrediënten elk op een eigen regel?'}
     else{const ni=lines('ingT'),ns=lines('stepsT'),nt=lines('toolsT'),L=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(x=>x&&!x.head),nk=L.filter(i=>i.pid).length,miss=[];
       if(!d.name)miss.push('naam');if(!ni)miss.push('ingrediënten');if(!ns)miss.push('bereiding');if(!nd.time)miss.push('tijd');
-      d._ok=!miss.includes('ingrediënten')&&!miss.includes('bereiding');
-      d._msg='<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d.img&&'Foto van de website'].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
+      d._ok=how!=='ttnorec'&&!miss.includes('ingrediënten')&&!miss.includes('bereiding');
+      d._msg=(how==='ttnorec'?'<b>Het onderschrift van dit filmpje bevat geen volledig recept.</b> Waarschijnlijk staan de ingrediënten enkel in het filmpje zelf of in de reacties. Ik heb bewaard wat ik vond. Vul de ingrediënten aan, of plak ze hierboven als je ze ergens als tekst vindt.<br><br>':'')+'<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):how==='tiktok'||how==='ttnorec'?' van TikTok'+(nd._who?' ('+esc(nd._who)+')':''):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d.img&&(nd._tt?'Foto uit het filmpje':'Foto van de website')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
     if(d.img&&!d.photo){const iu=d.img;grabImg(iu,d.id).then(ok=>{if(ok&&recDraft===d){d.photo=true;d.img='';if(dlg.open&&$('#rn'))drawRecipeForm()}})}
     drawRecipeForm()};
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
@@ -2340,7 +2366,7 @@ function seedRecipes(){
   saveSet({recSeed:true});
 }
 
-if(/[?&]dbg\b/.test(location.search))window.__rec={parseRecipeText,parseIng,ldToDraft,importRecipe,fromURL,prod};
+if(/[?&]dbg\b/.test(location.search))window.__rec={parseRecipeText,parseIng,ldToDraft,importRecipe,fromURL,fromTikTok,prod};
 /* ---------- Kleine vensters en hulpjes ---------- */
 let wDate=today();
 function openWeight(){

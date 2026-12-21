@@ -167,6 +167,10 @@ const CAT=[
 ['ahorn','Ahornsiroop',260,0,67,0,0,'1 eetlepel',15,'',0,'saus','',1,''],
 ['wijn','Wijn',75,0,2.6,0,0,'1 glas',150,'',0,'drank','',1,''],
 ['bier','Bier',43,0.5,3.5,0,0,'1 flesje',330,'',0,'drank','',1,''],
+['karnemelk','Karnemelk',37,3.4,4,0.5,0,'1 glas',200,'',0,'zuivel','',1,'lact'],
+['chilisaus','Zoete chilisaus',210,0.4,50,0.5,0.5,'1 eetlepel',15,'',1,'saus','',1,''],
+['frieten','Frieten',290,3.4,36,14,3,'1 portie',150,'',0,'granen','',1,''],
+['brioche','Briochebrood',360,8,50,13,2,'1 broodje',50,'',1,'granen','broodje|broodjes',1,'glut lact ei',50],
 ].map(([id,name,kcal,p,c,f,vz,pl,pg,code,side,cat,un,st,tags,ux])=>({id,name,brand:'',kcal,p,c,f,vz,por:[{n:pl,g:pg}].concat(ux&&un?[{n:'1 '+un.split('|')[0],g:ux}]:[]),code,side:!!side,cat,un:un?un.split('|'):null,uw:un?(ux||pg):0,st:st||1,tags:tags?tags.split(' '):[],isCat:true}));
 
 /* Recepten: [naam, soort, sfeer, minuten, ingrediënten (id, gram)] */
