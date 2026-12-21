@@ -46,7 +46,7 @@ const CAT=[
 ['wortel','Wortelen',41,0.9,10,0.2,2.8,'1 portie',100,'',0,'groente','',0,'antiox'],
 ['champignon','Champignons',22,3.1,3.3,0.3,1,'1 portie',100,'',1,'groente','',0,''],
 ['sla','Sla',15,1.3,2,0.2,1.3,'1 portie',50,'',1,'groente','',0,''],
-['avocado','Avocado',160,2,9,15,6.7,'halve avocado',70,'',1,'groente','avocado|avocado\'s',0.5,'magn'],
+['avocado','Avocado',160,2,9,15,6.7,'1 avocado',140,'',1,'groente','avocado|avocado\'s',0.5,'magn'],
 ['pinda','Pindakaas',600,25,13,48,6,'1 eetlepel',15,'8710400000051',1,'noten','',0,'noot magn'],
 ['amandel','Amandelen',610,21,7,52,12,'1 handje',25,'8710400000112',0,'noten','',0,'noot magn'],
 ['hummus','Hummus',280,7,12,22,6,'2 eetlepels',30,'8710400000105',1,'saus','',0,'ijzer'],

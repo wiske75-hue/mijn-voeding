@@ -9,6 +9,10 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Veeg een item naar links om het te verwijderen. Houd een item ingedrukt om er meerdere te kopiëren, te verplaatsen of als maaltijd te bewaren.
 - Barcode scannen met de camera, en een foto van het etiket waaruit de app de calorieën en macro's leest. Onbekende producten worden opgezocht in [Open Food Facts België](https://be.openfoodfacts.org).
 - Toevoegen via Recent, Vaak gebruikt, Mijn maaltijden en Alles (per categorie).
+- Snel toevoegen op het eerste scherm: je vaste ontbijt (of lunch, diner, tussendoortje) herkent de app vanzelf, en je favorieten staan klaar als knopjes. Neem in één tik gisteren of dezelfde dag vorige week over.
+- Typ gewoon wat je at, bijvoorbeeld "2 sneden brood met kaas" of "150 g kip": de app zoekt de producten en hoeveelheden erbij.
+- Favorieten met een ster, en vaste items die elke dag of elke weekdag vanzelf op je dag komen (beheer ze bij Instellingen).
+- − en + naast elk item, een menu ⋯ per dagdeel (bewaren als maaltijd, kopiëren, verplaatsen, leegmaken) en vegen over het scherm om naar een andere dag te gaan.
 - Realistische hoeveelheden: hele sneden en stuks, anders afgerond op grammen.
 - Doelen: afvallen, op gewicht blijven, aankomen of body recompositie.
 - Elke zondagavond een weekoverzicht met wat opvalt, wat goed ging en verbeterpunten. Eerdere overzichten blijven bewaard.
