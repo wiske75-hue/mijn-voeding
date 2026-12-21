@@ -1427,6 +1427,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
+const APPV=12;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1455,7 +1456,7 @@ function viewMore(){
      '<div class="card"><h3 style="margin:0 0 6px">Installeren als app</h3><p style="margin:0">iPhone: open in Safari, tik op Delen en kies "Zet op beginscherm". Android: tik in Chrome op ⋮ en kies "App installeren".</p></div>'+
      '<p class="note" style="margin-top:14px">Productgegevens van scans komen van Open Food Facts (openfoodfacts.org, België), een open database van vrijwilligers. Controleer de waarden met de verpakking.</p>';
   }
-  return '<main class="wrap"><h2 class="sec" style="margin-top:4px">Meer</h2><div class="seg">'+[['instellingen','Instellingen'],['maaltijden','Mijn maaltijden'],['producten','Producten']].map(([v,n])=>'<button data-mseg="'+v+'" class="'+(seg===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+body+'</main>';
+  return '<main class="wrap"><h2 class="sec" style="margin-top:4px">Meer</h2><div class="seg">'+[['instellingen','Instellingen'],['maaltijden','Mijn maaltijden'],['producten','Producten']].map(([v,n])=>'<button data-mseg="'+v+'" class="'+(seg===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+body+'<p class="note" style="text-align:center;margin:18px 0 0">Versie '+APPV+'</p></main>';
 }
 function bindMore(){
   const pq=$('#pq');if(pq)pq.addEventListener('input',e=>{st.pq=e.target.value;const pos=e.target.selectionStart;render();const n=$('#pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}});
@@ -2407,6 +2408,7 @@ function drawRecipeForm(){
   const d=recDraft;if(!d)return;const isNew=!S.recipes[d.id];
   sheet(isNew?'Nieuw recept':'Recept bewerken',
    (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link (website of TikTok) of de volledige tekst van een recept"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:10px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
+   (()=>{const lg=d._trFail?'nl':langOf([d.name,d.ingT,d.stepsT,d.tipsT].join('\n'));return lg!=='nl'?'<div class="warn trbar" style="margin:0 0 12px">Dit recept staat in '+esc(LANGN[lg]||'een andere taal')+'.<div class="actions" style="padding-bottom:0"><button class="btn acc" id="rtrgo">'+I.spark+'Vertaal naar het Nederlands</button></div></div>':''})()+
    '<div class="rphoto c-'+esc(d.cat)+'"'+(d.photo?' data-foto="'+esc(d.id)+'"':d.img?' data-img="'+esc(d.img)+'"':'')+'><label class="btn sm light">'+I.cam+(d.photo?'Andere foto':'Foto toevoegen')+'<input type="file" accept="image/*" id="rfile" hidden></label>'+(d.photo||d.img?'<button class="btn sm light" id="rfdel">Foto weg</button>':'')+'</div>'+
    '<label class="f" for="rn">Naam</label><input type="text" id="rn" value="'+esc(d.name)+'" placeholder="bv. Pasta met spinazie en kip">'+
    '<label class="f">Soort</label><div class="seg" id="rcs" style="margin-top:0">'+SLOTS.map(([s,n])=>'<button data-rc="'+s+'" class="'+(d.cat===s?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
@@ -2426,7 +2428,7 @@ function drawRecipeForm(){
   $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await toJpeg(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet lezen')}};
   if($('#rfdel'))$('#rfdel').onclick=()=>{if(d.photo){d.photo=false;d._delFoto=true}else d.img='';drawRecipeForm()};
   if($('#rtrgo'))$('#rtrgo').onclick=async()=>{const b=$('#rtrgo');b.disabled=true;b.textContent='Bezig met vertalen…';
-    try{const lg=await toDutch(d);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.'}
+    try{const lg=await toDutch(d);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.';toast(lg?'Vertaald. Tik op Recept opslaan om te bewaren.':'Dit recept staat al in het Nederlands.')}
     catch(e){toast(e&&e.message==='quota'?'De vertaaldienst zit vandaag aan zijn limiet. Probeer morgen opnieuw.':'Vertalen lukte niet. Is er internet?');b.disabled=false;b.textContent='Opnieuw vertalen';return}
     drawRecipeForm()};
   if($('#rimpgo'))$('#rimpgo').onclick=async()=>{const v=$('#rimp').value.trim();if(!v){toast('Plak eerst een link of tekst');return}
