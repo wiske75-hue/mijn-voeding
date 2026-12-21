@@ -1933,11 +1933,11 @@ function durOf(s){
 }
 /* regels herkennen */
 const RSEC={
- ing:/^(ingredi[eë]nten|ingredients|wat heb je nodig|wat je nodig hebt|je hebt nodig|nodig|benodigde ingredi[eë]nten|boodschappenlijst(je)?|boodschappen)(?=$|\s*[:(\-–]|\s+(voor|om)\b)(.*)$/i,
- tools:/^(benodigdheden|keukengerei|keukenmateriaal|materiaal|materialen|gereedschap|wat heb je verder nodig|tools|equipment)(?=$|\s*[:(\-–]|\s+voor\b)(.*)$/i,
- steps:/^(bereiding(swijze)?|werkwijze|instructies|stappenplan|stappen|zo maak je (het|dit|ze)|aan de slag|bereiden|method|directions|instructions|preparation)(?=$|\s*[:(\-–]|\s+(voor|van)\b)(.*)$/i,
+ ing:/^(ingredi[eë]nten|ingredients|ingr[ée]dients|zutaten|ingredientes|ingredienti|wat heb je nodig|wat je nodig hebt|je hebt nodig|nodig|benodigde ingredi[eë]nten|boodschappenlijst(je)?|boodschappen)(?=$|\s*[:(\-–]|\s+(voor|om)\b)(.*)$/i,
+ tools:/^(benodigdheden|ustensiles|utensilios|utensili|keukengerei|keukenmateriaal|materiaal|materialen|gereedschap|wat heb je verder nodig|tools|equipment)(?=$|\s*[:(\-–]|\s+voor\b)(.*)$/i,
+ steps:/^(bereiding(swijze)?|steps|how to make( it| them)?|zubereitung|anleitung|pr[ée]paration|preparaci[óo]n|elaboraci[óo]n|preparazione|procedimento|modo de preparo|werkwijze|instructies|stappenplan|stappen|zo maak je (het|dit|ze)|aan de slag|bereiden|method|directions|instructions|preparation)(?=$|\s*[:(\-–]|\s+(voor|van)\b)(.*)$/i,
  nut:/^(voedingswaarden?|voedingsinformatie|nutrition|nutritional|calorie[eë]n per|per portie\s*:?$)/i,
- tips:/^(tips?|tip van .{2,25}|onze tips?|extra tips?|variatie(s|tip)?|bewaartips?|bewaren|serveertips?|goed om te weten|let op|weetje|opmerking(en)?|notes?)(?=$|\s*[:!(])/i,
+ tips:/^(tips?|recipe notes|astuces?|conseils?|consejos?|consigli|tipps?|hinweise?|tip van .{2,25}|onze tips?|extra tips?|variatie(s|tip)?|bewaartips?|bewaren|serveertips?|goed om te weten|let op|weetje|opmerking(en)?|notes?)(?=$|\s*[:!(])/i,
  stop:/^(reacties?|\d+ reacties|beoordeling(en)?|beoordeel|waardeer|wat vond je|wat anderen vonden|fout gezien|meer zoals dit|vind je dit ook lekker|ook lekker\s*$|gerelateerde|meer recepten|bekijk ook|bekijk alle|andere recepten|lees ook|kookboek|achtergrond|nieuwsbrief|deel dit|deel je|sla recept|over (de|het|deze) (auteur|recept)|populaire|recent bekeken|misschien ook|probeer ook|dit vind je misschien|you may also|related|comments?|leave a (comment|reply)|reviews?|heb jij dit recept)/i};
 const secOf=l=>{if(l.length>90)return null;for(const k of ['ing','tools','steps','tips','nut','stop']){const m=l.match(RSEC[k]);if(m&&!/kopi|aanpassen|toevoegen/i.test(l))return k}return null};
 const RJUNK=/^(spring naar|ga naar|naar (de )?inhoud|home|menu|zoeken|zoek|login|log in|inloggen|aanmelden|registreer|registreren|account|profiel|mijn favoriete|favorieten|contact|cookies?|privacy|delen|deel( via| op| dit| deze)?|print( recept)?|printen|afdrukken|bewaar( recept| in)?|opslaan|notitie|start met koken|kookmodus|kookstand|scherm aan|kies producten|ingredi[eë]nten kopi|kopieer|kopi[eë]ren|minder porties|meer porties|porties aanpassen|voor stuks|alle|toon (alle|meer|minder)|bekijk|lees meer|meer lezen|ontdek|advertentie|gesponsord|sponsored|whatsapp|facebook|pinterest|instagram|twitter|e-?mail|verzend|reageer|reageren|vorige|volgende|terug|sluiten|jump to|naar recept|video|play|winkelmand|bestel|toevoegen aan|zet op|op boodschappenlijst|merknamen|klik|tik|download|abonneer|volg ons|deze website|met een account|maak een (gratis )?account|log in of|heb je een vraag)\b/i;
@@ -1947,11 +1947,11 @@ const BRANDS=/^(lekker en simpel|dagelijkse kost|leuke recepten|24kitchen|jumbo|
 const glued=l=>/^[A-Z][a-z]+(?:[A-Z][a-z]+){2,}$/.test(l);
 const isQtyStart=l=>/^(\d|½|¼|¾|⅓|⅔|een\s|één\s|twee\s|drie\s|vier\s|vijf\s|zes\s|half\s|halve\s|anderhalve?\s|paar\s|enkele\s|snufje|snuifje|snuf\b|scheutje|scheut\b|takje|teentje|handje|handvol|klontje|bosje)/i.test(l);
 const qtyOnly=l=>{const m=l.match(/^((?:\d+\s+\d\/\d|\d\/\d|\d*\s*[½¼¾⅓⅔]|\d+(?:[.,]\d+)?(?:\s*(?:-|–|à|tot)\s*\d+(?:[.,]\d+)?)?))?\s*([a-zA-Zé]+)?\.?$/);if(!m||(!m[1]&&!m[2]))return false;return !m[2]||!!RU[m[2].toLowerCase()]};
-const VERB=/^(verwarm|snijd|snij|hak|kook|bak|meng|voeg|doe|giet|schep|roer|breng|laat|zet|leg|verdeel|klop|smelt|rasp|pel|schil|was|spoel|week|dep|serveer|werk|haal|draai|vouw|rol|vul|strooi|bestrooi|besprenkel|bestrijk|kruid|proef|pureer|mix|fruit|stoof|grill|gril|rooster|blancheer|marineer|wrijf|zeef|plaats|neem|maak|garneer|halveer|kneed|dek|controleer|keer|stort|schenk|pers|hussel|wok|frituur|prik|pocheer|reduceer|blus|snipper|spatel|verhit|verwijder|warm|bind|klaar|verdun|vet|bekleed|beboter|maal|kneus|trek|weeg|pak|scheur|smeer|knip|dresseer|verkruimel|ontpit|schud|duw|druk|steek|zout|peper|begin|herhaal|stamp|bedek|wikkel|spuit|bewaar|koel|ontdooi|portioneer|gebruik|combineer|vermeng|meng)\b/i;
+const VERB=/^(preheat|heat|add|stir|cook|bake|place|combine|whisk|serve|season|pour|remove|chop|slice|transfer|sprinkle|spread|toss|simmer|fry|roast|drain|cover|line|grease|blend|beat|fold|verwarm|snijd|snij|hak|kook|bak|meng|voeg|doe|giet|schep|roer|breng|laat|zet|leg|verdeel|klop|smelt|rasp|pel|schil|was|spoel|week|dep|serveer|werk|haal|draai|vouw|rol|vul|strooi|bestrooi|besprenkel|bestrijk|kruid|proef|pureer|mix|fruit|stoof|grill|gril|rooster|blancheer|marineer|wrijf|zeef|plaats|neem|maak|garneer|halveer|kneed|dek|controleer|keer|stort|schenk|pers|hussel|wok|frituur|prik|pocheer|reduceer|blus|snipper|spatel|verhit|verwijder|warm|bind|klaar|verdun|vet|bekleed|beboter|maal|kneus|trek|weeg|pak|scheur|smeer|knip|dresseer|verkruimel|ontpit|schud|duw|druk|steek|zout|peper|begin|herhaal|stamp|bedek|wikkel|spuit|bewaar|koel|ontdooi|portioneer|gebruik|combineer|vermeng|meng)\b/i;
 const isSent=l=>l.length>=70||(/[.!?]$/.test(l)&&l.split(' ').length>=5)||(VERB.test(l)&&l.split(' ').length>=4);
 const SUBH=/^(voor (de|het|een) [^\d]{2,30}|afwerking|garnering|garnituur|saus|dressing|topping|marinade|deeg|vulling|beslag|crumble|glazuur|bodem|optioneel|om te serveren|om af te werken|erbij|extra|basis|serveren|toppings)$/i;
 const isSubhead=l=>l.length<=40&&!/[.!?]$/.test(l)&&!isQtyStart(l)&&(/[:：]$/.test(l)||SUBH.test(l)||/^[A-ZÀ-ÝË][A-ZÀ-ÝË &]{2,24}$/.test(l));
-const PORL=[/^(?:voor\s+)?(\d+)\s*(?:(?:-|à|tot)\s*\d+\s*)?(?:personen|persoon|pers\b\.?|porties?|servings?|people)\b/i,/^(?:aantal\s+)?(?:personen|porties|servings|yield|opbrengst|aantal)\s*:?\s*(\d+)/i,
+const PORL=[/^(?:serves|servings|yield|makes|portions?|personnes|pour|porciones|raciones|porzioni|portionen|f[üu]r|por[cç][õo]es|rende)\s*:?\s*(\d+)/i,/^(?:voor\s+)?(\d+)\s*(?:(?:-|à|tot)\s*\d+\s*)?(?:personen|persoon|pers\b\.?|porties?|servings?|people)\b/i,/^(?:aantal\s+)?(?:personen|porties|servings|yield|opbrengst|aantal)\s*:?\s*(\d+)/i,
  /\b(?:voor|recept voor)\s+(\d+)\s+(?:personen|porties|pers\b)/i,/\((?:voor\s+)?(\d+)\s*(?:personen|porties|pers\.?|stuks)\)/i];
 const porOf=l=>{if(l.length>70)return 0;for(const re of PORL){const m=l.match(re);if(m&&+m[1]>0&&+m[1]<100)return +m[1]}return 0};
 const unglue=l=>{const m=l.match(/^([A-ZÀ-Ý][a-zà-ÿ]{2,}?)(van|of|gespoeld|gewassen|geschild|uitgelekt|ontpit|gepeld)(\s.*|$)/);return m&&!findProd(m[1]+m[2])?m[1]+' ('+(m[2]+m[3]).trim()+')':l};
@@ -2047,7 +2047,7 @@ function parseRecipeText(txt,opt){
   const A=ib?ib.i0:sb?Math.max(0,sb.end-sb.st.length-3):0,W0=Math.max(0,A-40),W1=sb?sb.end:Math.min(N,A+80);
   /* titel */
   if(!title){
-    const ok=l=>l.length>=3&&l.length<=90&&!RJUNK.test(l)&&!RMETA.test(l)&&!BRANDS.test(l)&&!glued(l)&&!RTAGLN.test(l)&&!secOf(l)&&!isQtyStart(l)&&!(porOf(l)&&l.replace(/\(?(voor\s+)?\d+\s*(personen|porties|pers\.?)\)?/i,'').trim().split(' ').length<2)&&!(durOf(l)&&l.length<30)&&!/^(totale tijd|totaal|bereidingstijd|voorbereiding|kooktijd|oventijd|baktijd|wachttijd|tijd|klaar in)\b/i.test(l)&&!/[.!?]$/.test(l)&&!/^\d/.test(l)&&l.split(' ').length<=14&&!SUBH.test(l);
+    const ok=l=>l.length>=3&&l.length<=90&&!/^(serves|servings|yield|makes|portions?|personnes|pour\s+\d|porciones|raciones|porzioni|portionen|f[üu]r\s+\d|por[cç][õo]es|rende|voor\s+\d|\d+\s*(personen|porties|personnes|personas|persone|personen))/i.test(l)&&!RJUNK.test(l)&&!RMETA.test(l)&&!BRANDS.test(l)&&!glued(l)&&!RTAGLN.test(l)&&!secOf(l)&&!isQtyStart(l)&&!(porOf(l)&&l.replace(/\(?(voor\s+)?\d+\s*(personen|porties|pers\.?)\)?/i,'').trim().split(' ').length<2)&&!(durOf(l)&&l.length<30)&&!/^(totale tijd|totaal|bereidingstijd|voorbereiding|kooktijd|oventijd|baktijd|wachttijd|tijd|klaar in)\b/i.test(l)&&!/[.!?]$/.test(l)&&!/^\d/.test(l)&&l.split(' ').length<=14&&!SUBH.test(l);
     if(titleHint)title=titleHint;
     else{let best=null,bs=-1;for(let i=W0;i<A;i++){const l=L[i];if(!ok(l))continue;const c=cnt[l.toLowerCase()]||0,w=l.split(' ').length;
         if(ing.some(x=>x.toLowerCase()===l.toLowerCase()))continue;const sc=(c>=2&&w>=2?c*3:0)+(w>=2?2:0)+(l.length>=12?1:0)+(1-(A-i)/41);if(sc>bs){bs=sc;best=l}}
@@ -2169,7 +2169,101 @@ async function grabImg(u,id){
   for(const src of ['https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1100&output=jpg',u]){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);const r=await fetch(src,{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const b=await r.blob();if(b.size>2000&&/^image\//.test(b.type||'image/')){await fotoPut(id,await toJpeg(b));return true}}catch(e){}}
   return false;
 }
-async function importRecipe(raw){
+/* ---------- Recepten: vertalen naar het Nederlands ---------- */
+const LANGN={en:'het Engels',fr:'het Frans',de:'het Duits',es:'het Spaans',it:'het Italiaans',pt:'het Portugees'};
+const LANGW={
+ nl:/(?:^|[^\p{L}])(de|het|een|en|van|met|voor|je|tot|minuten|snijd|voeg|laat|ui|uien|zout|peper|eetlepels?|theelepels?|gram|ongeveer|tot|daarna|toe|bak|kook|meng|olie)(?=[^\p{L}]|$)/gu,
+ en:/(?:^|[^\p{L}])(the|and|with|of|to|for|minutes|until|add|stir|cups?|tbsp|tsp|tablespoons?|teaspoons?|chopped|into|over|heat|oven|salt|pepper|large|sliced|minced|then|about|serve|bake|cook|onion|garlic)(?=[^\p{L}]|$)/gu,
+ fr:/(?:^|[^\p{L}])(le|la|les|et|avec|pour|des|du|une|dans|ajouter|ajoutez|cuillères?|sel|poivre|faire|jusqu|puis|cuire|four|oignon|ail|beurre)(?=[^\p{L}]|$)/gu,
+ de:/(?:^|[^\p{L}])(der|die|das|und|mit|für|eine?|hinzufügen|geben|esslöffel|teelöffel|salz|pfeffer|zwiebeln?|bis|den|auf|dann|backofen|knoblauch|minuten)(?=[^\p{L}]|$)/gu,
+ es:/(?:^|[^\p{L}])(el|los|las|y|con|para|minutos|añadir|agregar|cucharadas?|sal|pimienta|hasta|una|cebolla|ajo|horno|luego|aceite)(?=[^\p{L}]|$)/gu,
+ it:/(?:^|[^\p{L}])(il|lo|gli|con|per|di|minuti|aggiungere|aggiungete|cucchiai[on]?|sale|pepe|fino|cipolla|aglio|forno|poi|olio|della|del)(?=[^\p{L}]|$)/gu,
+ pt:/(?:^|[^\p{L}])(os|com|para|minutos|adicione|acrescente|colheres?|pimenta|até|uma|um|cebola|alho|forno|depois|azeite|do|da)(?=[^\p{L}]|$)/gu};
+function langOf(t){t=String(t||'').toLowerCase().slice(0,6000);const sc={};for(const k in LANGW)sc[k]=(t.match(LANGW[k])||[]).length;
+  let best='nl';for(const k in sc)if(sc[k]>sc[best])best=k;return best!=='nl'&&sc[best]>=5&&sc[best]>=sc.nl*1.6?best:'nl'}
+/* hoeveelheden en eenheden omzetten vóór het vertalen */
+const QRE=/^((?:\d+\s+)?\d+(?:[.,\/]\d+)?\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])(?:\s*(?:-|–|to|à|a|bis|o|ou)\s*((?:\d+\s+)?\d+(?:[.,\/]\d+)?|[½¼¾⅓⅔⅛]))?\s*/i;
+const qNum=q=>{q=String(q||'').trim();let v=0;const fr=q.match(/[½¼¾⅓⅔⅛]/);if(fr){v+=FRC[fr[0]];q=q.replace(fr[0],'').trim()}
+  for(const p of q.split(/\s+/).filter(Boolean)){if(/\//.test(p)){const [a,b]=p.split('/');v+=(+a)/(+b||1)}else v+=parseFloat(p.replace(',','.'))||0}return v};
+const rnd=v=>v>=50?Math.round(v/5)*5:v>=10?Math.round(v):Math.round(v*10)/10;
+const LIQ=/\b(milk|water|broth|stock|cream|juice|oil|wine|vinegar|syrup|buttermilk|lait|eau|bouillon|crème|jus|huile|vin|vinaigre|milch|wasser|brühe|sahne|saft|öl|wein|leche|agua|caldo|nata|zumo|jugo|aceite|vino|latte|acqua|brodo|panna|succo|olio|leite|água|creme|suco|azeite)\b/i;
+const FUNIT=[
+ [/^(fl\.?\s*oz\.?|fluid ounces?)\b/i,v=>[rnd(v*29.6),'ml']],
+ [/^(tablespoons?|tbsps?\.?|tbs\.?|tbl\.?|esslöffel|el|c\.?\s?à\.?\s?s(oupe)?\.?|cuill(è|e)res? à soupe|cucharadas?|cda\.?|cucchiai[o]?|colher(es)? de sopa)(?=\s|$|\.)/i,v=>[v,'el']],
+ [/^(teaspoons?|tsps?\.?|teelöffel|tl|c\.?\s?à\.?\s?c(afé)?\.?|cuill(è|e)res? à café|cucharaditas?|cdta\.?|cucchiain[oi]|colher(es)? de chá)(?=\s|$|\.)/i,v=>[v,'tl']],
+ [/^(cups?)(?=\s|$)/i,(v,r)=>LIQ.test(r)?[rnd(v*240),'ml']:[rnd(v),v>1?'kopjes':'kopje']],
+ [/^(ounces?|oz\.?)(?=\s|$)/i,v=>[rnd(v*28.35),'g']],
+ [/^(pounds?|lbs?\.?)(?=\s|$)/i,v=>[rnd(v*453.6),'g']],
+ [/^(sticks? (of )?butter)/i,v=>[rnd(v*113),'g boter'],1],
+ [/^(sticks?)(?=\s|$)/i,v=>[rnd(v*113),'g']],
+ [/^(quarts?|qt\.?)(?=\s|$)/i,v=>[rnd(v*946),'ml']],
+ [/^(pints?|pt\.?)(?=\s|$)/i,v=>[rnd(v*473),'ml']],
+ [/^(inch(es)?|in\.)(?=\s|$)/i,v=>[rnd(v*2.5),'cm']],
+ [/^(cloves?|gousses?|zehen?|dientes?|spicchi[o]?|dentes?)(?=\s|$)/i,v=>[v,v>1?'teentjes':'teentje']],
+ [/^(pinch(es)?|pincées?|prisen?|pizcas?|pizzichi|pizzico|pitadas?)(?=\s|$)/i,v=>[v,'snufje']],
+ [/^(dash(es)?|splash(es)?)(?=\s|$)/i,v=>[v,'scheutje']],
+ [/^(cans?|tins?|boîtes?|dosen?|latas?|lattin[ae])(?=\s|$)/i,v=>[v,v>1?'blikken':'blik']],
+ [/^(slices?|tranches?|scheiben?|rebanadas?|fette|fatias?)(?=\s|$)/i,v=>[v,v>1?'plakjes':'plakje']],
+ [/^(handfuls?|poignées?)(?=\s|$)/i,v=>[v,'handje']],
+ [/^(sprigs?|brins?|zweige?|ramitas?|rametti)(?=\s|$)/i,v=>[v,'takjes']],
+ [/^(bunch(es)?|bouquets?|bund|manojos?|mazzi?)(?=\s|$)/i,v=>[v,'bosje']],
+ [/^(packages?|packs?|packets?|paquets?|packungen?|paquetes?|confezion[ei])(?=\s|$)/i,v=>[v,'pak']],
+ [/^(g|gr|grams?|grammes?|gramm|gramos|grammi|gramas)(?=\s|$|\.)/i,v=>[v,'g']],
+ [/^(kg|kilos?|kilograms?)(?=\s|$|\.)/i,v=>[v,'kg']],
+ [/^(ml|millilit(er|re)s?)(?=\s|$|\.)/i,v=>[v,'ml']],
+ [/^(cl)(?=\s|$|\.)/i,v=>[v,'cl']],[/^(dl)(?=\s|$|\.)/i,v=>[v,'dl']],
+ [/^(l|lit(er|re)s?|litros?|litri)(?=\s|$|\.)/i,v=>[v,'l']]];
+const fmtN=v=>String(v).replace('.',',');
+function splitForeignIng(l){
+  const m=l.match(QRE);if(!m||!m[1].trim())return {pre:'',name:l};
+  let rest=l.slice(m[0].length).trim(),v=qNum(m[1]),v2=m[2]?qNum(m[2]):0;
+  for(const [re,fn] of FUNIT){const u=rest.match(re);if(u){const r2=rest.slice(u[0].length).trim().replace(/^(of|de|di|del|della|von|do|da)\s+/i,'').replace(/^(d['’]|dell['’])/i,'').trim();
+    const [a,unit]=fn(v,r2),b=v2?fn(v2,r2)[0]:0;return {pre:fmtN(a)+(b?'-'+fmtN(b):'')+' '+unit,name:r2}}}
+  const w=(rest.split(/\s+/)[0]||'').toLowerCase();if(w.length>1&&RU[w])return {pre:m[0].trim()+' '+w,name:rest.slice(w.length).trim()};
+  return {pre:m[0].trim(),name:rest};
+}
+function convTemps(s){return s.replace(/(\d{3})\s*(?:°|º|degrees?)\s*F(ahrenheit)?\b/gi,(x,f)=>Math.round(((+f)-32)*5/9/5)*5+' °C').replace(/(\d{3})\s*F\b/g,(x,f)=>+f>=250&&+f<=550?Math.round(((+f)-32)*5/9/5)*5+' °C':x)
+  .replace(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)[\s-]?(?:inch(?:es)?|in\.)/gi,(x,a,b)=>fmtN(rnd(parseFloat(a.replace(',','.'))*2.5))+'x'+fmtN(rnd(parseFloat(b.replace(',','.'))*2.5))+' cm')
+  .replace(/(\d+(?:[.,]\d+)?)[\s-]?(?:inch(?:es)?|inches)\b/gi,(x,n)=>fmtN(rnd(parseFloat(n.replace(',','.'))*2.5))+' cm')}
+/* vertalen: eerst op het toestel zelf (Chrome), anders via MyMemory */
+const TRC=new Map();let trDev=null;
+async function trMyMemory(seg,src){
+  const k=src+'|'+seg;if(TRC.has(k))return TRC.get(k);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(seg)+'&langpair='+src+'|nl',{signal:c.signal});clearTimeout(t);
+  if(!r.ok)throw new Error(r.status===429?'quota':'net');const j=await r.json();
+  const tx=j&&j.responseData&&j.responseData.translatedText;
+  if(!tx||j.quotaFinished||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(tx)||+j.responseStatus>=400)throw new Error(/USED ALL|quota/i.test(tx||'')||j.quotaFinished||+j.responseStatus===429?'quota':'net');
+  const out=deHTML(tx);TRC.set(k,out);return out}
+function segs(l){if(new TextEncoder().encode(l).length<=450)return [l];const out=[];let cur='';for(const s of l.split(/(?<=[.!?;])\s+/)){if(cur&&new TextEncoder().encode(cur+' '+s).length>450){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)out.push(cur);
+  return out.flatMap(x=>new TextEncoder().encode(x).length<=450?[x]:x.match(/.{1,150}(\s|$)/g)||[x])}
+async function trLines(lines,src){
+  const need=[...new Set(lines.filter(l=>l&&/\p{L}{2,}/u.test(l)))];const map=new Map();
+  let how='';
+  const within=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('traag')),ms))]);
+  try{if(trDev!==false&&self.Translator&&Translator.availability){const av=await within(Translator.availability({sourceLanguage:src,targetLanguage:'nl'}),3000);
+    if(av==='available'||av==='downloadable'||av==='downloading'){const t=await within(Translator.create({sourceLanguage:src,targetLanguage:'nl'}),av==='available'?5000:20000);
+      for(const l of need)map.set(l,await within(t.translate(l),8000));how='toestel';trDev=true}else trDev=false}}catch(e){map.clear();how='';trDev=false}
+  if(!how){how='mymemory';let i=0;const all=need.map(l=>({l,s:segs(l),o:[]}));const jobs=all.flatMap(a=>a.s.map((s,k)=>({a,s,k})));let err=null;
+    const run=async()=>{while(i<jobs.length&&!err){const j=jobs[i++];try{j.a.o[j.k]=await trMyMemory(j.s,src)}catch(e){err=e}}};
+    await Promise.all([run(),run(),run()]);if(err)throw err;all.forEach(a=>map.set(a.l,a.o.join(' ')))}
+  return lines.map(l=>map.has(l)?map.get(l):l)}
+async function toDutch(d){
+  const src=langOf([d.name,d.ingT,d.stepsT,d.tipsT].join('\n'));if(src==='nl')return null;
+  const ing=(d.ingT||'').split('\n').map(l=>{const t=l.trim();if(!t)return {pre:'',name:''};if(/:$/.test(t))return {pre:'',name:t,head:1};return splitForeignIng(t)});
+  const steps=(d.stepsT||'').split('\n').map(convTemps),tips=(d.tipsT||'').split('\n').map(convTemps),tools=(d.toolsT||'').split('\n');
+  const L=[d.name||''].concat(ing.map(x=>x.name),steps,tips,tools);
+  let T;try{T=await trLines(L,src)}catch(e){d.ingT=ing.map(x=>x.pre?x.pre+' '+x.name:x.name).join('\n');d.stepsT=steps.join('\n');d.tipsT=tips.join('\n');throw e}
+  let i=0;
+  const nm=T[i++];const ingN=ing.map(x=>{let t=T[i++]||'';if(x.head)return t.replace(/[\s:：.]*$/,':');if(!x.pre)return t;return x.pre+' '+(t.charAt(0).toLowerCase()+t.slice(1))});
+  const st=steps.map(()=>T[i++]),tp=tips.map(()=>T[i++]),to=tools.map(()=>T[i++]);
+  d.name=capF((nm||'').trim());d.ingT=ingN.join('\n');d.stepsT=st.join('\n');d.tipsT=tp.join('\n');d.toolsT=to.map(x=>capF((x||'').trim())).join('\n');
+  if(!d._cat){const c=catTitle(d.name)||catOf(d.name);if(c)d.cat=c}
+  d.tags=[...new Set([...(d.tags||[]),...tagsOf(d.name)])];d._lang=src;return src}
+async function importRecipe(raw){const r=await importRecipe0(raw);
+  if(r.how!=='nolink'&&(r.d.ingT||r.d.stepsT)){try{await toDutch(r.d)}catch(e){r.d._trFail=e&&e.message==='quota'?'quota':'net';r.d._lang=langOf([r.d.name,r.d.ingT,r.d.stepsT].join('\n'))}}
+  return r}
+async function importRecipe0(raw){
   const s=String(raw||'').trim(),um=s.match(/https?:\/\/[^\s<>"]+/);
   if(um&&s.replace(um[0],'').trim().length<200){
     const url=um[0].replace(/[).,]+$/,'');
@@ -2331,6 +2425,10 @@ function drawRecipeForm(){
   $('#ring').addEventListener('input',e=>{d.ingT=e.target.value;upd()});$('#rpo').addEventListener('input',upd);
   $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await toJpeg(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet lezen')}};
   if($('#rfdel'))$('#rfdel').onclick=()=>{if(d.photo){d.photo=false;d._delFoto=true}else d.img='';drawRecipeForm()};
+  if($('#rtrgo'))$('#rtrgo').onclick=async()=>{const b=$('#rtrgo');b.disabled=true;b.textContent='Bezig met vertalen…';
+    try{const lg=await toDutch(d);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.'}
+    catch(e){toast(e&&e.message==='quota'?'De vertaaldienst zit vandaag aan zijn limiet. Probeer morgen opnieuw.':'Vertalen lukte niet. Is er internet?');b.disabled=false;b.textContent='Opnieuw vertalen';return}
+    drawRecipeForm()};
   if($('#rimpgo'))$('#rimpgo').onclick=async()=>{const v=$('#rimp').value.trim();if(!v){toast('Plak eerst een link of tekst');return}
     const b=$('#rimpgo');b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje. Even geduld.':'Ik lees de website. Dit kan tot een halve minuut duren.')+'</p>');
     const {d:nd,how,tt}=await importRecipe(v);if(recDraft!==d)return;
@@ -2341,8 +2439,8 @@ function drawRecipeForm(){
     else if(!d.name&&!d.ingT&&!d.stepsT){d._ok=false;d._msg='Ik vond geen recept in deze tekst. Staan de ingrediënten elk op een eigen regel?'}
     else{const ni=lines('ingT'),ns=lines('stepsT'),nt=lines('toolsT'),L=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(x=>x&&!x.head),nk=L.filter(i=>i.pid).length,miss=[];
       if(!d.name)miss.push('naam');if(!ni)miss.push('ingrediënten');if(!ns)miss.push('bereiding');if(!nd.time)miss.push('tijd');
-      d._ok=how!=='ttnorec'&&!miss.includes('ingrediënten')&&!miss.includes('bereiding');
-      d._msg=(how==='ttnorec'?'<b>Het onderschrift van dit filmpje bevat geen volledig recept.</b> Waarschijnlijk staan de ingrediënten enkel in het filmpje zelf of in de reacties. Ik heb bewaard wat ik vond. Vul de ingrediënten aan, of plak ze hierboven als je ze ergens als tekst vindt.<br><br>':'')+'<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):how==='tiktok'||how==='ttnorec'?' van TikTok'+(nd._who?' ('+esc(nd._who)+')':''):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d.img&&(nd._tt?'Foto uit het filmpje':'Foto van de website')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
+      d._ok=how!=='ttnorec'&&!d._trFail&&!miss.includes('ingrediënten')&&!miss.includes('bereiding');
+      d._msg=(d._trFail?'<b>Dit recept staat in '+esc(LANGN[d._lang]||'een andere taal')+'. Vertalen lukte nu niet</b> ('+(d._trFail==='quota'?'de gratis vertaaldienst zit vandaag aan zijn limiet':'geen verbinding met de vertaaldienst')+'). Probeer later opnieuw met de knop hieronder.<div class="actions"><button class="btn" id="rtrgo">Opnieuw vertalen</button></div>':'')+(how==='ttnorec'?'<b>Het onderschrift van dit filmpje bevat geen volledig recept.</b> Waarschijnlijk staan de ingrediënten enkel in het filmpje zelf of in de reacties. Ik heb bewaard wat ik vond. Vul de ingrediënten aan, of plak ze hierboven als je ze ergens als tekst vindt.<br><br>':'')+'<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):how==='tiktok'||how==='ttnorec'?' van TikTok'+(nd._who?' ('+esc(nd._who)+')':''):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d._lang&&!d._trFail&&'Vertaald uit '+(LANGN[d._lang]||'een andere taal'),d.img&&(nd._tt?'Foto uit het filmpje':'Foto van de website')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
     if(d.img&&!d.photo){const iu=d.img;grabImg(iu,d.id).then(ok=>{if(ok&&recDraft===d){d.photo=true;d.img='';if(dlg.open&&$('#rn'))drawRecipeForm()}})}
     drawRecipeForm()};
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
@@ -2366,7 +2464,7 @@ function seedRecipes(){
   saveSet({recSeed:true});
 }
 
-if(/[?&]dbg\b/.test(location.search))window.__rec={parseRecipeText,parseIng,ldToDraft,importRecipe,fromURL,fromTikTok,prod};
+if(/[?&]dbg\b/.test(location.search))window.__rec={parseRecipeText,parseIng,ldToDraft,importRecipe,fromURL,fromTikTok,toDutch,langOf,splitForeignIng,prod};
 /* ---------- Kleine vensters en hulpjes ---------- */
 let wDate=today();
 function openWeight(){
