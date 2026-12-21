@@ -55,7 +55,35 @@ const CAT=[
 ['honing','Honing',304,0.3,82,0,0,'1 theelepel',10,'',1,'saus','',0,''],
 ['choco','Pure chocolade 70%',580,8,34,43,11,'2 blokjes',20,'8710400000136',0,'snack','',0,'magn ijzer'],
 ['speculoos','Speculoos',484,5.6,72,19,1.7,'1 koekje',7.5,'',0,'snack','koekje|koekjes',1,'glut'],
-['reep','Proteïnereep',360,33,35,11,8,'1 reep',55,'8710400000143',0,'snack','reep|repen',1,'lact glut']
+['reep','Proteïnereep',360,33,35,11,8,'1 reep',55,'8710400000143',0,'snack','reep|repen',1,'lact glut'],
+['ui','Ui',40,1.1,9,0.1,1.7,'1 ui',100,'',1,'groente','ui|uien',0.5,''],
+['rodeui','Rode ui',40,1.1,9,0.1,1.7,'1 rode ui',100,'',1,'groente','rode ui|rode uien',0.5,''],
+['knoflook','Knoflook',149,6.4,33,0.5,2.1,'1 teentje',5,'',1,'groente','teentje|teentjes',1,''],
+['citroen','Citroen',29,1.1,9,0.3,2.8,'1 citroen',100,'',1,'fruit','citroen|citroenen',0.5,'vitc'],
+['courgette','Courgette',17,1.2,3.1,0.3,1,'1 courgette',250,'',1,'groente','courgette|courgettes',0.5,''],
+['prei','Prei',31,1.5,7,0.3,1.8,'1 prei',150,'',1,'groente','prei|preien',0.5,''],
+['erwten','Erwten (diepvries)',81,5.4,14,0.4,5.1,'1 portie',100,'',1,'groente','',0,''],
+['mais','Maïs (blik, uitgelekt)',80,2.5,15,1.2,2.5,'1 portie',100,'',1,'groente','',0,''],
+['tomblok','Tomatenblokjes (blik)',24,1.2,4,0.2,1,'1 blik',400,'',1,'groente','',0,''],
+['passata','Passata',30,1.3,5,0.2,1.2,'1 portie',100,'',1,'saus','',0,''],
+['boter','Boter',740,0.6,0.6,82,0,'1 eetlepel',15,'',1,'saus','',0,'lact'],
+['room','Kookroom light',150,3,4,13,0,'1 eetlepel',15,'',1,'zuivel','',0,'lact'],
+['yoghurt','Magere yoghurt',40,4,5,0.1,0,'1 schaaltje',150,'',0,'zuivel','',0,'lact'],
+['parmezaan','Parmezaan',392,35,0,28,0,'1 eetlepel',10,'',1,'zuivel','',0,'lact'],
+['feta','Feta',264,14,4,21,0,'1 portie',30,'',1,'zuivel','',0,'lact'],
+['ricotta','Ricotta',150,8,3,11,0,'1 portie',50,'',1,'zuivel','',0,'lact'],
+['bloem','Bloem',350,10,72,1.2,3,'1 eetlepel',10,'',1,'granen','',0,'glut'],
+['couscous','Couscous (droog)',360,12,72,1.5,5,'1 portie',70,'',1,'granen','',0,'glut'],
+['noedels','Noedels (droog)',360,12,72,2,3,'1 portie',75,'',1,'granen','',0,'glut'],
+['suiker','Suiker',400,0,100,0,0,'1 theelepel',5,'',1,'snack','',0,''],
+['bouillon','Bouillon',220,10,20,12,0,'1 blokje',10,'',1,'saus','blokje|blokjes',1,''],
+['kokosmelk','Kokosmelk',190,1.6,3,19,0,'1 portie',100,'',1,'saus','',0,''],
+['sojasaus','Sojasaus',53,8,5,0.1,0.8,'1 eetlepel',15,'',1,'saus','',0,'glut'],
+['pesto','Pesto',450,5,6,45,1,'1 eetlepel',15,'',1,'saus','',0,'noot lact'],
+['chia','Chiazaad',490,17,8,31,34,'1 eetlepel',12,'',1,'noten','',0,''],
+['garnaal','Garnalen',80,18,0.5,0.8,0,'1 portie',100,'',0,'eiwit','',0,'vis'],
+['kalkoen','Kalkoenfilet',105,24,0,1,0,'1 portie',125,'',0,'eiwit','',0,'vlees'],
+['spek','Spekblokjes',300,15,0,27,0,'1 portie',50,'',0,'eiwit','',0,'vlees'],
 ].map(([id,name,kcal,p,c,f,vz,pl,pg,code,side,cat,un,st,tags])=>({id,name,brand:'',kcal,p,c,f,vz,por:[{n:pl,g:pg}],code,side:!!side,cat,un:un?un.split('|'):null,uw:un?pg:0,st:st||1,tags:tags?tags.split(' '):[],isCat:true}));
 
 /* Recepten: [naam, soort, sfeer, minuten, ingrediënten (id, gram)] */
@@ -120,7 +148,7 @@ const DOELEN=[['afvallen','Afvallen'],['recomp','Body recompositie'],['houden','
 const PRESETS=[['Gebalanceerd',25,45,30],['Eiwitrijk',30,40,30],['Recompositie',35,35,30],['Minder koolhydraten',30,30,40]];
 const MEASURES=[['w','Gewicht','kg'],['vet','Vetpercentage','%'],['taille','Taille','cm'],['heup','Heup','cm'],['borst','Borst','cm'],['buik','Buik','cm'],['armL','Bovenarm links','cm'],['armR','Bovenarm rechts','cm'],['dijL','Dij links','cm'],['dijR','Dij rechts','cm']];
 const VIEWS=[['overzicht','Overzicht'],['w','Gewicht'],['vet','Vetpercentage'],['taille','Taille'],['heup','Heup'],['borst','Borst'],['buik','Buik'],['armen','Armen'],['dijen','Dijen'],['cyclus','Cyclus']];
-const DEF={kcal:2000,pp:25,pc:45,pf:30,vz:30,doel:'afvallen',sex:'v',age:35,h:168,w:70,act:1.375,streef:'',cyc:{on:false,len:28,plen:5},quiz:null};
+const DEF={train:{on:false,days:[],extra:250},kcal:2000,pp:25,pc:45,pf:30,vz:30,doel:'afvallen',sex:'v',age:35,h:168,w:70,act:1.375,streef:'',cyc:{on:false,len:28,plen:5},quiz:null};
 
 /* Cyclus: wat je lichaam in elke fase kan gebruiken (algemene informatie, geen medisch advies) */
 const PHASES={
@@ -154,4 +182,56 @@ const QUIZ=[
  {k:'meer',q:'Wanneer eet je vaak meer dan je wilde?',multi:1,o:[['stress','Bij stress'],['verveling','Uit verveling'],['weekend','In het weekend'],['sociaal','Met vrienden of familie'],['moe','Als ik moe ben'],['nooit','Bijna nooit']]},
  {k:'sport',q:'Hoe vaak beweeg of sport je per week?',o:[['0','Bijna nooit'],['2','1–2 keer'],['4','3–4 keer'],['5','5 keer of meer']]},
  {k:'moeilijk',q:'Wat vind je het moeilijkst?',multi:1,o:[['eiwit','Genoeg eiwit eten'],['groente','Genoeg groente en vezels'],['snoep','Niet te veel snoepen'],['porties','Mijn porties'],['regelmaat','Regelmatig eten']]}
+];
+
+/* voorbeeldrecepten: worden één keer in je receptenboek gezet */
+const EXR=[
+{
+"id": "ex1",
+"name": "Overnight oats met frambozen",
+"cat": "o",
+"por": 1,
+"time": 5,
+"tags": [
+"Meal prep"
+],
+"ing": "45 g havermout\n150 ml halfvolle melk\n100 g magere kwark\n75 g frambozen\n1 tl honing\n1 el chiazaad",
+"tools": "Bokaal of potje met deksel\nLepel",
+"steps": "Doe de havermout en het chiazaad in de bokaal.\nRoer de melk en de kwark erdoor tot alles goed gemengd is.\nLeg de frambozen erop en schenk de honing erover.\nSluit de bokaal en zet hem minstens 4 uur of een nacht in de koelkast.\nRoer 's ochtends even door. Te dik? Voeg een scheutje melk toe."
+},
+{
+"id": "ex2",
+"name": "Wrap met kip, hummus en paprika",
+"cat": "l",
+"por": 2,
+"time": 15,
+"tags": [],
+"ing": "2 volkoren wraps\n200 g kipfilet\n4 el hummus\n1 paprika\n50 g sla\n1 tl olijfolie\npeper en zout",
+"tools": "Koekenpan\nSnijplank en mes",
+"steps": "Snijd de kipfilet in reepjes en kruid met peper en zout.\nVerhit de olijfolie in de pan en bak de kip in 6 à 8 minuten gaar.\nSnijd de paprika in dunne reepjes.\nVerwarm de wraps kort in een droge pan.\nBesmeer elke wrap met 2 eetlepels hummus.\nVerdeel de sla, de paprika en de kip erover, rol op en snijd schuin door."
+},
+{
+"id": "ex3",
+"name": "Zalm met zoete aardappel en broccoli",
+"cat": "d",
+"por": 2,
+"time": 30,
+"tags": [
+"Ovenschotel"
+],
+"ing": "2 moten zalm\n400 g zoete aardappel\n300 g broccoli\n1 el olijfolie\n1 teentje knoflook\n½ citroen\npeper en zout",
+"tools": "Oven\nBakplaat met bakpapier\nKookpot",
+"steps": "Verwarm de oven voor op 200 °C.\nSchil de zoete aardappel en snijd hem in blokjes van 2 cm.\nMeng de blokjes met de helft van de olijfolie, peper en zout en spreid ze op de bakplaat. Bak 15 minuten.\nLeg de zalm erbij, besprenkel met de rest van de olie, de geperste knoflook en wat citroensap. Bak nog 12 minuten.\nKook intussen de broccoli 5 minuten in water met een snufje zout.\nVerdeel alles over twee borden en leg er een partje citroen bij."
+},
+{
+"id": "ex4",
+"name": "Skyr met blauwe bessen en amandelen",
+"cat": "t",
+"por": 1,
+"time": 3,
+"tags": [],
+"ing": "150 g skyr naturel\n75 g blauwe bessen\n15 g amandelen",
+"tools": "Kommetje",
+"steps": "Schep de skyr in een kommetje.\nLeg de blauwe bessen erop.\nHak de amandelen grof en strooi ze erover."
+}
 ];

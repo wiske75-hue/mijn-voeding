@@ -1,6 +1,6 @@
 /* Opslag: alles staat op dit toestel (localStorage). Optioneel wordt het
    gesynchroniseerd met je eigen Supabase-project, zodat telefoon en computer hetzelfde tonen. */
-const KINDS=['days','products','meals','fridge','settings','shop','body','reviews','cycle'];
+const KINDS=['days','products','meals','fridge','settings','shop','body','reviews','cycle','recipes'];
 const S={},M={},T={};          // S = gegevens, M = laatst gewijzigd (ms), T = verwijderd (ms)
 KINDS.forEach(k=>{S[k]={};M[k]={};T[k]={}});
 const LS='mijnvoeding:data',LQ='mijnvoeding:queue',LC='mijnvoeding:sync';

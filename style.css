@@ -595,3 +595,134 @@ body.dag #view{touch-action:pan-y}
 .kpis.k2 .kpi span{white-space:normal}
 .qty input::-webkit-inner-spin-button,.qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .qty input{-moz-appearance:textfield;appearance:textfield}
+
+/* ---------- Fase 9: rustdag/training, compacte macro's ---------- */
+.dtype{display:inline-flex;gap:3px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px;margin:0 0 10px}
+.dtype button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;min-height:34px;padding:0 13px;font-weight:700;font-size:13.5px;color:var(--onplum2)}
+.dtype button svg{width:16px;height:16px;flex:none}
+.dtype button small{font-weight:700;opacity:.75;font-size:12px}
+.dtype button.sel{background:var(--onplum);color:var(--plum)}
+.dtype button[data-dtype=train].sel{background:var(--acc);color:#fff}
+.macmore{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;margin-top:10px;border:0;background:rgba(255,255,255,.07);border-radius:14px;padding:9px 34px 9px 12px;position:relative;text-align:left;color:var(--onplum2);font-size:12.5px;font-weight:600}
+.macmore span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.macmore span i{width:7px;height:7px;border-radius:50%;flex:none}
+.macmore b{color:var(--onplum);font-weight:800}
+.macmore span.ov b{color:#ffc3b6}
+.macmore span.ok b{color:var(--good)}
+.macmore .chev{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;transition:transform .2s}
+.macmore .chev svg{width:16px;height:16px}
+.macmore.open .chev{transform:translateY(-50%) rotate(180deg)}
+.mini details{margin-top:8px}
+.mini details>summary{list-style:none;cursor:pointer}
+.mini details>summary::-webkit-details-marker{display:none}
+.mini details[open]>summary .chev{transform:rotate(180deg)}
+.mini details>.mrow2{margin-top:8px}
+.mini details ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mini details li{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--onplum2)}
+.chips button.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}
+.hero .chips button.ghost{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);background:transparent;color:var(--onplum2)}
+.swl{display:flex;align-items:flex-start;gap:12px;background:var(--soft);border-radius:16px;padding:14px;cursor:pointer;font-weight:700}
+.swl input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc);flex:none}
+.swl small{display:block;font-weight:600;color:var(--mut);font-size:13px;margin-top:2px}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wdays button{border:0;background:var(--soft);border-radius:12px;min-height:44px;font-weight:800;font-size:14px;color:var(--mut);text-transform:capitalize}
+.wdays button.on{background:var(--acc);color:#fff}
+.trd{display:block;font-style:normal;color:var(--acct);line-height:0;margin-top:2px}
+.trd svg{width:13px;height:13px}
+.hid{display:none!important}
+
+/* ---------- Recepten: overzicht ---------- */
+.iseg{margin:2px 0 14px}
+.sbox.rs input{padding-right:58px;height:52px}
+.sbox.rs .sbtn{right:6px;top:6px}
+.sbtn svg{width:19px;height:19px}
+.sbtn.on{background:var(--pri);color:var(--onpri)}
+.sbtn{overflow:visible}
+.nb2{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font:800 11px/18px Manrope,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.rfil{margin-bottom:12px}
+.rfil .chips{margin-bottom:4px}
+.rfil .chips button{min-height:34px;font-size:13.5px;padding:0 13px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:620px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rcard{display:flex;flex-direction:column;border:0;padding:0;background:var(--surf);border-radius:20px;overflow:hidden;box-shadow:var(--sh);text-align:left;color:var(--ink);transition:transform .15s}
+.rcard:active{transform:scale(.98)}
+.rph{aspect-ratio:4/3;display:grid;place-items:center;background-size:cover;background-position:center;position:relative}
+.rph svg{width:34px;height:34px;opacity:.55}
+.rph.has svg{display:none}
+.c-o{background-color:light-dark(#fde9d6,#3b2b20);color:light-dark(#c06a1d,#f5b94a)}
+.c-l{background-color:light-dark(#e3f3ea,#1f3328);color:light-dark(#2f8a62,#8fe0b6)}
+.c-d{background-color:light-dark(#efe6f7,#2f2440);color:light-dark(#6b4a8a,#c9b2ea)}
+.c-t{background-color:light-dark(#fde4ea,#3b2029);color:light-dark(#c2416a,#f28fb0)}
+.rb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.rb b{font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rb small{color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.35}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+.rtags i{font-style:normal;font-size:11px;font-weight:800;background:var(--sec);color:var(--onsec);border-radius:999px;padding:2px 8px;white-space:nowrap}
+
+/* ---------- Recepten: één recept ---------- */
+.rhero{aspect-ratio:16/10;border-radius:20px;background:var(--soft) center/cover;margin:0 0 12px}
+.rtags.big{gap:6px;margin:0 0 12px;padding:0}
+.rtags.big i{font-size:12.5px;padding:5px 11px;display:inline-flex;align-items:center;gap:5px}
+.rtags.big i svg{width:14px;height:14px}
+.rtags.big i.cat{background:var(--pri);color:var(--onpri)}
+.rnut{display:flex;align-items:center;gap:14px;background:var(--plum);color:var(--onplum);border-radius:20px;padding:14px 16px}
+.rk{display:flex;flex-direction:column;align-items:center;min-width:76px;padding-right:14px;border-right:1px solid rgba(255,255,255,.14)}
+.rk b{font-size:30px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.rk span{font-size:11.5px;color:var(--onplum2);font-weight:600;text-align:center;line-height:1.2}
+.rm{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;flex:1}
+.rm span{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--onplum2);font-weight:600}
+.rm span i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
+.rm b{color:var(--onplum);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.rkn{margin:8px 2px 0}
+.ract{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.ract .btn{width:100%}
+.rpor{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:16px;padding:8px 8px 8px 14px;margin:0 0 4px}
+.rpor>span:first-child{display:flex;flex-direction:column}
+.rpor small{color:var(--mut);font-weight:600;font-size:12.5px}
+.rpor .stepper{background:var(--surf)}
+.rpor .stepper b{min-width:30px}
+.rh{font-size:17px;margin:20px 0 8px}
+.rings,.rtools{list-style:none;margin:0;padding:0}
+.rings li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.rings li:last-child{border-bottom:0}
+.rings li b{font-weight:800;font-variant-numeric:tabular-nums}
+.rings li em{font-style:normal;font-size:11.5px;font-weight:800;background:var(--goodsoft);color:var(--goodt);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.rings li.hd,.rsteps li.hd,.ingp li.hd{font-weight:800;color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;border:0;padding:12px 2px 2px;background:none;display:block}
+.rtools{display:flex;flex-wrap:wrap;gap:6px}
+.rtools li{background:var(--soft);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700}
+.rsteps{list-style:none;margin:0;padding:0;counter-reset:st}
+.rsteps li:not(.hd){counter-increment:st;display:grid;grid-template-columns:30px 1fr;gap:12px;padding:0 0 16px;position:relative;font-size:15px;line-height:1.55}
+.rsteps li:not(.hd)::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--accsoft);color:var(--acct);font-weight:800;font-size:14px;display:grid;place-items:center}
+.rsteps li:not(.hd)::after{content:"";position:absolute;left:14px;top:34px;bottom:4px;width:2px;background:var(--line);border-radius:2px}
+.rsteps li:not(.hd):last-child::after{display:none}
+.rsteps li span{padding-top:3px}
+.srcl{display:flex;align-items:center;gap:12px;margin:18px 0 4px;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700}
+.srcl>svg{width:20px;height:20px;flex:none;color:var(--acct)}
+.srcl>svg:last-child{color:var(--mut);margin-left:auto}
+.srcl span{display:flex;flex-direction:column;min-width:0}
+.srcl small{color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Recepten: bewerken en inlezen ---------- */
+.imp{background:linear-gradient(135deg,var(--accsoft),var(--sec));border-radius:20px;padding:14px;margin-bottom:6px}
+.imp textarea{background:var(--surf);margin-bottom:10px}
+.imp .btn{width:100%}
+.rphoto{display:flex;align-items:flex-end;justify-content:center;gap:8px;aspect-ratio:16/8;border-radius:20px;background-size:cover;background-position:center;padding:12px;margin:12px 0 0}
+.rphoto .btn{background:var(--surf);color:var(--ink);box-shadow:var(--sh)}
+.rphoto .btn svg{width:17px;height:17px}
+.ingp{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.ingp li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 8px 8px 12px;border-radius:14px;background:var(--soft2);border-left:4px solid var(--good);font-size:14px;font-weight:700}
+.ingp li.ng{border-left-color:var(--line)}
+.ingp li.no{border-left-color:var(--acc);background:var(--accsoft)}
+.ingp li span{display:flex;flex-direction:column;min-width:0}
+.ingp li small{color:var(--mut);font-weight:600;font-size:12.5px}
+.ingp li.no small{color:var(--acct)}
+.ingp .fr{flex:none}
+.ingsum{margin:8px 2px 0;font-size:14px}
+.tdn{margin:0 0 4px;font-size:17px}
+.list.plan li{display:flex;align-items:center;gap:10px}
+.fr svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.list.plan li>span{flex:1;display:flex;flex-direction:column;font-weight:700}
+.list.plan li small{color:var(--mut);font-weight:600;font-size:12.5px}
+.list li .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rphoto:not(.has){aspect-ratio:auto;min-height:96px;align-items:center}
+.macmore span{gap:4px}

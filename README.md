@@ -28,6 +28,14 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Cyclus bijhouden, met tips per fase op het eerste scherm en in de kalender.
 - Koelkast per categorie, suggesties voor een snack of maaltijd die bij elkaar passen, en een korte quiz over je eetgewoontes.
 - Een wekelijkse boodschappenlijst met aantallen en producten die elke week terugkomen.
+- Receptenboek: elk recept in dezelfde opmaak met calorieën en macro's per portie, ingrediënten, benodigdheden en een stappenplan. Met − en + pas je het aantal porties aan en rekenen de hoeveelheden mee. Zet de ingrediënten in één tik op je boodschappenlijst of het recept op je dag (vandaag, morgen of overmorgen).
+- Recepten inlezen: plak een link of de tekst van een recept, of deel een recept vanuit Chrome naar de app. De link blijft bewaard zodat je het origineel kunt terugzien. Voeg je eigen foto toe. Websites lezen gebeurt via een gratis doorgeefdienst (allorigins of corsproxy.io): alleen de link wordt daarheen gestuurd. Lukt het niet, plak dan de tekst.
+- Recepten zoeken per soort (ontbijt, lunch, diner, tussendoor), met of zonder bepaalde ingrediënten, tussen een aantal calorieën per portie, en op kenmerken zoals eiwitrijk of vegetarisch.
+- Ingepland op je boodschappenlijst: zie per recept hoeveel je al in je kar hebt en zet het daarna in één tik op je dag.
+- Trainingsdagen (aan of uit bij Mijn doelen): kies je vaste trainingsdagen en hoeveel extra je dan eet (standaard 250 kcal, als koolhydraten). Bovenaan je dag wissel je tussen Rustdag en Training.
+- Rustig eerste scherm: eiwit groot, de andere macro's compact; één melding tegelijk; dagacties onder ⋯.
+- Getallen mogen met een komma (68,4) en met een punt voor duizendtallen (1.250).
+- Foto's van recepten blijven op je toestel en zitten in je back-up, maar worden niet tussen toestellen gesynchroniseerd.
 
 Alles wordt bewaard op je eigen toestel. Wil je dat je telefoon en computer hetzelfde laten zien? Volg dan stap 3.
 
