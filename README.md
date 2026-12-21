@@ -17,7 +17,7 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Doelen: afvallen, op gewicht blijven, aankomen of body recompositie.
 - Kleuren die vertellen hoe het gaat: groen met ✓ als je eiwit of vezels haalt, een koraal stuk als je te veel vet of koolhydraten at, en een groene ring als je bijna op je caloriedoel zit. Bolletjes per dag en een overzicht "Doelen per dag" in Week.
 - Eén coachregel onder de ring met wat nog past vandaag, en een klein feestje als je een doel haalt.
-- Back-up: maak met één tik een back-upbestand (komt bij Downloads), exporteer je dagboek, dagtotalen en metingen naar Excel, en zet een back-up terug (samenvoegen of vervangen, met ongedaan maken). Na 14 dagen zonder back-up krijg je een zachte herinnering.
+- Back-up: maak met één tik een back-upbestand (komt bij Downloads), met of zonder de foto's van je recepten, exporteer je dagboek, dagtotalen en metingen naar Excel, en zet een back-up terug (samenvoegen of vervangen, met ongedaan maken). Na 14 dagen zonder back-up krijg je een zachte herinnering.
 - Water: tik op het waterknopje voor 250, 330, 500 of 750 ml, je eigen hoeveelheden of een eigen getal. Het kleine ＋ voegt meteen je meest gebruikte hoeveelheid toe. Voorgesteld doel: ongeveer 33 ml per kilo (aan te passen).
 - Een eerlijke reeks: een dag telt als geslaagd binnen 10% van je doel (5, 10 of 15% instelbaar), en één vrije dag per week breekt je reeks niet. Je beste reeks wordt onthouden.
 - Weekbudget: tik op de weekbalk om te zien hoeveel je nog per dag hebt, en plan een etentje in. De app rekent uit hoeveel je de andere dagen minder eet.
@@ -29,7 +29,7 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Koelkast per categorie, suggesties voor een snack of maaltijd die bij elkaar passen, en een korte quiz over je eetgewoontes.
 - Een wekelijkse boodschappenlijst met aantallen en producten die elke week terugkomen.
 - Receptenboek: elk recept in dezelfde opmaak met calorieën en macro's per portie, ingrediënten, benodigdheden en een stappenplan. Met − en + pas je het aantal porties aan en rekenen de hoeveelheden mee. Zet de ingrediënten in één tik op je boodschappenlijst of het recept op je dag (vandaag, morgen of overmorgen).
-- Recepten inlezen: plak een link of de tekst van een recept (ook een volledig gekopieerde webpagina), of deel een recept vanuit Chrome naar de app. De app zet naam, soort, porties, tijd, ingrediënten (met subkopjes), benodigdheden, stappen, tips en de foto van de website op de juiste plaats en toont wat er gevonden is. Websites lezen gebeurt via de gratis leesdienst r.jina.ai (met api.allorigins.win als reserve), foto's via wsrv.nl: alleen de link gaat daarheen. Sommige sites blokkeren dit; plak dan de tekst.
+- Recepten inlezen: plak een link of de tekst van een recept (ook een volledig gekopieerde webpagina), of deel een recept vanuit Chrome naar de app. De app zet naam, soort, porties, tijd, ingrediënten (met subkopjes), benodigdheden, stappen, tips en de foto van de website op de juiste plaats en toont wat er gevonden is. Websites lezen gebeurt via de gratis leesdienst r.jina.ai, foto's via wsrv.nl: alleen de link gaat daarheen. Sommige sites blokkeren dit; plak dan de tekst.
 - TikTok-recepten: plak een TikTok-link of deel een filmpje vanuit de TikTok-app naar Mijn voeding. De app leest het onderschrift (ingrediënten, stappen, porties), neemt de foto uit het filmpje over en bewaart de link. Staat het recept enkel in het filmpje zelf, dan zegt de app dat eerlijk en bewaart ze naam, link en foto.
 - Anderstalige recepten (Engels, Frans, Duits, Spaans, Italiaans, Portugees) worden automatisch naar het Nederlands vertaald. Hoeveelheden worden eerst in de app zelf omgezet (oz, lb, cups, tbsp, °F, inch naar gram, ml, el, °C, cm). Vertalen gebeurt op het toestel als de browser dat kan (Chrome Translator), anders via de gratis vertaaldienst MyMemory (api.mymemory.translated.net, ongeveer 5000 tekens per dag zonder account). Alleen de recepttekst gaat daarheen.
 - Recepten zoeken per soort (ontbijt, lunch, diner, tussendoor), met of zonder bepaalde ingrediënten, tussen een aantal calorieën per portie, en op kenmerken zoals eiwitrijk of vegetarisch.
@@ -38,6 +38,8 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Rustig eerste scherm: eiwit groot, de andere macro's compact; één melding tegelijk; dagacties onder ⋯.
 - Getallen mogen met een komma (68,4) en met een punt voor duizendtallen (1.250).
 - Foto's van recepten blijven op je toestel en zitten in je back-up, maar worden niet tussen toestellen gesynchroniseerd.
+- Foto's worden bij het opslaan verkleind (WebP, max. 1000 px, meestal 70–140 KB) en de receptkaarten tonen een klein voorbeeld van 420 px. Oudere foto's worden één keer automatisch omgezet, foto's van verwijderde recepten na 3 dagen opgeruimd, en vervallen fotolinks (bv. van TikTok) hersteld of gewist.
+- Netjes bij fouten: Open Food Facts en websites hebben een tijdslimiet, meldingen van Supabase en de etiketlezer zijn in het Nederlands, en een onverwachte fout laat nooit een knop hangen.
 
 Alles wordt bewaard op je eigen toestel. Wil je dat je telefoon en computer hetzelfde laten zien? Volg dan stap 3.
 

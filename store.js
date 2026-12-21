@@ -4,18 +4,24 @@ const KINDS=['days','products','meals','fridge','settings','shop','body','review
 const S={},M={},T={};          // S = gegevens, M = laatst gewijzigd (ms), T = verwijderd (ms)
 KINDS.forEach(k=>{S[k]={};M[k]={};T[k]={}});
 const LS='mijnvoeding:data',LQ='mijnvoeding:queue',LC='mijnvoeding:sync';
-let queue=[];
+let queue=[],qIdx=new Set();
+const qKey=(k,id)=>k+'/'+id;
+function qReindex(){const seen=new Set();queue=queue.filter(([k,id])=>{const q=qKey(k,id);if(seen.has(q))return false;seen.add(q);return true});qIdx=seen}
+/* alleen bijhouden wat nog naar Supabase moet als synchroniseren aan staat; elk onderdeel maar één keer */
+function qAdd(k,id){if(!Sync.cfg){let on=false;try{on=!!localStorage.getItem(LC)}catch(e){}if(!on)return}const q=qKey(k,id);if(qIdx.has(q))return;qIdx.add(q);queue.push([k,id])}
 let onChange=()=>{};
 function loadStore(){
   try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)KINDS.forEach(k=>{S[k]=(x.S&&x.S[k])||{};M[k]=(x.M&&x.M[k])||{};T[k]=(x.T&&x.T[k])||{}})}catch(e){}
   try{queue=JSON.parse(localStorage.getItem(LQ)||'[]')}catch(e){queue=[]}
+  try{if(!localStorage.getItem(LC))queue=[]}catch(e){}
+  qReindex();
 }
 let saveT;
 function saveStore(){clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
 function saveNow(){try{localStorage.setItem(LS,JSON.stringify({S,M,T}));localStorage.setItem(LQ,JSON.stringify(queue))}catch(e){toast('Opslaan op dit toestel lukte niet: geheugen vol?')}}
 addEventListener('pagehide',saveNow);
-function put(kind,id,data){S[kind][id]=data;M[kind][id]=Date.now();delete T[kind][id];queue.push([kind,id]);saveStore();onChange();Sync.soon();return true}
-function del(kind,id){if(!(id in S[kind]))return true;delete S[kind][id];T[kind][id]=Date.now();delete M[kind][id];queue.push([kind,id]);saveStore();onChange();Sync.soon();return true}
+function put(kind,id,data){S[kind][id]=data;M[kind][id]=Date.now();delete T[kind][id];qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
+function del(kind,id){if(!(id in S[kind]))return true;delete S[kind][id];T[kind][id]=Date.now();delete M[kind][id];qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
 
 /* ---------- Synchronisatie met Supabase (optioneel) ---------- */
 const SQL=`create table if not exists public.docs (
@@ -45,7 +51,7 @@ const Sync={
       const {data}=await this.sb.auth.getSession();this.user=data.session?data.session.user:null;
       this.sb.auth.onAuthStateChange((ev,ses)=>{this.user=ses?ses.user:null;setStatus();if(this.user)this.now()});
       setStatus();if(this.user)this.now();
-    }catch(e){this.err='Verbinden lukte niet';setStatus()}
+    }catch(e){this.err='Verbinden lukte niet: '+nlErr(e);setStatus()}
   },
   soon(){if(!this.user)return;clearTimeout(this.t);this.t=setTimeout(()=>this.now(),1500)},
   async now(){
@@ -60,7 +66,7 @@ const Sync={
         rows.push({user_id:this.user.id,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
       const sent=queue.length;
       for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
-      queue.splice(0,sent);
+      queue.splice(0,sent);qReindex();
       // 2. wijzigingen van andere toestellen ophalen
       const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
       for(;;){
@@ -72,14 +78,16 @@ const Sync={
         if(data.length<1000)break;from+=1000}
       this.cfg.pulled=max;this.save();saveNow();this.err='';this.last=new Date();
       if(changed)onChange();
-    }catch(e){this.err='Synchroniseren mislukt: '+(e.message||e)}
+    }catch(e){this.err='Synchroniseren mislukt: '+nlErr(e)}
     this.busy=false;setStatus();
   },
   async signIn(email,pw){const {error}=await this.sb.auth.signInWithPassword({email,password:pw});if(error)throw error},
   async signUp(email,pw){const {data,error}=await this.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;return data},
   async signOut(){await this.sb.auth.signOut();this.user=null;setStatus()},
-  async connect(url,key){this.cfg={url:url.trim().replace(/\/$/,''),key:key.trim(),pulled:null};this.save();this.sb=null;this.user=null;await this.init()},
-  forget(){this.cfg=null;try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
+  async connect(url,key){this.cfg={url:url.trim().replace(/\/$/,''),key:key.trim(),pulled:null};this.save();
+    /* alles wat al op dit toestel staat, gaat mee bij de eerste synchronisatie */
+    queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});saveNow();this.sb=null;this.user=null;await this.init()},
+  forget(){this.cfg=null;queue=[];qIdx=new Set();saveNow();try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
 };
 function setStatus(){
   const el=document.getElementById('status');if(!el)return;
@@ -89,5 +97,14 @@ addEventListener('online',()=>Sync.now());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Sync.now()});
 setInterval(()=>{if(document.visibilityState==='visible')Sync.now()},60000);
 
+/* Foutmeldingen van Supabase en het netwerk in gewoon Nederlands */
+function nlErr(e){const m=String(e&&(e.message||e.error_description||e.msg)||e||'');
+  const L=[[/invalid login credentials/i,'het e-mailadres of wachtwoord klopt niet'],[/email not confirmed/i,'bevestig eerst je e-mailadres via de mail die je kreeg'],
+   [/already registered|already been registered|user already exists/i,'er bestaat al een account met dit e-mailadres; kies Inloggen'],[/password should be at least|weak password/i,'kies een langer wachtwoord (minstens 8 tekens)'],
+   [/invalid format|invalid email|unable to validate email/i,'dat e-mailadres is niet geldig'],[/rate limit|too many|for security purposes/i,'even te veel pogingen; wacht een minuut en probeer opnieuw'],
+   [/jwt expired|refresh token|session.*(expired|missing)/i,'je sessie is verlopen; log opnieuw in'],[/invalid api key|no api key|apikey/i,'de sleutel klopt niet; kijk de publieke sleutel (anon) na'],
+   [/relation .*docs.* does not exist|could not find the table|schema cache/i,'de tabel ontbreekt in Supabase; voer de SQL-code uit (stap 2)'],[/row-level security|violates|permission denied/i,'geen toegang; voer de SQL-code opnieuw uit (stap 2)'],
+   [/failed to fetch|networkerror|load failed|network request failed|err_internet|timeout|aborted/i,'geen verbinding met internet'],[/laden mislukt/i,'een onderdeel van de app kon niet laden; is er internet?']];
+  for(const [re,t] of L)if(re.test(m))return t;return navigator.onLine===false?'geen verbinding met internet':'onbekende fout, probeer het later opnieuw'}
 const scripts={};
 function loadScript(src){if(scripts[src])return scripts[src];return scripts[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete scripts[src];rej(new Error('laden mislukt'))};document.head.appendChild(s)})}

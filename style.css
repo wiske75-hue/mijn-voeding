@@ -1,20 +1,7 @@
 /* Mijn voeding – vormgeving. Pruim, zacht roze en koraal. */
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
-:root{color-scheme:light dark;
---plum:#2f1e3c;--plum2:#4a3259;--plumtop:#3b2649;--onplum:#fbf3f6;--onplum2:rgba(251,243,246,.74);--blush:#f7d9d3;--onblush:#3a2130;
---bg:light-dark(#fbf7f6,#16111a);--surf:light-dark(#ffffff,#211a26);--soft:light-dark(#f7eeec,#2b2231);--soft2:light-dark(#fcf6f5,#261e2b);
---ink:light-dark(#241b2c,#f3ecf5);--mut:light-dark(#6c6073,#b0a6b8);--line:light-dark(#f0e6e5,#342a3a);
---pri:light-dark(#2f1e3c,#f7d9d3);--onpri:light-dark(#fbf3f6,#2f1e3c);
---sec:light-dark(#f7e3df,#3a2c40);--onsec:light-dark(#3a2130,#f7d9d3);
---acc:#ff7559;--accsoft:light-dark(#ffe6df,#40251f);--acct:light-dark(#c2412a,#ff9d86);
---p:#8c9bff;--c:#f5b94a;--f:#f28fb0;--vz:#76c9a3;
---ok:light-dark(#2f9a6a,#5fc893);--bad:light-dark(#d43f44,#ff7378);
---men:#e5566f;--fol:#76c9a3;--ov:#f5b94a;--lut:#a08cff;
---track:light-dark(#f2e8e6,#322838);
---good:#7fd6a8;--goodt:light-dark(#2f8a62,#8fe0b6);--goodsoft:light-dark(#e6f6ee,#1d3328);
---r:24px;--r2:16px;--sh:0 1px 2px rgba(47,30,60,.04),0 8px 24px -6px rgba(47,30,60,.10);
---t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px;--nav:72px}
+:root{color-scheme:light dark;--plum:#2f1e3c;--plum2:#4a3259;--plumtop:#3b2649;--onplum:#fbf3f6;--onplum2:rgba(251,243,246,.74);--blush:#f7d9d3;--onblush:#3a2130;--bg:light-dark(#fbf7f6,#16111a);--surf:light-dark(#ffffff,#211a26);--soft:light-dark(#f7eeec,#2b2231);--soft2:light-dark(#fcf6f5,#261e2b);--ink:light-dark(#241b2c,#f3ecf5);--mut:light-dark(#6c6073,#b0a6b8);--line:light-dark(#f0e6e5,#342a3a);--pri:light-dark(#2f1e3c,#f7d9d3);--onpri:light-dark(#fbf3f6,#2f1e3c);--sec:light-dark(#f7e3df,#3a2c40);--onsec:light-dark(#3a2130,#f7d9d3);--acc:#ff7559;--accsoft:light-dark(#ffe6df,#40251f);--acct:light-dark(#c2412a,#ff9d86);--p:#8c9bff;--c:#f5b94a;--f:#f28fb0;--vz:#76c9a3;--ok:light-dark(#2f9a6a,#5fc893);--bad:light-dark(#d43f44,#ff7378);--men:#e5566f;--fol:#76c9a3;--ov:#f5b94a;--lut:#a08cff;--track:light-dark(#f2e8e6,#322838);--good:#7fd6a8;--goodt:light-dark(#2f8a62,#8fe0b6);--goodsoft:light-dark(#e6f6ee,#1d3328);--r:24px;--r2:16px;--sh:0 1px 2px rgba(47,30,60,.04),0 8px 24px -6px rgba(47,30,60,.10);--t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px;--nav:72px;--water:light-dark(#4b8fd8,#7fb4ec);--watersoft:light-dark(#e7f1fb,#1d2a3a)}
 @media (prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.3),0 10px 26px -8px rgba(0,0,0,.5)}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -78,8 +65,8 @@ header.top h1{font-size:17px;margin:0;font-weight:800;flex:1}
 .ring2.over .rin span{color:#ffb1a6}
 .macros{display:grid;gap:10px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;font-size:13.5px;align-items:baseline;font-weight:700}
-.mrow .bar{grid-column:1/-1;height:7px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}
-.mrow .bar i{display:block;height:100%;border-radius:7px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.mrow .bar{grid-column:1/-1;height:7px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.mrow .bar i{display:block;height:100%;border-radius:7px;transition:width .7s cubic-bezier(.2,.8,.2,1);position:absolute;left:0;top:0;bottom:0}
 .mrow .v{color:var(--onplum2);font-size:12.5px;font-weight:600}
 .wkline{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px;font-weight:700;color:var(--onplum);background:rgba(255,255,255,.07);border:0;border-radius:16px;padding:12px 14px;text-align:left}
 .wkline .v{color:var(--onplum2);font-weight:600}
@@ -102,7 +89,7 @@ main{padding-top:18px}
 .hero .goalbar .lbl{color:var(--onplum2)}
 .hero input[type=text]{border-color:transparent}
 /* ---------- kaarten ---------- */
-.card{background:var(--surf);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.card{background:var(--surf);border-radius:var(--r);padding:18px;box-shadow:var(--sh);transition:box-shadow .2s}
 .card+.card{margin-top:12px}
 .banner{display:flex;gap:12px;align-items:center;background:var(--blush);color:var(--onblush);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;border:0;width:100%;text-align:left;font-weight:700}
 .banner span{flex:1}
@@ -122,8 +109,8 @@ main{padding-top:18px}
 .mini details summary{list-style:none;cursor:pointer}
 .mini details summary::-webkit-details-marker{display:none}
 .mini details[open] .chev{transform:rotate(180deg)}
-.mini details ul{margin:0;padding:2px 18px 16px;list-style:none;display:grid;gap:10px}
-.mini details li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:10px;font-size:14.5px}
+.mini details ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mini details li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:10px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--onplum2)}
 .mini details li:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:8px}
 .tour{background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;margin-bottom:12px}
 .tour h3{margin:0 0 10px;font-size:16.5px}
@@ -221,9 +208,6 @@ p.lead{color:var(--mut);margin:0 0 12px;font-size:14.5px}
 .carousel::-webkit-scrollbar{display:none}
 .carousel>*{scroll-snap-align:start}
 .carousel .card+.card{margin-top:0}
-.cdots{display:flex;justify-content:center;gap:5px;margin:-6px 0 4px}
-.cdots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
-.cdots i:first-child{background:var(--acc);width:16px;border-radius:4px}
 /* suggesties */
 .sug{display:flex;flex-direction:column;gap:7px}
 .sug h4{margin:0;font-size:16.5px;line-height:1.25}
@@ -292,7 +276,7 @@ details.more[open]>summary .chev{transform:rotate(180deg)}
 .sbox>svg{position:absolute;left:16px;width:19px;height:19px;color:var(--mut);pointer-events:none}
 .sbox input{padding-left:44px;padding-right:98px;height:54px;border-radius:999px;background:var(--surf)}
 .sbox input::-webkit-search-cancel-button{display:none}
-.sbtn{position:absolute;top:7px;width:40px;height:40px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);display:grid;place-items:center}
+.sbtn{position:absolute;top:7px;width:40px;height:40px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);display:grid;place-items:center;overflow:visible}
 .sbtn svg{width:19px;height:19px}
 #tScan{right:51px}#tLabel{right:7px}
 .parse{background:var(--accsoft);border-radius:18px;padding:12px 14px;margin:10px 0 4px}
@@ -355,7 +339,7 @@ dialog[open]::backdrop{animation:fade .2s ease-out}
 .qchips button.sel{background:var(--pri);color:var(--onpri)}
 .qty{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:6px;align-items:center;margin:4px 0}
 .qty>button{height:54px;border-radius:999px;border:0;background:var(--soft);font-size:24px;font-weight:700;color:var(--ink)}
-.qty input{height:54px;text-align:center;font-size:20px;font-weight:800;border-radius:999px}
+.qty input{height:54px;text-align:center;font-size:20px;font-weight:800;border-radius:999px;-moz-appearance:textfield;appearance:textfield}
 .unitsel{margin-top:6px}
 .bigin{text-align:center;font-size:28px!important;font-weight:800;height:64px!important;border-radius:999px!important}
 .cam{position:relative;border-radius:22px;background:#120c15;overflow:hidden;aspect-ratio:4/3;margin:4px 0 12px}
@@ -483,8 +467,8 @@ body.dag #view{touch-action:pan-y}
 @keyframes slr{from{transform:translateX(-28px);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.cam .ln{animation:none;top:50%}*{transition:none!important;animation:none!important}}
 /* ---------- doelen: status, ritme, coach ---------- */
-.mrow .bar{position:relative}
-.mrow .bar i{position:absolute;left:0;top:0;bottom:0}
+
+
 .mrow .bar i.ovr{background:var(--acc);border-radius:0 7px 7px 0}
 .mrow .bar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}
 .mrow .v b{color:var(--onplum);font-weight:700}
@@ -517,7 +501,7 @@ body.dag #view{touch-action:pan-y}
 .mlist .tx small{font-weight:600}
 .qz button .ck{flex:none}
 /* ---------- Water ---------- */
-:root{--water:light-dark(#4b8fd8,#7fb4ec);--watersoft:light-dark(#e7f1fb,#1d2a3a)}
+
 .wchip{display:inline-flex;align-items:stretch;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .wchip .pill-on{background:none;border-radius:0;padding-right:8px}
 .wchip .pill-on svg{color:#9cc8f2}
@@ -594,7 +578,7 @@ body.dag #view{touch-action:pan-y}
 .kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpis.k2 .kpi span{white-space:normal}
 .qty input::-webkit-inner-spin-button,.qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.qty input{-moz-appearance:textfield;appearance:textfield}
+
 
 /* ---------- Fase 9: rustdag/training, compacte macro's ---------- */
 .dtype{display:inline-flex;gap:3px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px;margin:0 0 10px}
@@ -604,7 +588,7 @@ body.dag #view{touch-action:pan-y}
 .dtype button.sel{background:var(--onplum);color:var(--plum)}
 .dtype button[data-dtype=train].sel{background:var(--acc);color:#fff}
 .macmore{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;margin-top:10px;border:0;background:rgba(255,255,255,.07);border-radius:14px;padding:9px 34px 9px 12px;position:relative;text-align:left;color:var(--onplum2);font-size:12.5px;font-weight:600}
-.macmore span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.macmore span{display:inline-flex;align-items:center;white-space:nowrap;gap:4px}
 .macmore span i{width:7px;height:7px;border-radius:50%;flex:none}
 .macmore b{color:var(--onplum);font-weight:800}
 .macmore span.ov b{color:#ffc3b6}
@@ -617,8 +601,8 @@ body.dag #view{touch-action:pan-y}
 .mini details>summary::-webkit-details-marker{display:none}
 .mini details[open]>summary .chev{transform:rotate(180deg)}
 .mini details>.mrow2{margin-top:8px}
-.mini details ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.mini details li{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--onplum2)}
+
+
 .chips button.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}
 .hero .chips button.ghost{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);background:transparent;color:var(--onplum2)}
 .swl{display:flex;align-items:flex-start;gap:12px;background:var(--soft);border-radius:16px;padding:14px;cursor:pointer;font-weight:700}
@@ -629,15 +613,15 @@ body.dag #view{touch-action:pan-y}
 .wdays button.on{background:var(--acc);color:#fff}
 .trd{display:block;font-style:normal;color:var(--acct);line-height:0;margin-top:2px}
 .trd svg{width:13px;height:13px}
-.hid{display:none!important}
+
 
 /* ---------- Recepten: overzicht ---------- */
 .iseg{margin:2px 0 14px}
 .sbox.rs input{padding-right:58px;height:52px}
 .sbox.rs .sbtn{right:6px;top:6px}
-.sbtn svg{width:19px;height:19px}
+
 .sbtn.on{background:var(--pri);color:var(--onpri)}
-.sbtn{overflow:visible}
+
 .nb2{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font:800 11px/18px Manrope,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px}
 .rfil{margin-bottom:12px}
 .rfil .chips{margin-bottom:4px}
@@ -647,7 +631,7 @@ body.dag #view{touch-action:pan-y}
 .rcard{display:flex;flex-direction:column;border:0;padding:0;background:var(--surf);border-radius:20px;overflow:hidden;box-shadow:var(--sh);text-align:left;color:var(--ink);transition:transform .15s}
 .rcard:active{transform:scale(.98)}
 .rph{aspect-ratio:4/3;display:grid;place-items:center;background-size:cover;background-position:center;position:relative}
-.rph svg{width:34px;height:34px;opacity:.55}
+.rph svg{width:34px;height:34px;opacity:.55;transition:transform .25s}
 .rph.has svg{display:none}
 .c-o{background-color:light-dark(#fde9d6,#3b2b20);color:light-dark(#c06a1d,#f5b94a)}
 .c-l{background-color:light-dark(#e3f3ea,#1f3328);color:light-dark(#2f8a62,#8fe0b6)}
@@ -725,7 +709,7 @@ body.dag #view{touch-action:pan-y}
 .list.plan li small{color:var(--mut);font-weight:600;font-size:12.5px}
 .list li .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rphoto:not(.has){aspect-ratio:auto;min-height:96px;align-items:center}
-.macmore span{gap:4px}
+
 .impl{margin:6px 0 8px;padding-left:20px;display:grid;gap:2px}
 .rtips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .rtips li{background:var(--accsoft);border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.5}
@@ -741,7 +725,7 @@ body.dag #view{touch-action:pan-y}
 /* receptkaarten: rijkere afbeelding zonder foto, kcal als label */
 .rph:not(.has){background-image:radial-gradient(120% 90% at 15% 10%,rgba(255,255,255,.6),transparent 55%),radial-gradient(70% 60% at 95% 100%,rgba(255,255,255,.35),transparent 60%)}
 @media (prefers-color-scheme:dark){.rph:not(.has){background-image:radial-gradient(120% 90% at 15% 10%,rgba(255,255,255,.07),transparent 55%)}}
-.rph svg{transition:transform .25s}
+
 .rph:not(.has) svg{width:28px;height:28px;padding:14px;box-sizing:content-box;border-radius:50%;opacity:1;background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.07));box-shadow:0 8px 18px -8px rgba(47,30,60,.35)}
 .rph.has::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(20,12,26,.38));pointer-events:none}
 .rkb{position:absolute;left:8px;bottom:8px;z-index:1;background:light-dark(rgba(255,255,255,.92),rgba(33,26,38,.88));color:var(--ink);font-size:12px;font-weight:800;line-height:1;padding:6px 9px;border-radius:999px;box-shadow:0 2px 8px -2px rgba(47,30,60,.25);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -754,7 +738,7 @@ body.dag #view{touch-action:pan-y}
 .lnk span{display:flex;flex-direction:column;font-weight:700;line-height:1.25}
 .lnk small{font-weight:500;color:var(--mut);font-size:var(--t-s)}
 /* rustige details */
-.card{transition:box-shadow .2s}
+
 ::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 h2,h3{text-wrap:balance}
 p,.note{text-wrap:pretty}
