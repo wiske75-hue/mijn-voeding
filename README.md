@@ -40,6 +40,9 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Foto's van recepten blijven op je toestel en zitten in je back-up, maar worden niet tussen toestellen gesynchroniseerd.
 - Foto's worden bij het opslaan verkleind (WebP, max. 1000 px, meestal 70–140 KB) en de receptkaarten tonen een klein voorbeeld van 420 px. Oudere foto's worden één keer automatisch omgezet, foto's van verwijderde recepten na 3 dagen opgeruimd, en vervallen fotolinks (bv. van TikTok) hersteld of gewist.
 - Netjes bij fouten: Open Food Facts en websites hebben een tijdslimiet, meldingen van Supabase en de etiketlezer zijn in het Nederlands, en een onverwachte fout laat nooit een knop hangen.
+- Coach-rapport voor AI (Voortgang): één tik maakt een anonieme samenvatting van je laatste 14 of 30 dagen (gemiddelden, macro's, trainings- en rustdagen, water, gewicht, afmetingen, cyclus) met een vraag aan een voedingscoach erboven, en zet die op je klembord om in Claude te plakken.
+- Afgevinkte boodschappen komen vanzelf in je koelkast (uit te zetten bovenaan Boodschappen) en blijven daar tot je ze zelf weghaalt. Ideeën voor nu toont dan eerst wat je uit je eigen receptenboek kan maken; elke receptkaart toont "5/6 in huis", het recept zelf wat ontbreekt met een knop om dat op je lijst te zetten, en er is een filter "Kan ik nu maken". Zout, peper, kruiden, olie en water tellen niet mee.
+- Vormgeving: titels in Fraunces (in de app zelf, werkt offline), cijfers in Manrope die niet verspringen, zachte kleurvlekken op de achtergrond, kaarten met een flinterdunne rand, matglas voor de menubalk en vensters, vloeiende grafieken met een zwevend label als je op een punt tikt, macro's als kleine badges, lijntekeningen op lege schermen, en zachte animaties bij afvinken, water en het openen van een recept (uit bij "minder beweging").
 
 Alles wordt bewaard op je eigen toestel. Wil je dat je telefoon en computer hetzelfde laten zien? Volg dan stap 3.
 

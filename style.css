@@ -742,3 +742,164 @@ body.dag #view{touch-action:pan-y}
 ::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 h2,h3{text-wrap:balance}
 p,.note{text-wrap:pretty}
+
+/* ================= v15: rustige wellness-afwerking ================= */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--serif:Fraunces,"Iowan Old Style",Georgia,serif;
+ --sh:0 0 0 1px rgba(47,30,60,.055),0 1px 2px rgba(47,30,60,.03),0 8px 22px -12px rgba(47,30,60,.14)}
+@media (prefers-color-scheme:dark){:root{--sh:inset 0 1px 0 rgba(255,255,255,.055),0 0 0 1px rgba(255,255,255,.06),0 12px 26px -14px rgba(0,0,0,.6)}}
+body{font-variant-numeric:tabular-nums}
+
+/* 1. zachte kleurvlekken achter alles */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(55% 38% at 100% 30%,rgba(247,217,211,.55),transparent 70%),radial-gradient(50% 34% at -5% 62%,rgba(255,117,89,.075),transparent 70%),radial-gradient(60% 40% at 55% 105%,rgba(160,140,255,.09),transparent 70%)}
+@media (prefers-color-scheme:dark){body::before{background:radial-gradient(55% 38% at 100% 30%,rgba(120,46,86,.28),transparent 70%),radial-gradient(50% 34% at -5% 62%,rgba(255,117,89,.07),transparent 70%),radial-gradient(60% 40% at 55% 105%,rgba(95,60,140,.22),transparent 70%)}}
+
+/* 3. vloeiende overgang van de pruimkleurige band */
+.hero{border-radius:0 0 36px 36px;box-shadow:0 22px 44px -26px rgba(47,30,60,.55);
+ background:radial-gradient(90% 70% at 105% 15%,rgba(255,117,89,.22),transparent 60%),radial-gradient(70% 60% at -10% 100%,rgba(247,217,211,.10),transparent 60%),linear-gradient(180deg,var(--plumtop),var(--plum) 52%,#3a2647 100%)}
+@media (prefers-color-scheme:dark){.hero{box-shadow:inset 0 -1px 0 rgba(255,255,255,.06),0 26px 50px -30px rgba(0,0,0,.8);
+ background:radial-gradient(90% 70% at 105% 15%,rgba(255,117,89,.18),transparent 60%),radial-gradient(70% 60% at -10% 100%,rgba(247,217,211,.06),transparent 60%),linear-gradient(180deg,var(--plumtop),var(--plum) 55%,#241829 100%)}}
+
+/* 2. matglas: menubalk en vensters */
+nav.tabs{background:color-mix(in srgb,var(--surf) 72%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 1px rgba(47,30,60,.07),0 14px 36px -12px rgba(47,30,60,.32)}
+@media (prefers-color-scheme:dark){nav.tabs{background:color-mix(in srgb,#2a1f31 70%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.07),0 14px 36px -12px rgba(0,0,0,.7)}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ dialog{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px rgba(47,30,60,.06),0 24px 70px rgba(20,10,25,.35)}
+ dialog::backdrop{background:rgba(47,30,60,.32);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}}
+@media (prefers-color-scheme:dark){dialog{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.06),0 24px 70px rgba(0,0,0,.6)}dialog::backdrop{background:rgba(10,5,14,.55)}}
+@media (prefers-reduced-transparency:reduce){nav.tabs{background:var(--surf);backdrop-filter:none}dialog{background:var(--bg);backdrop-filter:none}}
+
+/* typografie: Fraunces voor titels, Manrope voor cijfers, knoppen en tekst */
+.datebar h2,.dayline h2,h2.sec,.tour h3,.qh h3,.sh-h h3,.rh,.card>h3,.phase h3,.rcard .rb b,.empty b,.concl+h2{font-family:var(--serif);font-optical-sizing:auto;letter-spacing:-.012em}
+.datebar h2{font-size:27px;font-weight:600;line-height:1.12}
+.dayline h2{font-size:23px;font-weight:600}
+h2.sec{font-size:23px;font-weight:600;margin:32px 0 8px}
+.tour h3,.qh h3{font-size:19px;font-weight:600}
+.sh-h h3{font-size:24px;font-weight:600;line-height:1.15}
+.rh{font-size:20px;font-weight:600;margin:24px 0 10px}
+.card>h3,.phase h3{font-weight:600}
+.empty b{font-size:18px;font-weight:600;margin-top:2px}
+.rcard .rb b{font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em}
+.datebar h2 small,.dayline h2 small,.sh-h h3 small{font-family:Manrope,system-ui,sans-serif;letter-spacing:0}
+.dayline h2 small{font-size:14px;font-weight:600}
+/* meer ademruimte */
+.card{padding:22px 22px 20px}
+.lead,.note{line-height:1.55}
+.empty{padding:28px 22px}
+main.wrap>.card+.card,main.wrap>section+section{margin-top:14px}
+
+/* lege schermen: tekening die zichzelf tekent */
+.empty .ill{width:148px;height:108px;margin-bottom:12px;overflow:visible}
+.ill .sh{fill:var(--soft)}
+.ill .blob{fill:light-dark(#fbebe7,#2a2030);stroke:none}
+.ill .d{stroke:light-dark(#5b3d6e,#d8c2e6);stroke-width:2.2;stroke-dasharray:1 1;stroke-dashoffset:0}
+.ill .a{stroke:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.ill .d{stroke-dashoffset:1;animation:draw 1.5s cubic-bezier(.45,.1,.2,1) .1s forwards}.ill .a{animation-delay:.65s}.ill .blob{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.ill .blob{transform-origin:66px 48px}
+
+/* receptkaarten zonder foto: patroon, eigen icoon, zachte tinten */
+.rph{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' fill='none' stroke='%235b3d6e' stroke-opacity='.11' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M9 20c4-7 11-7 13-5-3 6-9 7-13 5zM9 20l8-5'/%3E%3Ccircle cx='55' cy='15' r='4.5'/%3E%3Cpath d='M46 52c3 0 6 2 6 6M41 61c7 0 11-4 11-10'/%3E%3Ccircle cx='19' cy='55' r='1.7'/%3E%3Ccircle cx='64' cy='40' r='1.7'/%3E%3Cpath d='M31 35l4 4m0-4l-4 4'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){.rph{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M9 20c4-7 11-7 13-5-3 6-9 7-13 5zM9 20l8-5'/%3E%3Ccircle cx='55' cy='15' r='4.5'/%3E%3Cpath d='M46 52c3 0 6 2 6 6M41 61c7 0 11-4 11-10'/%3E%3Ccircle cx='19' cy='55' r='1.7'/%3E%3Ccircle cx='64' cy='40' r='1.7'/%3E%3Cpath d='M31 35l4 4m0-4l-4 4'/%3E%3C/svg%3E")}}
+.c-o{--t1:light-dark(#fff3ea,#3d2a22);--t2:light-dark(#fbd6c8,#4a2c2a)}
+.c-l{--t1:light-dark(#f1f8f1,#1f3029);--t2:light-dark(#d5ebdc,#253a31)}
+.c-d{--t1:light-dark(#f5effa,#2c2340);--t2:light-dark(#ddcfee,#3a2b4f)}
+.c-t{--t1:light-dark(#fff0f2,#3b2130);--t2:light-dark(#f9cdd4,#4b2634)}
+.rph:not(.has){background-image:var(--pat),radial-gradient(90% 80% at 18% 12%,rgba(255,255,255,.55),transparent 60%),linear-gradient(150deg,var(--t1),var(--t2))}
+@media (prefers-color-scheme:dark){.rph:not(.has){background-image:var(--pat),radial-gradient(90% 80% at 18% 12%,rgba(255,255,255,.06),transparent 60%),linear-gradient(150deg,var(--t1),var(--t2))}}
+.rph:not(.has) svg{width:30px;height:30px;padding:15px;stroke-width:1.7;background:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.08));box-shadow:0 0 0 1px light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08)),0 10px 22px -10px rgba(47,30,60,.4)}
+.rcard{box-shadow:var(--sh)}
+
+/* in huis */
+.hvb{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:light-dark(rgba(255,255,255,.88),rgba(30,20,36,.78));color:var(--acct);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1px light-dark(rgba(255,117,89,.25),rgba(255,157,134,.25))}
+.hvb.all{color:var(--goodt);box-shadow:0 0 0 1px light-dark(rgba(47,138,98,.25),rgba(143,224,182,.25))}
+.hvb svg{width:12px;height:12px}
+.rph:not(.has) .hvb svg{width:12px;height:12px;padding:0;background:none;box-shadow:none}
+.rcar{grid-auto-columns:min(46%,190px)}
+.rhave{display:flex;align-items:center;gap:12px;background:var(--accsoft);border-radius:18px;padding:12px 14px;margin:12px 0 4px}
+.rhave.all{background:var(--goodsoft)}
+.rhave .tx{flex:1;font-weight:700;font-size:14.5px;line-height:1.35}
+.rhave .tx small{display:block;font-weight:600;color:var(--mut);font-size:13px;margin-top:2px}
+.rhave .btn{flex:none}
+.hvring{--p:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),light-dark(rgba(255,117,89,.18),rgba(255,157,134,.18)) 0)}
+.rhave.all .hvring{background:conic-gradient(var(--ok) calc(var(--p)*1%),transparent 0)}
+.hvring b{width:36px;height:36px;border-radius:50%;background:var(--surf);display:grid;place-items:center;font-size:12px;font-weight:800}
+.chips button.can svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px;color:var(--ok)}
+.hero .chips button.can svg{color:var(--good)}
+.hero .chips button.can.sel svg{color:var(--ok)}
+.shfr{margin:0 0 14px;background:var(--surf);box-shadow:var(--sh)}
+
+/* coach-rapport */
+.aibtn{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border:0;border-radius:18px;text-align:left;font-weight:800;font-size:14.5px;color:var(--onplum);
+ background:linear-gradient(120deg,rgba(247,217,211,.16),rgba(255,117,89,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.aibtn>span{flex:1}
+.aibtn small{display:block;font-weight:600;font-size:12.5px;color:var(--onplum2);margin-top:1px}
+.aibtn svg{width:20px;height:20px;flex:none;color:var(--blush)}
+.aibtn svg:first-child{color:#ff9d86}
+.crep{width:100%;min-height:300px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:16px;padding:14px;background:var(--surf);color:var(--ink);border:1px solid var(--line);resize:vertical;white-space:pre-wrap}
+
+/* grafieken: caloriering, macro-badges, staafjes, lijnen */
+.rsvg .rp{filter:drop-shadow(0 0 5px rgba(255,117,89,.4))}
+.ring2.near .rsvg .rp{filter:drop-shadow(0 0 6px rgba(127,214,168,.45))}
+.rsvg .rt{stroke:rgba(255,255,255,.10)}
+.mrow .bar{height:9px;border-radius:9px;background:rgba(255,255,255,.10)}
+.mrow .bar i{border-radius:9px;background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.32))!important}
+.mrow.ok .bar i{box-shadow:0 0 12px rgba(127,214,168,.6)}
+.macmore{gap:6px;padding:8px 34px 8px 8px}
+.macmore span.mpill{position:relative;display:flex;align-items:center;gap:6px;width:100%;padding:5px 10px;border-radius:999px;overflow:hidden;font-size:12.5px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 34%,transparent),color-mix(in srgb,var(--mc) 22%,transparent) var(--w),rgba(255,255,255,.05) var(--w))}
+.macmore span.mpill i{width:7px;height:7px;background:var(--mc);border-radius:50%}
+.macmore span.mpill b{margin-left:auto}
+.macmore span.mpill em{font-style:normal;color:var(--onplum2);font-weight:700}
+.macmore span.mpill.ok{background:linear-gradient(90deg,rgba(127,214,168,.36),rgba(127,214,168,.22))}
+.macmore span.mpill.ok em{color:var(--good)}
+.macmore span.mpill.ov{background:linear-gradient(90deg,rgba(255,117,89,.42),rgba(255,117,89,.3))}
+@media (prefers-reduced-motion:no-preference){.macmore span.mpill.ok,.mrow.ok .bar i{animation:shine 1.4s ease-out 1}}
+@keyframes shine{0%{filter:brightness(1)}30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+.vb .col{max-width:26px;border-radius:999px}
+.vb .col i{border-radius:999px;background:linear-gradient(180deg,#8a6aa0,var(--plum2))}
+@media (prefers-color-scheme:dark){.vb .col i{background:linear-gradient(180deg,#f7d9d3,#c99aa9)}}
+.vb .col i.over{background:linear-gradient(180deg,#ffb3a3,var(--acc))}
+.vb .col u{height:0;background:none;border-top:2px dashed var(--acc);opacity:.85}
+.vb.td .col{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent),0 6px 16px -6px rgba(255,117,89,.6)}
+.chart .area{opacity:1}
+.chart .tip rect{fill:var(--plum);filter:drop-shadow(0 8px 14px rgba(47,30,60,.35))}
+@media (prefers-color-scheme:dark){.chart .tip rect{fill:#f7d9d3}.chart .tip .t1{fill:var(--plum)!important}.chart .tip .t2{fill:#6b4a8a!important}}
+.chart .tip .t1{fill:#fff;font-weight:800;font-size:13px}
+.chart .tip .t2{fill:rgba(255,255,255,.72);font-weight:600;font-size:11px}
+@media (prefers-reduced-motion:no-preference){.chart .tip{animation:tipin .22s cubic-bezier(.2,.9,.3,1.2)}}
+@keyframes tipin{from{opacity:0;transform:translateY(4px)}}
+.chart{cursor:pointer}
+
+/* afvinken: vinkje tekent, streep glijdt, item schuift weg */
+.ck svg path{stroke-dasharray:1 1;stroke-dashoffset:0}
+.ck{transition:background .2s,border-color .2s,transform .2s}
+.list li.tick .ck{background:var(--acc);border-color:var(--acc);color:#fff;animation:ckpop .35s cubic-bezier(.2,.9,.3,1.4)}
+.list li.tick .ck svg{opacity:1}
+.list li.tick .ck svg path{stroke-dashoffset:1;animation:draw .3s ease-out .08s forwards}
+.list li .t{background:linear-gradient(currentColor,currentColor) 0 .78em/0 1.5px no-repeat}
+.list li.tick .t{color:var(--mut);flex:0 1 auto;margin-right:auto;animation:strike .3s ease-out .12s forwards}
+.list li.tick{animation:tickout .25s ease-in .33s forwards}
+@keyframes ckpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes strike{to{background-size:100% 1.5px}}
+@keyframes tickout{to{opacity:.4;transform:translateX(10px)}}
+
+/* water: glaasjes die vollopen */
+.glasses{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px auto 0;max-width:320px}
+.gls{width:22px;height:29px;display:block}
+.gls svg{width:100%;height:100%;overflow:visible}
+.gls .gl{fill:none;stroke:light-dark(rgba(75,143,216,.45),rgba(127,180,236,.5));stroke-width:1.6;stroke-linejoin:round}
+.gls.full .gl{stroke:var(--water)}
+.gls .wv{fill:var(--water);opacity:.85}
+.gls .lv{transform:translateY(calc(2px + (1 - var(--l))*24px))}
+@media (prefers-reduced-motion:no-preference){
+ .gls.new .lv{animation:wfill .9s cubic-bezier(.3,.7,.3,1) var(--dl) both}
+ .gls.new .wv{animation:wwave .6s linear var(--dl) 3}}
+@keyframes wfill{from{transform:translateY(calc(2px + (1 - var(--l0))*24px))}}
+@keyframes wwave{to{transform:translateX(10px)}}
+@media (prefers-reduced-motion:no-preference){.wchip.splash{animation:splash .8s ease-out}.wchip.splash svg{animation:drip .8s ease-out}}
+@keyframes splash{0%{box-shadow:0 0 0 0 rgba(127,180,236,.6)}100%{box-shadow:0 0 0 14px rgba(127,180,236,0)}}
+@keyframes drip{30%{transform:translateY(-3px) scale(1.2)}}
