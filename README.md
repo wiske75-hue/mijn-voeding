@@ -4,16 +4,17 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 
 **Wat hij kan**
 
-- Calorieën, eiwit, koolhydraten, vet en vezels per dag en per dagdeel, met een weekbudget dat meegroeit.
-- Barcode scannen met de camera. Onbekende producten worden opgezocht in [Open Food Facts](https://world.openfoodfacts.org).
-- Toevoegen via Recent, Vaak gebruikt en Mijn maaltijden. Meerdere producten tegelijk aanvinken.
-- Waarden per 100 g, eigen porties (bijvoorbeeld 1 eetlepel = 15 g) en het merk bij elk product.
-- Items selecteren en in één keer kopiëren of verplaatsen naar één of meer dagen.
-- Een kalender met groene en rode bolletjes, plus een weekevaluatie met verbeterpunten.
-- Doelen berekend uit geslacht, leeftijd, lengte, gewicht en hoe actief je bent. De macro's stel je in procenten in (samen 100%) en de app controleert of ze haalbaar zijn.
-- Gewicht en lichaamsafmetingen met een grafiek, weekgemiddelden en advies.
-- Koelkast met snack- en receptsuggesties, en een boodschappenlijst.
-- Water bijhouden, snel calorieën invullen, een back-up maken en werken zonder internet.
+- Calorieën, eiwit, koolhydraten, vet en vezels per dag. Per dagdeel zie je een korte samenvatting; tik om te zien wat je at.
+- Een item ingedrukt houden om meerdere items te selecteren en ze te kopiëren, verplaatsen, als maaltijd te bewaren of te verwijderen.
+- Barcode scannen met de camera, en een foto van het etiket waaruit de app de calorieën en macro's leest. Onbekende producten worden opgezocht in [Open Food Facts België](https://be.openfoodfacts.org).
+- Toevoegen via Recent, Vaak gebruikt, Mijn maaltijden en Alles (per categorie).
+- Realistische hoeveelheden: hele sneden en stuks, anders afgerond op grammen.
+- Doelen: afvallen, op gewicht blijven, aankomen of body recompositie.
+- Elke zondagavond een weekoverzicht met wat opvalt, wat goed ging en verbeterpunten. Eerdere overzichten blijven bewaard.
+- Voortgang: gewicht met start, nu en streefgewicht, en een schatting van het aantal weken; afmetingen met links en rechts apart; grafieken per periode.
+- Cyclus bijhouden, met tips per fase op het eerste scherm en in de kalender.
+- Koelkast per categorie, suggesties voor een snack of maaltijd die bij elkaar passen, en een korte quiz over je eetgewoontes.
+- Een wekelijkse boodschappenlijst met aantallen en producten die elke week terugkomen.
 
 Alles wordt bewaard op je eigen toestel. Wil je dat je telefoon en computer hetzelfde laten zien? Volg dan stap 3.
 
@@ -41,7 +42,7 @@ De eerste keer dat je scant, vraagt de app of hij de camera mag gebruiken: kies 
 
 ## Een nieuwe versie
 
-Verhoog in `sw.js` het versienummer (`mijn-voeding-v1` → `mijn-voeding-v2`). Daarna krijgt iedereen de nieuwe versie de volgende keer dat de app opent.
+Verhoog in `sw.js` het versienummer (bijvoorbeeld `mijn-voeding-v2` → `mijn-voeding-v3`). Daarna krijgt iedereen de nieuwe versie de volgende keer dat de app opent.
 
 ## Bestanden
 
@@ -52,4 +53,4 @@ Verhoog in `sw.js` het versienummer (`mijn-voeding-v1` → `mijn-voeding-v2`). D
 | `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
 | `app.js` | Alle schermen en knoppen |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeren als app en werken zonder internet |
-| `vendor/` | Barcodelezer (ZXing) en Supabase-koppeling |
+| `vendor/` | Barcodelezer (ZXing), etiketlezer (Tesseract) en Supabase-koppeling |

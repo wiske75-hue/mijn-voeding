@@ -1,5 +1,5 @@
 /* Zorgt dat de app ook zonder internet opent. Verhoog VERSIE bij elke nieuwe versie. */
-const VERSIE='mijn-voeding-v1';
+const VERSIE='mijn-voeding-v2';
 const BESTANDEN=['./','index.html','style.css','data.js','store.js','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','vendor/zxing.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIE).then(c=>c.addAll(BESTANDEN)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSIE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
