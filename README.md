@@ -4,8 +4,9 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 
 **Wat hij kan**
 
-- Calorieën, eiwit, koolhydraten, vet en vezels per dag. Per dagdeel zie je een korte samenvatting; tik om te zien wat je at.
-- Een item ingedrukt houden om meerdere items te selecteren en ze te kopiëren, verplaatsen, als maaltijd te bewaren of te verwijderen.
+- Calorieën, eiwit, koolhydraten, vet en vezels per dag, met per dagdeel een korte lijst van wat je at.
+- Snel invullen: met één tik op ＋ voeg je iets toe in de hoeveelheid van de vorige keer, of neem je een dagdeel over "zoals gisteren".
+- Veeg een item naar links om het te verwijderen. Houd een item ingedrukt om er meerdere te kopiëren, te verplaatsen of als maaltijd te bewaren.
 - Barcode scannen met de camera, en een foto van het etiket waaruit de app de calorieën en macro's leest. Onbekende producten worden opgezocht in [Open Food Facts België](https://be.openfoodfacts.org).
 - Toevoegen via Recent, Vaak gebruikt, Mijn maaltijden en Alles (per categorie).
 - Realistische hoeveelheden: hele sneden en stuks, anders afgerond op grammen.
@@ -48,7 +49,7 @@ Verhoog in `sw.js` het versienummer (bijvoorbeeld `mijn-voeding-v2` → `mijn-vo
 
 | Bestand | Wat erin staat |
 |---|---|
-| `index.html`, `style.css` | De pagina en het uiterlijk |
+| `index.html`, `style.css`, `fonts/` | De pagina, het uiterlijk (palet "Inkt & Perzik") en het lettertype Manrope |
 | `data.js` | Standaardproducten, recepten en vaste instellingen |
 | `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
 | `app.js` | Alle schermen en knoppen |
