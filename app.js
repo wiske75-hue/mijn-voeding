@@ -32,6 +32,9 @@ const I={
  rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>',
  scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-2.5 2.5"/></svg>',
  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14"/></svg>',
+ table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg>',
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
@@ -240,6 +243,52 @@ function saveRecur(it,v,date){
 const recSel=v=>'<span class="pillb'+(v?' on':'')+'">'+I.rep+'<select id="recsel" aria-label="Herhalen"><option value="">Niet herhalen</option><option value="all"'+(v==='all'?' selected':'')+'>Elke dag</option><option value="wk"'+(v==='wk'?' selected':'')+'>Op weekdagen</option></select></span>';
 const recMsg=v=>v==='all'?' · komt elke dag terug':v==='wk'?' · komt elke weekdag terug':'';
 
+/* ---------- Doelen: hoe sta je ervoor? ---------- */
+/* eiwit en vezels zijn een minimum (meer is goed), koolhydraten en vet een maximum */
+const MINK={p:1,vz:1};
+const hitG=(k,v,g)=>k==='kcal'?v>0&&v<=g*1.02:MINK[k]?v>=g*.95:v<=g*1.05;
+function macroRow(n,k,v,g){
+  const isMin=!!MINK[k],sc=Math.max(g*1.2,v)||1,gp=g/sc*100,ok=isMin&&v>=g*.95,ov=!isMin&&v>g*1.05;
+  const fw=(isMin?v:Math.min(v,g))/sc*100,ow=ov?(v-g)/sc*100:0;
+  const txt=ok?'✓ gehaald':ov?n0(v-g)+' g te veel':'nog '+n0(Math.max(0,g-v))+' g';
+  return '<div class="mrow'+(ok?' ok':ov?' ov':'')+'" aria-label="'+n+': '+n0(v)+' van '+n0(g)+' gram, '+txt.replace('✓ ','')+'"><span>'+n+'</span><span class="v"><b>'+n0(v)+' g</b> · '+txt+'</span><div class="bar"><i style="width:'+fw+'%;background:'+(ok?'var(--good)':MC[k])+'"></i>'+(ow?'<i class="ovr" style="left:'+gp+'%;width:'+ow+'%"></i>':'')+'<u style="left:'+gp+'%"></u></div></div>';
+}
+/* weekritme: hoeveel dagen op rij binnen je doel, en hoe vaak eiwit gehaald */
+function rhythm(k){
+  const g=goals(),td=today();let streak=0;
+  for(let d=addD(td,-1);streak<400;d=addD(d,-1)){const its=dayItems(d);if(!its.length||!hitG('kcal',tot(its).kcal,g.kcal))break;streak++}
+  const mon=monday(k),days=[];for(let i=0;i<7;i++){const d=addD(mon,i);if(d<=td&&dayItems(d).length)days.push(tot(dayItems(d)))}
+  const ph=days.filter(t=>hitG('p',t.p,g.p)).length,out=[];
+  if(streak>=2)out.push(streak+' dagen op rij binnen je doel');
+  if(days.length>=2)out.push('eiwit '+ph+' van '+days.length+' dagen gehaald');
+  return out.join(' · ');
+}
+/* één coachregel onder de ring, en een klein feestje als je een doel haalt */
+let coachC={},cheer=null,prevReach=null;
+const LCH='mijnvoeding:cheer';
+const CHEER={kcal:'Je zit op je caloriedoel. Goed bezig!',p:'Eiwitdoel gehaald! Goed bezig.',vz:'Vezeldoel gehaald. Knap!'};
+function checkCheer(k,t,g){
+  if(k!==today()){prevReach=null;return}
+  const reach={kcal:t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.02,p:hitG('p',t.p,g.p),vz:hitG('vz',t.vz,g.vz)};
+  if(prevReach&&prevReach.date===k){let done=[];try{const x=JSON.parse(localStorage.getItem(LCH)||'{}');if(x.date===k)done=x.done||[]}catch(e){}
+    const nw=['kcal','p','vz'].filter(x=>reach[x]&&!prevReach[x]&&!done.includes(x));
+    if(nw.length){const NM={kcal:'je caloriedoel',p:'je eiwitdoel',vz:'je vezeldoel'};cheer={date:k,until:Date.now()+7000,txt:nw.length>1?'Je haalde '+nw.map(x=>NM[x]).join(' én ')+'. Goed bezig!':CHEER[nw[0]],glow:true};try{localStorage.setItem(LCH,JSON.stringify({date:k,done:[...done,...nw]}))}catch(e){}
+      setTimeout(function f(){if(st.tab!=='dag')return;if(sw||lp||dlg.open||st.sel){setTimeout(f,1500);return}render()},7100)}}
+  prevReach={date:k,...reach};
+}
+function coachLine(k,t,g){
+  const td=today();if(k<td)return null;const rem=g.kcal-t.kcal,n=dayItems(k).length;
+  if(cheer&&cheer.date===k&&Date.now()<cheer.until)return {txt:cheer.txt,cls:'cheer'};
+  if(!n)return {txt:k===td?'Begin met een eiwitrijk ontbijt: dat houdt je langer verzadigd.':'Plan deze dag alvast, dan hoef je straks niet na te denken.',go:'ideeen'};
+  if(rem<0)return {txt:'Je zit '+n0(-rem)+' kcal boven je doel. Geen ramp: eet de komende dagen iets lichter, je weekbudget vangt het op.',go:'week'};
+  if(rem<=g.kcal*.1)return {txt:hitG('p',t.p,g.p)?'Je zit op je doel en je eiwit is gehaald. Top!':'Je zit bijna op je doel. Mooi zo!',cls:'good'};
+  const key=k+'|'+Math.round(t.kcal)+'|'+st.want+'|'+st.mood+'|'+Object.keys(S.fridge).length;
+  if(coachC.key!==key){let best=null;try{const R=remaining(k),ci=cycInfo(k),L=[...(Object.keys(S.fridge).length?fridgeIdeas(R,ci):[]),...recipeIdeas(R,ci)].sort((a,b)=>(a.sc+(a.miss.length?.3:0))-(b.sc+(b.miss.length?.3:0)));best=L[0]||null}catch(e){}coachC={key,best}}
+  const pr=Math.max(0,g.p-t.p),b=coachC.best;
+  return {txt:'Nog '+n0(rem)+' kcal'+(pr>=5?' en '+n0(pr)+' g eiwit':'')+(b?': '+b.name.toLowerCase()+' past goed.':'.'),go:'ideeen'};
+}
+const coachHTML=c=>!c?'':'<'+(c.go?'button data-gotab="'+c.go+'"':'div')+' class="coach'+(c.cls?' '+c.cls:'')+'">'+(c.cls?I.ok:I.spark)+'<span>'+esc(c.txt)+'</span>'+(c.go?I.r:'')+'</'+(c.go?'button':'div')+'>';
+
 function itemRow(i,selOn){
   const on=selOn&&st.sel.ids.has(i.id),stp=!selOn&&!i.quick&&((i.pid&&prod(i.pid))||i.parts);
   return '<li class="'+(on?'on ':'')+(fresh.has(i.id)?'fresh':'')+'"><div class="ir">'+(selOn?'<button class="ckb" data-tsel="'+esc(i.id)+'" aria-label="Selecteer '+esc(i.name)+'">'+ck(on)+'</button>':'')+
@@ -266,10 +315,10 @@ function quickCard(k,empty){
 let ringPrev=null;
 const RC=2*Math.PI*52;
 function ringHTML(t,g,rem,over){
-  const pct=Math.min(1,Math.max(0,t.kcal/g.kcal)),from=ringPrev?ringPrev.pct:0,ar=Math.round(Math.abs(rem));
-  return '<button class="ring2'+(over?' over':'')+'" data-goals data-pct="'+pct+'" data-rem="'+ar+'" aria-label="'+n0(ar)+' kcal '+(over?'te veel':'over')+'. Doelen openen">'+
-   '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d9d3"/><stop offset="1" stop-color="#ff7559"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" cx="60" cy="60" r="52" stroke="'+(over?'#ff7559':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/></svg>'+
-   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+'</span><small>'+n0(t.kcal)+' van '+n0(g.kcal)+'</small></span></button>';
+  const pct=Math.min(1,Math.max(0,t.kcal/g.kcal)),from=ringPrev?ringPrev.pct:0,ar=Math.round(Math.abs(rem)),near=!over&&pct>=.9,glow=cheer&&cheer.glow&&cheer.date===st.date;if(glow)cheer.glow=false;
+  return '<button class="ring2'+(over?' over':near?' near':'')+(glow?' glow':'')+'" data-goals data-pct="'+pct+'" data-rem="'+ar+'" aria-label="'+n0(ar)+' kcal '+(over?'te veel':'over')+'. Doelen openen">'+
+   '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d9d3"/><stop offset="1" stop-color="#ff7559"/></linearGradient><linearGradient id="rgok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d9d3"/><stop offset="1" stop-color="#7fd6a8"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" cx="60" cy="60" r="52" stroke="'+(over?'#ff7559':near?'url(#rgok)':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/></svg>'+
+   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+' van '+n0(g.kcal)+'</small></span></button>';
 }
 function animRing(){
   const b=document.querySelector('.ring2');if(!b){ringPrev=null;return}
@@ -286,12 +335,13 @@ function viewDay(){
   const rem=g.kcal-t.kcal,over=rem<0,mon=monday(k),ci=cycInfo(k),isFut=k>td;
   let strip='';
   for(let i=0;i<7;i++){const d=addD(mon,i),dt=tot(dayItems(d)),w=Math.min(100,dt.kcal/g.kcal*100),c=cycInfo(d);
-    strip+='<button data-date="'+d+'" class="'+(d===k?'sel ':'')+(d===td?'today':'')+'" aria-label="'+nice(d)+'">'+(c&&c.ph==='men'?'<span class="cy" style="background:var(--men)"></span>':'')+'<span>'+DAYS[pk(d).getDay()]+'</span><b>'+pk(d).getDate()+'</b><i><em class="'+(dt.kcal>g.kcal?'over':'')+'" style="width:'+w+'%"></em></i></button>'}
+    const sd=d===td?'':d<td?(dt.kcal?(hitG('kcal',dt.kcal,g.kcal)?'ok':'ov'):'no'):(dt.kcal?'pl':'no');
+    strip+='<button data-date="'+d+'" class="'+(d===k?'sel ':'')+(d===td?'today':'')+'" aria-label="'+nice(d)+(sd==='ok'?', binnen je doel':sd==='ov'?', boven je doel':sd==='pl'?', gepland':'')+'">'+(c&&c.ph==='men'?'<span class="cy" style="background:var(--men)"></span>':'')+'<span>'+DAYS[pk(d).getDay()]+'</span><b>'+pk(d).getDate()+'</b>'+(sd?'<i class="sd '+sd+'"></i>':'<i><em class="'+(dt.kcal>g.kcal?'over':'')+'" style="width:'+w+'%"></em></i>')+'</button>'}
   let eat=0,plan=0;for(let i=0;i<7;i++){const d=addD(mon,i),c=tot(dayItems(d)).kcal;if(d<=td)eat+=c;else plan+=c}
   const wb=g.kcal*7,wo=eat+plan>wb;
   const label=k===td?'Vandaag':k===addD(td,1)?'Morgen':k===addD(td,-1)?'Gisteren':DAYL[pk(k).getDay()];
-  const mac=[['Eiwit','p'],['Koolhydraten','c'],['Vet','f'],['Vezels','vz']].map(([n,x])=>
-    '<div class="mrow"><span>'+n+'</span><span class="v">'+n0(t[x])+' / '+n0(g[x])+' g</span><div class="bar"><i style="width:'+Math.min(100,t[x]/g[x]*100)+'%;background:'+MC[x]+'"></i></div></div>').join('');
+  const mac=[['Eiwit','p'],['Koolhydraten','c'],['Vet','f'],['Vezels','vz']].map(([n,x])=>macroRow(n,x,t[x],g[x])).join('');
+  checkCheer(k,t,g);const coach=coachHTML(coachLine(k,t,g)),rh=rhythm(k);
   const selOn=st.sel&&st.sel.date===k;
   const empty=SLOTS.map(x=>x[0]).filter(s=>!items.some(i=>i.slot===s));
   const slots=SLOTS.filter(([s])=>!empty.includes(s)).map(([s,name])=>{const its=items.filter(i=>i.slot===s),sm=tot(its);
@@ -305,12 +355,13 @@ function viewDay(){
   return '<section class="hero"><div class="wrap">'+
    '<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>'+label+'<small>'+pk(k).getDate()+' '+MONL[pk(k).getMonth()]+'</small>'+(isFut?'<span class="tag">Gepland</span>':'')+'</h2>'+(k!==td?'<button class="pill-on" data-today>Vandaag</button>':'')+'<button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
    '<div class="strip">'+strip+'</div>'+
-   '<div class="sumcard">'+ringHTML(t,g,rem,over)+'<div class="macros">'+mac+'</div>'+
-   '<button class="wkline" data-gotab="week"><span>Week</span><span class="bbar'+(wo?' over':'')+'"><i class="eat" style="width:'+Math.min(100,eat/wb*100)+'%"></i><i class="plan" style="width:'+Math.max(0,Math.min(100-eat/wb*100,plan/wb*100))+'%"></i></span><span class="v">'+(wo?n0(eat+plan-wb)+' kcal te veel':'nog '+n0(wb-eat-plan)+' kcal')+'</span></button></div>'+
+   '<div class="sumcard">'+ringHTML(t,g,rem,over)+'<div class="macros">'+mac+'</div>'+coach+
+   '<button class="wkline" data-gotab="week"><span>Week</span><span class="bbar'+(wo?' over':'')+'"><i class="eat" style="width:'+Math.min(100,eat/wb*100)+'%"></i><i class="plan" style="width:'+Math.max(0,Math.min(100-eat/wb*100,plan/wb*100))+'%"></i></span><span class="v">'+(wo?n0(eat+plan-wb)+' kcal te veel':'nog '+n0(wb-eat-plan)+' kcal')+'</span>'+(rh?'<span class="wk2">'+esc(rh)+'</span>':'')+'</button></div>'+
    (chips?'<div class="hchips">'+chips+'</div>':'')+
   '</div></section>'+
   '<main class="wrap">'+tour+slots+(selOn||!empty.length?'':quickCard(k,empty))+
   (selOn?'':'<div class="mini">'+
+   (k===td&&bkDue()?'<button class="mrow2" data-bkdo><span class="ico new">'+I.dl+'</span><span class="tx">Tijd voor een back-up?<small>'+(lastBk()?'Je laatste was '+agoTxt(lastBk()):'Je hebt er nog geen')+' · tik om er nu een te maken</small></span><span class="chev">'+I.r+'</span></button>':'')+
    (rv?'<button class="mrow2" data-review="'+rv+'"><span class="ico new">'+I.spark+'</span><span class="tx">Je weekoverzicht staat klaar<small>Week van '+esc(nice(rv))+'</small></span><span class="chev">'+I.r+'</span></button>':'')+
    '<details><summary class="mrow2"><span class="ico">'+I.bolt+'</span><span class="tx">Inzichten<small>'+ins.length+' tips · tik om te openen</small></span><span class="chev">'+I.down+'</span></summary><ul>'+ins.map(x=>'<li><span>'+esc(x)+'</span></li>').join('')+'</ul></details>'+
   '</div><div class="actions">'+(items.length?'<button class="btn sm" data-copy>'+I.copy+'Dag kopiëren</button>':'')+'<button class="btn sm" data-copyfrom>Kopieer van andere dag</button></div>')+'</main>';
@@ -999,6 +1050,9 @@ function viewWeek(){
   '</div></section><main class="wrap">'+
   '<button class="banner soft" '+(rv?'data-review="'+mon+'"':'data-gopv')+'>'+I.spark+'<span>'+(rv?'Je weekoverzicht van deze week bekijken':cur?'Je weekoverzicht verschijnt zondagavond':'Nog geen weekoverzicht voor deze week')+'</span>'+I.r+'</button>'+
   '<h2 class="sec" style="margin-top:8px">Calorieën per dag</h2><p class="lead">De koraalrode streep is je dagdoel. Gestreept = gepland. Tik op een dag om hem te openen.</p>'+bars+
+  (done.length?'<h2 class="sec">Doelen per dag</h2><p class="lead">Groen = gehaald, koraal = niet gehaald.</p><div class="card dgrid"><div class="drow hd"><span></span><span class="dd">'+wd.map(x=>'<em>'+DAYS[pk(x.d).getDay()]+'</em>').join('')+'</span><b></b></div>'+
+    [['Calorieën','kcal'],['Eiwit','p'],['Vezels','vz'],['Koolhydraten','c'],['Vet','f']].map(([n,k])=>{let c=0,m=0;const ds=wd.map(x=>{if(x.fut||!x.n)return '<i></i>';m++;const h=hitG(k,x.t[k],g[k]);if(h)c++;return '<i class="'+(h?'ok':'ov')+'"></i>'}).join('');
+      return '<div class="drow"><span>'+n+'</span><span class="dd">'+ds+'</span><b>'+(m?c+'/'+m:'–')+'</b></div>'}).join('')+'</div>':'')+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
   '<div class="actions"><button class="btn" data-goals>Mijn doelen</button><button class="btn" data-copyweek>Kopieer week naar volgende week</button></div></main>';
 }
@@ -1324,11 +1378,16 @@ function viewMore(){
      '<button data-quiz><span><b>Quiz: mijn eetgewoontes</b><small>'+(q?'Ingevuld · tik om te bekijken of opnieuw te doen':'Nog niet ingevuld · 2 minuten')+'</small></span>'+I.r+'</button>'+
      '<button data-cycset><span><b>Mijn cyclus</b><small>'+(goals().cyc.on?'Aan':'Uit')+'</small></span>'+I.r+'</button>'+
      '<button data-recurlist><span><b>Vaste items</b><small>'+(recurList().length?nItems(recurList().length)+' komen vanzelf terug':'Nog geen · kies "Elke dag" bij een product')+'</small></span>'+I.r+'</button></div>'+
-     '<div class="card" style="margin-top:6px"><h3 style="margin:0 0 6px">Synchroniseren tussen telefoon en computer</h3>'+
+     '<div class="card" style="margin-top:6px"><h3 style="margin:0 0 4px">Back-up</h3><p class="note" style="margin:0 0 8px">'+bkStatus()+'</p><div class="mlist">'+
+     '<button id="bkdown"><span class="ico">'+I.dl+'</span><span class="tx">Back-up maken<small>Alles in één bestand, om later terug te zetten</small></span></button>'+
+     '<button id="bkxls"><span class="ico">'+I.table+'</span><span class="tx">Exporteren naar Excel<small>Je voedingsdagboek, dagtotalen en metingen</small></span></button>'+
+     '<label class="mlb filebtn"><span class="ico">'+I.up+'</span><span class="tx">Back-up terugzetten<small>Eerst zie je wat erin zit</small></span><input type="file" id="bkup" accept="application/json,.json"></label>'+
+     (localStorage.getItem(LPRE)?'<button id="bkundo"><span class="ico">'+I.rep+'</span><span class="tx">Toestand van vóór het terugzetten<small>Zet terug wat er stond voor je laatste import</small></span></button>':'')+'</div></div>'+
+     '<div class="card"><h3 style="margin:0 0 6px">Synchroniseren tussen telefoon en computer</h3>'+
      (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div><details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'
      :!Sync.user?'<p style="margin:0 0 8px">Gekoppeld aan <b>'+esc(c.url.replace('https://',''))+'</b>. Log in met hetzelfde e-mailadres en wachtwoord op al je toestellen.</p><label class="f" for="sbem">E-mailadres</label><input type="email" id="sbem" autocomplete="email"><label class="f" for="sbpw">Wachtwoord</label><input type="password" id="sbpw" autocomplete="current-password"><div class="actions"><button class="btn pri" id="sbin">Inloggen</button><button class="btn" id="sbup">Account aanmaken</button><button class="btn" id="sbforget">Ontkoppelen</button></div><p class="note" id="sbmsg"></p>'
      :'<p style="margin:0">Ingelogd als <b>'+esc(Sync.user.email||'')+'</b>. '+(Sync.err?esc(Sync.err):Sync.last?'Laatst gesynchroniseerd om '+Sync.last.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.':'')+'</p><div class="actions"><button class="btn pri" id="sbnow">Nu synchroniseren</button><button class="btn" id="sbout">Uitloggen</button></div>')+
-     '</div><div class="card"><h3 style="margin:0 0 6px">Back-up</h3><p style="margin:0 0 8px">Bewaar af en toe een kopie van al je gegevens als bestand, of zet een kopie terug.</p><div class="actions" style="padding:0"><button class="btn" id="bkdown">Back-up downloaden</button><label class="btn filebtn">Back-up terugzetten<input type="file" id="bkup" accept="application/json,.json"></label></div></div>'+
+     '</div>'+
      '<div class="card"><h3 style="margin:0 0 6px">Installeren als app</h3><p style="margin:0">iPhone: open in Safari, tik op Delen en kies "Zet op beginscherm". Android: tik in Chrome op ⋮ en kies "App installeren".</p></div>'+
      '<p class="note" style="margin-top:14px">Productgegevens van scans komen van Open Food Facts (openfoodfacts.org, België), een open database van vrijwilligers. Controleer de waarden met de verpakking.</p>';
   }
@@ -1345,8 +1404,96 @@ function bindMore(){
   b('#sbforget',()=>{Sync.forget();render()});
   b('#sbnow',async()=>{await Sync.now();render();toast(Sync.err||'Gesynchroniseerd')});
   b('#sbout',async()=>{await Sync.signOut();render()});
-  b('#bkdown',()=>{const blob=new Blob([JSON.stringify({app:'mijn-voeding',versie:2,datum:new Date().toISOString(),S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mijn-voeding-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()});
-  const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.S)throw 0;let n=0;KINDS.forEach(k=>Object.entries(j.S[k]||{}).forEach(([id,v])=>{put(k,id,v);n++}));toast(n+' onderdelen teruggezet')}catch(x){toast('Dit is geen geldige back-up')}e.target.value=''};
+  b('#bkdown',doBackup);b('#bkxls',openExport);
+  b('#bkundo',()=>{try{const x=JSON.parse(localStorage.getItem(LPRE));restoreSnap(x.S);localStorage.removeItem(LPRE)}catch(e){toast('Dat lukte niet')}});
+  const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
+}
+
+/* ---------- Back-up en export ---------- */
+const LBK='mijnvoeding:lastbk',LPRE='mijnvoeding:voorimport';
+const lastBk=()=>+(localStorage.getItem(LBK)||0);
+const agoTxt=ms=>{const d=Math.floor((Date.now()-ms)/864e5);return d<=0?'vandaag':d===1?'gisteren':d+' dagen geleden'};
+function bkDue(){
+  if(Sync.user)return false;const ks=Object.keys(S.days).filter(k=>dayItems(k).length).sort();if(!ks.length)return false;
+  const lb=lastBk();return lb?Date.now()-lb>14*864e5:diffD(today(),ks[0])>=14;
+}
+function bkStatus(){
+  const lb=lastBk();
+  return (Sync.user?'Je gegevens worden ook online bewaard via synchronisatie. Een back-up is extra zekerheid. ':'Je gegevens staan alleen op dit toestel. ')+(lb?'Laatste back-up: <b>'+agoTxt(lb)+'</b>.':'<b>Je hebt nog geen back-up gemaakt.</b>');
+}
+/* delen (Android: naar Drive, Gmail…) als dat kan, anders downloaden */
+async function shareOrDownload(files,title){
+  const fs=files.map(f=>new File([f.text],f.name,{type:f.type}));
+  if(files[0].type!=='application/json'&&navigator.canShare&&navigator.canShare({files:fs})){
+    try{await navigator.share({files:fs,title});return 'shared'}catch(e){if(e&&e.name==='AbortError')return false}}
+  fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},i*400));
+  return 'download';
+}
+const backupJSON=()=>JSON.stringify({app:'mijn-voeding',versie:3,datum:new Date().toISOString(),S,M},null,1);
+async function doBackup(){
+  const r=await shareOrDownload([{name:'mijn-voeding-backup-'+today()+'.json',text:backupJSON(),type:'application/json'}],'Back-up Mijn voeding');
+  if(!r)return;try{localStorage.setItem(LBK,String(Date.now()))}catch(e){}
+  toast('Back-up gemaakt. Je vindt het bestand bij Downloads.');render();
+}
+/* CSV voor Excel: puntkomma's en een decimale komma, zoals Excel in België verwacht */
+const cnum=x=>String(Math.round((+x||0)*10)/10).replace('.',',');
+const cq=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=rows=>'\ufeff'+rows.map(r=>r.map(cq).join(';')).join('\r\n');
+function exportFiles(from,parts){
+  const g=goals(),tag=today(),ks=Object.keys(S.days).filter(k=>k>=from&&dayItems(k).length).sort(),so=s=>SLOTS.findIndex(x=>x[0]===s),files=[];
+  if(parts.items)files.push({name:'voeding-per-product-'+tag+'.csv',type:'text/csv',text:csv([['Datum','Dag','Moment','Product','Merk','Hoeveelheid','Gram','kcal','Eiwit (g)','Koolhydraten (g)','Vet (g)','Vezels (g)'],
+    ...ks.flatMap(k=>dayItems(k).slice().sort((a,b)=>so(a.slot)-so(b.slot)).map(i=>[k,DAYL[pk(k).getDay()],slotName(i.slot),i.name,i.brand||'',i.amt||'',i.g?cnum(i.g):'',cnum(i.kcal),cnum(i.p),cnum(i.c),cnum(i.f),cnum(i.vz)]))])});
+  if(parts.days)files.push({name:'voeding-dagtotalen-'+tag+'.csv',type:'text/csv',text:csv([['Datum','Dag','kcal','Doel kcal','Verschil','Eiwit (g)','Koolhydraten (g)','Vet (g)','Vezels (g)','Binnen doel','Eiwit gehaald'],
+    ...ks.map(k=>{const t=tot(dayItems(k));return [k,DAYL[pk(k).getDay()],cnum(t.kcal),g.kcal,cnum(t.kcal-g.kcal),cnum(t.p),cnum(t.c),cnum(t.f),cnum(t.vz),hitG('kcal',t.kcal,g.kcal)?'ja':'nee',hitG('p',t.p,g.p)?'ja':'nee']})])});
+  if(parts.body){const bk=Object.keys(S.body).filter(d=>d>=from).sort();if(bk.length)files.push({name:'metingen-'+tag+'.csv',type:'text/csv',text:csv([['Datum',...MEASURES.map(m=>m[1]+' ('+m[2]+')')],...bk.map(d=>[d,...MEASURES.map(([m])=>S.body[d][m]!=null&&S.body[d][m]!==''?cnum(S.body[d][m]):'')])])})}
+  return files;
+}
+function openExport(){
+  const ex={per:'30',items:true,days:true,body:true};
+  const draw=()=>{
+    const from=ex.per==='all'?'0000':addD(today(),-(+ex.per)+1),n=Object.keys(S.days).filter(k=>k>=from&&dayItems(k).length).length;
+    const opt=(k,t,s)=>'<button data-exo="'+k+'" class="'+(ex[k]?'on':'')+'" aria-pressed="'+ex[k]+'">'+ck(ex[k])+'<span><b>'+t+'</b><small class="note" style="display:block">'+s+'</small></span></button>';
+    sheet('Exporteren naar Excel','<p class="note" style="margin-top:0">Je krijgt bestanden die je opent in Excel of Google Spreadsheets. Om alles terug te zetten in de app gebruik je de volledige back-up.</p>'+
+     '<label class="f">Periode</label><div class="chips">'+[['7','7 dagen'],['30','30 dagen'],['90','3 maanden'],['all','Alles']].map(([k,t])=>'<button data-exp="'+k+'" class="'+(ex.per===k?'sel':'')+'">'+t+'</button>').join('')+'</div>'+
+     '<label class="f">Wat wil je?</label><div class="qz">'+opt('items','Per product','Eén regel per product dat je at, met kcal en macro\'s')+opt('days','Dagtotalen','Eén regel per dag, met je doel en of je het haalde')+opt('body','Gewicht en metingen','Al je metingen in die periode')+'</div>'+
+     '<div class="actions"><button class="btn pri big" id="exgo"'+(n||ex.body?'':' disabled')+'>'+I.dl+'Exporteren · '+n+(n===1?' dag':' dagen')+'</button></div>');
+    $('#sh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.exp){ex.per=b.dataset.exp;draw()}else if(b.dataset.exo){ex[b.dataset.exo]=!ex[b.dataset.exo];draw()}
+      else if(b.id==='exgo'){const fs=exportFiles(from,ex);if(!fs.length){toast('Er is niets om te exporteren in deze periode');return}
+        const r=await shareOrDownload(fs,'Mijn voeding');if(!r)return;closeSheet();toast(r==='shared'?'Gedeeld':nItems(fs.length).replace('items','bestanden').replace('item','bestand')+' bewaard bij Downloads')}};
+  };
+  draw();
+}
+/* terugzetten: eerst tonen wat erin zit, dan samenvoegen of vervangen */
+async function readBackup(f){
+  const j=JSON.parse(await f.text());
+  if(!j||typeof j.S!=='object'||!KINDS.some(k=>j.S[k]&&typeof j.S[k]==='object')||(j.app&&j.app!=='mijn-voeding'))throw new Error('geen back-up');
+  return j;
+}
+function openImport(j){
+  const c=k=>Object.keys(j.S[k]||{}).length,ds=Object.keys(j.S.days||{}).sort(),fd=k=>pk(k).getDate()+' '+MON[pk(k).getMonth()]+' '+k.slice(0,4);
+  sheet('Back-up terugzetten','<div class="calc"><b>In dit bestand</b><br>'+c('days')+' dagen'+(ds.length?' (van '+fd(ds[0])+' tot '+fd(ds[ds.length-1])+')':'')+'<br>'+c('products')+' eigen producten · '+c('meals')+' maaltijden · '+c('body')+' metingen'+
+   (j.datum?'<br><span class="note">Gemaakt op '+esc(new Date(j.datum).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'}))+'</span>':'')+'</div>'+
+   '<div class="mlist"><button data-imp="merge"><span class="ico">'+I.plus+'</span><span class="tx">Samenvoegen<small>De back-up komt erbij. Wat je hier nieuwer hebt, blijft.</small></span></button>'+
+   '<button data-imp="replace" class="dng"><span class="ico">'+I.rep+'</span><span class="tx">Vervangen<small>Alles op dit toestel wordt de back-up.</small></span></button></div>'+
+   '<p class="note">Voor het terugzetten bewaar ik eerst een kopie van wat er nu staat. Zo kun je het altijd ongedaan maken.</p>');
+  $('#sh').onclick=e=>{const b=e.target.closest('[data-imp]');if(b)applyImport(j,b.dataset.imp)};
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function applyImport(j,mode){
+  const snap=JSON.parse(JSON.stringify(S));try{localStorage.setItem(LPRE,JSON.stringify({datum:new Date().toISOString(),S:snap}))}catch(e){}
+  let n=0;
+  KINDS.forEach(k=>{const src=j.S[k]||{},bm=(j.M&&j.M[k])||{};
+    if(mode==='replace')Object.keys(S[k]).forEach(id=>{if(!(id in src)){del(k,id);n++}});
+    Object.entries(src).forEach(([id,v])=>{if(!v||typeof v!=='object'||same(S[k][id],v))return;
+      if(mode==='merge'&&(id in S[k])){const lm=M[k][id]||0,rm=bm[id]||0;if(!rm||lm>=rm)return}
+      put(k,id,v);n++})});
+  uC=null;closeSheet();render();
+  toast(mode==='replace'?'Back-up teruggezet':n?n+' onderdelen toegevoegd of bijgewerkt':'Alles stond er al','Ongedaan maken',()=>restoreSnap(snap));
+}
+function restoreSnap(snap){
+  KINDS.forEach(k=>{const src=snap[k]||{};Object.keys(S[k]).forEach(id=>{if(!(id in src))del(k,id)});Object.entries(src).forEach(([id,v])=>{if(!same(S[k][id],v))put(k,id,v)})});
+  uC=null;render();toast('Vorige toestand teruggezet');
 }
 
 /* ---------- Kleine vensters en hulpjes ---------- */
@@ -1419,6 +1566,7 @@ document.addEventListener('click',e=>{
   if(d.smenu){openSlotMenu(d.smenu);return}
   if(d.istep){stepEntry(d.istep,+d.d);return}
   if('wsheet' in d){openWeight();return}
+  if('bkdo' in d){doBackup();return}
   if('tour' in d){saveSet({tourDone:true});return}
   if('recurlist' in d){openRecurList();return}
   if(d.tab||d.gotab){if(d.date)st.date=d.date;st.tab=d.tab||d.gotab;st.sel=null;if(st.tab==='week')st.week=monday(st.date);render();scrollTo(0,0);return}
@@ -1490,7 +1638,10 @@ document.addEventListener('submit',e=>{if(e.target.id==='wform'){e.preventDefaul
 loadStore();
 // oude metingen: één arm/dij → links
 Object.entries(S.body).forEach(([d,b])=>{if((b.arm!=null&&b.armL==null)||(b.dij!=null&&b.dijL==null)){const n={...b};if(b.arm!=null){n.armL=b.arm;delete n.arm}if(b.dij!=null){n.dijL=b.dij;delete n.dij}put('body',d,n)}});
-render();setStatus();Sync.init().then(()=>{if(st.tab==='meer')render()});
+render();setStatus();
+/* vraag de browser om je gegevens niet zelf op te ruimen */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
+Sync.init().then(()=>{if(st.tab==='meer')render()});
 setInterval(()=>{if(document.visibilityState==='visible'&&st.date<today()&&st.tab==='dag'&&!dlg.open&&new Date().getHours()<4)render()},600000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

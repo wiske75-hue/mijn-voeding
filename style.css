@@ -12,6 +12,7 @@
 --ok:light-dark(#2f9a6a,#5fc893);--bad:light-dark(#d43f44,#ff7378);
 --men:#e5566f;--fol:#76c9a3;--ov:#f5b94a;--lut:#a08cff;
 --track:light-dark(#f2e8e6,#322838);
+--good:#7fd6a8;--goodt:light-dark(#2f8a62,#8fe0b6);--goodsoft:light-dark(#e6f6ee,#1d3328);
 --r:24px;--r2:16px;--sh:0 1px 2px rgba(47,30,60,.04),0 8px 24px -6px rgba(47,30,60,.10);
 --t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px;--nav:72px}
 @media (prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.3),0 10px 26px -8px rgba(0,0,0,.5)}}
@@ -481,3 +482,37 @@ body.dag #view{touch-action:pan-y}
 @keyframes sll{from{transform:translateX(28px);opacity:.2}}
 @keyframes slr{from{transform:translateX(-28px);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.cam .ln{animation:none;top:50%}*{transition:none!important;animation:none!important}}
+/* ---------- doelen: status, ritme, coach ---------- */
+.mrow .bar{position:relative}
+.mrow .bar i{position:absolute;left:0;top:0;bottom:0}
+.mrow .bar i.ovr{background:var(--acc);border-radius:0 7px 7px 0}
+.mrow .bar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}
+.mrow .v b{color:var(--onplum);font-weight:700}
+.mrow.ok .v{color:#a6ecc8}.mrow.ov .v{color:#ffb1a6}
+.ring2.near .rin span{color:#a6ecc8}
+.ring2.glow{animation:glow 1.6s ease-out 2}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(127,214,168,.55)}100%{box-shadow:0 0 0 22px rgba(127,214,168,0)}}
+.strip button i.sd{width:8px;height:8px;border-radius:50%;margin-top:6px;background:rgba(255,255,255,.14);overflow:visible}
+.strip button i.sd.ok{background:var(--good)}
+.strip button i.sd.ov{background:var(--acc)}
+.strip button i.sd.pl{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.strip button.sel i.sd{background:#e6d8e1}.strip button.sel i.sd.ok{background:#3fae7a}.strip button.sel i.sd.ov{background:var(--acc)}.strip button.sel i.sd.pl{background:transparent;box-shadow:inset 0 0 0 1.5px var(--plum2)}
+.wkline .wk2{grid-column:1/-1;font-size:12px;font-weight:600;color:#a6ecc8;margin-top:-4px}
+.coach{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.07);color:var(--onplum);font-size:13.5px;font-weight:600;line-height:1.35;margin-bottom:-8px}
+.coach span{flex:1}
+.coach svg{width:18px;height:18px;color:var(--acc)}
+.coach>svg:last-child{width:16px;height:16px;color:var(--onplum2)}
+.coach.good svg,.coach.cheer svg{color:var(--good)}
+.coach.cheer{background:rgba(127,214,168,.16);animation:pop .5s cubic-bezier(.2,.8,.2,1.4)}
+.dgrid{padding:12px 14px}
+.drow{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13.5px;font-weight:700;padding:5px 0}
+.drow b{text-align:right;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.dd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.dd i{width:14px;height:14px;border-radius:50%;background:var(--track)}
+.dd i.ok{background:var(--good)}.dd i.ov{background:var(--acc)}
+.drow.hd{padding:0 0 4px;font-size:11.5px;color:var(--mut)}
+.dd em{font-style:normal;font-weight:700}
+.mlist label.mlb{display:flex;align-items:center;gap:12px;width:100%;border-radius:16px;min-height:56px;padding:0 10px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer}
+.mlist label.mlb:hover{background:var(--soft)}
+.mlist .tx small{font-weight:600}
+.qz button .ck{flex:none}
