@@ -2,17 +2,18 @@
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:light dark;
-/* kleuren */
---bg:light-dark(#faf7f2,#11141c);--surf:light-dark(#ffffff,#1a1f2b);--soft:light-dark(#f1ece6,#232937);--soft2:light-dark(#f6f2ec,#1f2431);
---ink:light-dark(#1e2a4a,#eef1f8);--mut:light-dark(#5b6275,#a3aabb);--line:light-dark(#e9e2d9,#2b3242);
---pri:light-dark(#1e2a4a,#e8ecf7);--onpri:light-dark(#ffffff,#141a2a);
---acc:#ff8a65;--accsoft:light-dark(#ffe9e0,#3a2620);--acct:light-dark(#b8462a,#ffa585);
---p:#5b7cfa;--c:#f4b740;--f:#ef6f8e;--vz:#2bb3a3;
---ok:light-dark(#2e8f5e,#57c08b);--bad:light-dark(#d13c40,#ff6b6f);
---men:#ef6f8e;--fol:#2bb3a3;--ov:#f4b740;--lut:#8f7cf6;
---track:light-dark(#efe9e1,#2a3040);
+/* kleuren: pruim, zacht roze en koraal */
+--plum:#2f1e3c;--plum2:#4a3259;--onplum:#fbf3f6;--blush:#f7d9d3;--onplum2:rgba(251,243,246,.72);
+--bg:light-dark(#fbf7f6,#141016);--surf:light-dark(#ffffff,#1e1822);--soft:light-dark(#f6ecea,#271f2c);--soft2:light-dark(#fbf4f3,#231b28);
+--ink:light-dark(#241b2c,#f1eaf3);--mut:light-dark(#6f6476,#a99fb0);--line:light-dark(#efe4e3,#2e2533);
+--pri:light-dark(#2f1e3c,#4a3259);--onpri:#fbf3f6;
+--acc:#ff7559;--accsoft:light-dark(#ffe6df,#3a221d);--acct:light-dark(#c4432a,#ff8e76);
+--p:#8c9bff;--c:#f5b94a;--f:#f28fb0;--vz:#76c9a3;
+--ok:light-dark(#2f9a6a,#57c08b);--bad:light-dark(#d43f44,#ff6b6f);
+--men:#e5566f;--fol:#76c9a3;--ov:#f5b94a;--lut:#a08cff;
+--track:light-dark(#efe5e4,#2b2330);
 /* maten */
---r:20px;--r2:14px;--sh:0 1px 2px rgba(30,42,74,.05);
+--r:22px;--r2:14px;--sh:0 1px 2px rgba(47,30,60,.05),0 6px 20px rgba(47,30,60,.05);
 --t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -372,4 +373,62 @@ pre.sql{background:var(--soft);border-radius:14px;padding:12px;font-size:12px;ov
 .slot-h h3{grid-column:1;grid-row:1}
 .slot-h .slot-m{grid-column:1/-1;grid-row:2;margin-top:0}
 .slot-h .add{grid-column:2;grid-row:1}
-.dayline h2{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.dayline h2{flex-wrap:wrap;row-gap:2px}
+
+/* ---------- pruimkleurige band bovenaan ---------- */
+header.top{background:var(--plum);color:var(--onplum);backdrop-filter:none;-webkit-backdrop-filter:none}
+header.top .status{color:var(--onplum2)}
+.hbtn{color:var(--onplum2)}.hbtn svg{color:var(--onplum)}.hbtn:hover{background:rgba(255,255,255,.1)}
+.hbtn.sel{color:var(--onplum)}.hbtn.sel svg{color:var(--acc)}
+.hero{background:var(--plum);color:var(--onplum);padding:2px 0 22px;border-radius:0 0 30px 30px}
+.hero .icon-btn:hover{background:rgba(255,255,255,.1)}
+.hero .dayline h2 small,.hero .datebar small,.hero .datebar h2 small{color:var(--onplum2)}
+.hero .pill-on,.hero .cyc{background:rgba(255,255,255,.12);color:var(--onplum)}
+.hero .strip button{color:var(--onplum)}
+.hero .strip button span{color:inherit;opacity:.7}
+.hero .strip button i{background:rgba(255,255,255,.14)}
+.hero .strip button i em{background:var(--blush);opacity:1}
+.hero .strip button i em.over{background:var(--acc)}
+.hero .strip button.today:not(.sel){background:rgba(255,255,255,.08)}
+.hero .strip button.sel{background:var(--onplum);color:var(--plum)}
+.hero .strip button.sel i{background:#ecdfe6}.hero .strip button.sel i em{background:var(--plum2)}
+.hero .sumcard{background:transparent;border:0;box-shadow:none;padding:4px 0 0}
+.hero .ring{background:conic-gradient(var(--blush) calc(var(--v)*1%),rgba(255,255,255,.12) 0);color:var(--onplum)}
+.hero .ring.over{background:conic-gradient(var(--acc) calc(var(--v)*1%),rgba(255,255,255,.12) 0)}
+.hero .ring>div{background:var(--plum)}
+.hero .ring span,.hero .ring small{color:var(--onplum2)}
+.hero .ring.over span{color:#ffb1a6}
+.hero .mrow .bar{background:rgba(255,255,255,.12)}
+.hero .mrow .v{color:var(--onplum2)}
+.hero .wkline{color:var(--onplum);border-top-color:rgba(255,255,255,.12);background:rgba(255,255,255,.07);border-radius:16px;border:0;padding:12px 14px;margin-top:4px}
+.hero .wkline .v{color:var(--onplum2)}
+.hero .bbar{background:rgba(255,255,255,.12)}
+.hero .bbar .eat{background:var(--blush);opacity:1}
+.hero .bbar.over .eat{background:var(--acc)}
+.hero .bbar .plan{background:repeating-linear-gradient(135deg,rgba(247,217,211,.55) 0 5px,rgba(247,217,211,.2) 5px 10px);opacity:1}
+.hero .seg{background:rgba(255,255,255,.08)}
+.hero .seg button{color:var(--onplum2)}
+.hero .seg button.sel{background:var(--onplum);color:var(--plum);box-shadow:none}
+.hero .chips button{background:rgba(255,255,255,.08);border-color:transparent;color:var(--onplum)}
+.hero .chips button.sel{background:var(--onplum);color:var(--plum)}
+.hero .big2 button{background:rgba(255,255,255,.08);border:0;color:var(--onplum)}
+.hero .big2 button small{color:inherit;opacity:.7}
+.hero .big2 button.sel{background:var(--blush);color:#3a2130}
+.hero .kpi{background:rgba(255,255,255,.08);border:0}
+.hero .kpi span{color:var(--onplum2)}
+.hero .goalbar .tr{background:rgba(255,255,255,.14)}
+.hero .goalbar .tr i{background:var(--blush)}
+.hero .goalbar .tr b{background:var(--acc);border-color:var(--plum)}
+.hero .goalbar .lbl{color:var(--onplum2)}
+.hero .btn{background:rgba(255,255,255,.1);border-color:transparent;color:var(--onplum)}
+.hero .btn.pri{background:var(--blush);color:#3a2130}
+.hero input[type=text]{border-color:transparent}
+.wb .tr i{background:var(--plum2);opacity:1}
+.wb .tr u{background:var(--ink);opacity:.45}
+.banner{background:var(--blush);color:#3a2130}
+.banner svg{color:#c4432a}
+.btn.acc{color:#fff}
+.toast{background:var(--plum);color:var(--onplum)}
+nav.tabs button .nb{color:#fff}
+.wb .tr i.over{background:var(--acc)}
+.chips.scroll button{flex:none}

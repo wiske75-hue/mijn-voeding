@@ -790,7 +790,7 @@ function viewWeek(){
    '<div class="budget"><div class="bbar'+(sum>g.kcal*7?' over':'')+'" style="margin:2px 0"><i class="eat" style="width:'+Math.min(100,sum/(g.kcal*7)*100)+'%"></i></div></div>'+
   '</div></section><main class="wrap">'+
   '<button class="banner" '+(rv?'data-review="'+mon+'"':'data-gopv')+' style="background:var(--soft);color:var(--ink)">'+I.spark+'<span>'+(rv?'Je weekoverzicht van deze week bekijken':cur?'Je weekoverzicht verschijnt zondagavond':'Nog geen weekoverzicht voor deze week')+'</span>'+I.r+'</button>'+
-  '<h2 class="sec" style="margin-top:8px">Calorieën per dag</h2><p class="lead">Het oranje streepje is je dagdoel. Rood = boven je doel, gestreept = gepland.</p><div class="wbars">'+bars+'</div>'+
+  '<h2 class="sec" style="margin-top:8px">Calorieën per dag</h2><p class="lead">Het streepje is je dagdoel. Koraal = boven je doel, gestreept = gepland.</p><div class="wbars">'+bars+'</div>'+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
   '<div class="actions"><button class="btn" data-goals>Mijn doelen</button><button class="btn" data-copyweek>Kopieer week naar volgende week</button></div></main>';
 }

@@ -49,7 +49,7 @@ Verhoog in `sw.js` het versienummer (bijvoorbeeld `mijn-voeding-v2` → `mijn-vo
 
 | Bestand | Wat erin staat |
 |---|---|
-| `index.html`, `style.css`, `fonts/` | De pagina, het uiterlijk (palet "Inkt & Perzik") en het lettertype Manrope |
+| `index.html`, `style.css`, `fonts/` | De pagina, het uiterlijk (pruim, zacht roze en koraal) en het lettertype Manrope |
 | `data.js` | Standaardproducten, recepten en vaste instellingen |
 | `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
 | `app.js` | Alle schermen en knoppen |
