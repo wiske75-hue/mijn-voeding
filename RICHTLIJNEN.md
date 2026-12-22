@@ -133,3 +133,13 @@ Bron: [awesome-design-md](https://github.com/VoltAgent/awesome-design-md), met v
 
 - Vijf hoekrondingen (8 · 14 · 20 · 28 · rond) in plaats van een twintigtal.
 - Eén actiekleur voor alles wat je kan doen of gekozen hebt.
+
+## Taste skill (v36)
+
+Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill). Vooral bedoeld voor websites; dit is wat voor deze app nuttig was.
+
+- Versiering die niets vertelt is weg: blaadjes voor titels, het patroontje achter gerechten, gloed rond ring en balkjes.
+- Knoppen zeggen wat ze doen ("Portie opslaan", "Recept verwijderen", "Niet meer herhalen").
+- Foutmeldingen zeggen wat je kan doen.
+- Tekeningen tonen het echte onderwerp: het afgewerkte gerecht.
+- **Bewust niet:** de crèmekleur en de sierletter vervangen. Die horen bij de gekozen gezellige stijl.

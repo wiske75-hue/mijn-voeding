@@ -730,8 +730,8 @@ function openAmount(pid,entry){
      '<table class="per"><thead><tr><th></th><th>kcal</th><th>Eiwit</th><th>Koolh.</th><th>Vet</th><th>Vezels</th></tr></thead><tbody><tr id="perrow"></tr><tr id="pvrow"></tr></tbody></table>'+
      (editVals?'<div class="frow" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))">'+[['kcal','Calorieën'],['p','Eiwit (g)'],['c','Koolh. (g)'],['f','Vet (g)'],['vz','Vezels (g)']].map(([k,l])=>'<div><label class="f" for="v_'+k+'">'+l+' /100 g</label><input type="text" inputmode="decimal" id="v_'+k+'" value="'+esc(p[k])+'"></div>').join('')+'</div><label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px"><input type="checkbox" id="keepv" checked style="width:20px;height:20px"> Bewaar deze waarden voor dit product</label>':'<button class="linkb" id="editv">Calorieën en macro\'s aanpassen</button>')+
      '<p class="f" style="font-weight:700;margin:12px 0 0">Eigen portie (bijv. 1 eetlepel = 15 g)</p>'+
-     '<div class="frow" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:end"><div><label class="f" for="pn2">Naam</label><input type="text" id="pn2" placeholder="1 eetlepel"></div><div><label class="f" for="pg2">Gram</label><input type="text" id="pg2" inputmode="decimal"></div><button class="btn" id="addpor">Bewaar</button></div>'+
-     (p.por.length>1?'<p class="note">Je porties: '+p.por.map((x,i)=>esc(x.n)+' = '+n0(x.g)+' g'+(i?' <button class="fr" data-delpor="'+i+'" style="min-height:32px;margin:2px">weg</button>':'')).join(' · ')+'</p>':'')+'</details>',p.brand||'');
+     '<div class="frow" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:end"><div><label class="f" for="pn2">Naam</label><input type="text" id="pn2" placeholder="1 eetlepel"></div><div><label class="f" for="pg2">Gram</label><input type="text" id="pg2" inputmode="decimal"></div><button class="btn" id="addpor">Portie opslaan</button></div>'+
+     (p.por.length>1?'<p class="note">Je porties: '+p.por.map((x,i)=>esc(x.n)+' = '+n0(x.g)+' g'+(i?' <button class="fr" data-delpor="'+i+'" style="min-height:32px;margin:2px" aria-label="Portie '+esc(x.n)+' weghalen">Weghalen</button>':'')).join(' · ')+'</p>':'')+'</details>',p.brand||'');
     $('#unit').value=String(cur.u);$('#qty').value=cur.q;upd();
     $('#det').addEventListener('toggle',e=>{detOpen=e.target.open});
     $('#recsel').onchange=e=>{recV=e.target.value;e.target.parentNode.classList.toggle('on',!!recV)};
@@ -936,7 +936,7 @@ function openCopy(){
   info();$('#cd').addEventListener('input',info);$('#cw').addEventListener('change',info);
   $('#ok').onclick=()=>{const src=$('#cd').value;if(!src)return;const w=$('#cw').value;
     const its=dayItems(src).filter(i=>w==='all'||i.slot===w).map(i=>({...i,id:uid()}));
-    if(!its.length){toast('Er is niets om te kopiëren');return}
+    if(!its.length){toast('Op die dag staat niets om te kopiëren');return}
     setDay(k,[...dayItems(k),...its]);closeSheet();toast(nItems(its.length)+' gekopieerd naar '+nice(k))};
 }
 function openCopyTo(items,label,move){
@@ -1439,7 +1439,7 @@ function viewIdeas(){
   return '<section class="hero"><div class="wrap">'+isegHTML()+'<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>Waar heb je zin in?<small>'+(rem.kcal>0?'nog '+n0(rem.kcal)+' kcal over':'je zit op je doel')+' · '+esc(nice(k))+'</small></h2><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
   '<div class="big2"><button data-want="snack" class="'+(st.want==='snack'?'sel':'')+'">Snack<small>klein tussendoortje</small></button><button data-want="maaltijd" class="'+(st.want==='maaltijd'?'sel':'')+'">Maaltijd<small>ontbijt, lunch of diner</small></button></div>'+
   '<div class="chips scroll">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar'],['huis','Alles in huis'],['15','Klaar in 15 min'],['kliek','Kliekjes']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
-  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" data-fridgeopen>Mijn koelkast · '+fr.length+'</button>'+(ci?'<button class="cyc" data-cycinfo><i style="background:'+ci.P.kleur+'"></i>'+ci.P.n+'</button>':'')+'</div></div></section>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="btn sm" data-fridgeopen>Mijn koelkast · '+fr.length+'</button>'+(ci?'<button class="cyc" data-cycinfo><i style="background:'+ci.P.kleur+'"></i>'+ci.P.n+'</button>':'')+'</div></div></section>'+
   '<main class="wrap">'+(q?'':'<button class="banner" data-quiz>'+I.spark+'<span>Doe de korte quiz, dan worden de ideeën persoonlijker</span>'+I.r+'</button>')+
   '<div class="ptiles"><button data-pick="swipe"><span class="pti sw"><i></i><i></i><i></i></span><b>Wat eten we?</b><small>swipe door ideeën</small></button><button data-pick="slot"><span class="pti sl">'+I.spark+'</span><b>Verras me</b><small>drie voorstellen</small></button><button data-pick="finish"><span class="pti fi">'+I.ok+'</span><b>Maak mijn dag af</b><small>precies passend</small></button><button data-pick="week"><span class="pti wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><b>Weekmenu</b><small>gooi de dobbelsteen</small></button></div>'+
   (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+'</main>':'')+(st.mood==='kliek'?'':
@@ -1519,7 +1519,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=35;
+const APPV=36;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1564,7 +1564,7 @@ function bindMore(){
   b('#sbnow',async()=>{await Sync.now();render();toast(Sync.err||'Gesynchroniseerd')});
   b('#sbout',async()=>{await Sync.signOut();render()});
   b('#bkdown',()=>doBackup());b('#bklite',()=>doBackup(true));b('#bkxls',openExport);
-  b('#bkundo',()=>{try{const x=JSON.parse(localStorage.getItem(LPRE));restoreSnap(x.S);localStorage.removeItem(LPRE)}catch(e){toast('Dat lukte niet')}});
+  b('#bkundo',()=>{try{const x=JSON.parse(localStorage.getItem(LPRE));restoreSnap(x.S);localStorage.removeItem(LPRE)}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
   const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
 }
 
@@ -1623,7 +1623,7 @@ function openExport(){
      '<div class="actions"><button class="btn pri big" id="exgo"'+(n||ex.body?'':' disabled')+'>'+I.dl+'Exporteren · '+n+(n===1?' dag':' dagen')+'</button></div>');
     $('#sh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.exp){ex.per=b.dataset.exp;draw()}else if(b.dataset.exo){ex[b.dataset.exo]=!ex[b.dataset.exo];draw()}
-      else if(b.id==='exgo'){const fs=exportFiles(from,ex);if(!fs.length){toast('Er is niets om te exporteren in deze periode');return}
+      else if(b.id==='exgo'){const fs=exportFiles(from,ex);if(!fs.length){toast('In deze periode staat niets. Kies een andere periode.');return}
         const r=await shareOrDownload(fs,'Mijn voeding');if(!r)return;closeSheet();toast(r==='shared'?'Gedeeld':nItems(fs.length).replace('items','bestanden').replace('item','bestand')+' bewaard bij Downloads')}};
   };
   draw();
@@ -1700,7 +1700,7 @@ function openWater(){
      '<p class="qlbl">Andere hoeveelheid</p><div class="wcust"><div class="qty"><button data-wst="-1" aria-label="50 ml minder">−</button><input type="text" id="wml" inputmode="numeric" step="50" min="0" value="'+cust+'" aria-label="Hoeveelheid in ml"><button data-wst="1" aria-label="50 ml meer">+</button></div><button class="btn pri" data-wadd="c">Voeg toe</button></div>'+
      (list.length?'<p class="qlbl">'+(k===today()?'Vandaag':esc(nice(k)))+'</p><ul class="list wlist">'+list.map(x=>{const d=new Date(x.t);return '<li><span class="t"><b>'+x.ml+' ml</b><small>'+(key(d)===k?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'')+'</small></span><button class="fr" data-wdel="'+esc(x.id)+'" aria-label="'+x.ml+' ml verwijderen">'+I.x+'</button></li>'}).join('')+'</ul>':'')+
      '<details class="more"'+(goalOpen?' open':'')+' id="wgd"><summary><span>Je doel: <b>'+Lt(gl)+' L</b> per dag</span><small>wijzigen</small><i class="chev">'+I.down+'</i></summary>'+
-     '<div class="frow" style="grid-template-columns:minmax(0,1fr) auto;align-items:end"><div><label class="f" for="wg">Waterdoel (liter)</label><input type="text" id="wg" inputmode="decimal" step="0.1" value="'+(goals().wGoal?nf1.format(goals().wGoal/1000).replace(',','.'):'')+'" placeholder="'+Lt(wSug())+'"></div><button class="btn" id="wgok">Bewaar</button></div>'+
+     '<div class="frow" style="grid-template-columns:minmax(0,1fr) auto;align-items:end"><div><label class="f" for="wg">Waterdoel (liter)</label><input type="text" id="wg" inputmode="decimal" step="0.1" value="'+(goals().wGoal?nf1.format(goals().wGoal/1000).replace(',','.'):'')+'" placeholder="'+Lt(wSug())+'"></div><button class="btn" id="wgok">Opslaan</button></div>'+
      '<p class="note">Voorstel: '+Lt(wSug())+' L, ongeveer 33 ml per kilo lichaamsgewicht ('+n1(goals().w)+' kg). Drink wat meer op warme dagen of als je sport. Ook thee, koffie en soep tellen mee. Laat het vak leeg om het voorstel te volgen.</p></details>',nice(k));
     prevS=s;$('#wgd').addEventListener('toggle',e=>{goalOpen=e.target.open});
     $('#wml').addEventListener('input',e=>{cust=num(e.target.value)});
@@ -2411,7 +2411,7 @@ function viewRecipes(){
    (st.rfOpen?'<section class="card rfil"><div class="frow"><div><label class="f" for="rfi">Met ingrediënt</label><input type="text" id="rfi" value="'+esc(f.inc)+'" placeholder="bv. kip, spinazie"></div><div><label class="f" for="rfe">Zonder ingrediënt</label><input type="text" id="rfe" value="'+esc(f.exc)+'" placeholder="bv. noten, room"></div></div>'+
     '<label class="f">Calorieën per portie</label><div class="frow" style="grid-template-columns:1fr auto 1fr;align-items:center"><input type="text" inputmode="numeric" id="rfmin" value="'+esc(f.min)+'" placeholder="van"><span class="note">tot</span><input type="text" inputmode="numeric" id="rfmax" value="'+esc(f.max)+'" placeholder="tot"></div>'+
     '<label class="f">Kenmerken</label><div class="chips">'+RTAGS.map(t=>'<button data-rft="'+t+'" class="'+(f.tags.includes(t)?'sel':'')+'">'+t+'</button>').join('')+'</div>'+
-    '<div class="actions" style="padding-bottom:0"><button class="btn sm" data-rfclear>Filters wissen</button><button class="btn sm pri" data-rfopen>Klaar</button></div></section>':'')+
+    '<div class="actions" style="padding-bottom:0"><button class="btn sm" data-rfclear>Filters wissen</button><button class="btn sm pri" data-rfopen>Toon recepten</button></div></section>':'')+
    '<div id="rlist"></div>'+
    '<p class="note" style="margin-top:14px">Tip: deel een recept vanuit Chrome naar deze app (Delen → Mijn voeding), of plak een link of tekst bij Nieuw. Ik maak er een recept van in dezelfde opmaak.</p></main>';
 }
@@ -2431,119 +2431,7 @@ function bindRec(){
 
 /* ---------- Getekende gerechtjes (receptkaarten zonder foto) ----------
    Elk gerecht wordt opgebouwd uit wat er echt in zit, in dezelfde lijnstijl als Mijn Maatje. */
-const DL='#5a4636',DK='stroke="#5a4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"',DK2='stroke="#5a4636" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"';
-const DSPR={
- zalm:'<path d="M-15-2q5-9 17-8 10 1 13 6 1 6-4 8-11 4-22 2-6-2-4-8z" fill="#ef9473" '+DK+'/><path d="M-7-8q3 6 0 13M0-9q3 6 0 13M7-8q3 5 0 11" stroke="#fcdccb" stroke-width="1.5" fill="none"/><path d="M-12 4q11 3 24-1" stroke="#c96c4f" stroke-width="1.1" fill="none" opacity=".55"/>',
- witvis:'<path d="M-15-2q5-8 16-8 11 1 14 6 0 6-5 8-11 4-21 2-6-2-4-8z" fill="#f6efe2" '+DK+'/><path d="M-6-7q3 5 0 11M1-8q3 5 0 11M8-6q2 4 0 9" stroke="#e2d3b7" stroke-width="1.3" fill="none"/><path d="M-9-6q4-2 8-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
- kip:'<path d="M-15 3q-1-9 7-10h4q3 9-1 14-8 2-10-4z" fill="#e6c08c" '+DK+'/><path d="M-4-7q8-2 10 3 2 8-4 11l-6-1q4-6 0-13z" fill="#eecb98" '+DK+'/><path d="M6-5q8 0 9 6 0 7-6 7l-5-1q4-6 2-12z" fill="#e6c08c" '+DK+'/><path d="M-12-1l4 4M-1-3l4 5M9-2l3 4" stroke="#b07a48" stroke-width="1.4"/>',
- rund:'<path d="M-15 2q0-8 8-9h5q2 9-2 14-9 2-11-5z" fill="#9a5c40" '+DK+'/><path d="M-3-7q9-1 10 4 1 8-5 10l-5-1q4-6 0-13z" fill="#a8664a" '+DK+'/><path d="M-12 1q3-4 7-5M0-2q3-3 5-3" stroke="#d98f86" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
- gehakt:'<circle cx="-7" cy="2" r="6" fill="#8b5a3e" '+DK+'/><circle cx="5" cy="-1" r="6.4" fill="#96623f" '+DK+'/><circle cx="0" cy="7" r="5" fill="#8b5a3e" '+DK+'/><path d="M-9-1q2-2 4-1M3-4q2-2 4-1" stroke="#c49170" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
- garnaal:'<g fill="none" stroke-linecap="round"><path d="M-12 4a7 7 0 1 1 9-8" stroke="#5a4636" stroke-width="6.6"/><path d="M-12 4a7 7 0 1 1 9-8" stroke="#f19a78" stroke-width="4.4"/><path d="M3 6a7 7 0 1 1 9-8" stroke="#5a4636" stroke-width="6.6"/><path d="M3 6a7 7 0 1 1 9-8" stroke="#f19a78" stroke-width="4.4"/></g><path d="M-13-3l3 2M-9-7l1 3M2-1l3 2M6-5l1 3" stroke="#fde1d2" stroke-width="1.2"/>',
- tofu:'<rect x="-14" y="-4" width="10" height="10" rx="2" fill="#f2e3bd" '+DK+'/><rect x="-3" y="-8" width="10" height="10" rx="2" fill="#f5e8c6" '+DK+'/><rect x="5" y="1" width="10" height="10" rx="2" fill="#e9cf96" '+DK+'/>',
- ei:'<ellipse cx="-6" cy="0" rx="8.5" ry="7" fill="#fffaf0" '+DK+'/><circle cx="-6" cy="1" r="4" fill="#f2b63a" '+DK2+'/><ellipse cx="7" cy="3" rx="8.5" ry="7" fill="#fffaf0" '+DK+'/><circle cx="7" cy="4" r="4" fill="#f2b63a" '+DK2+'/>',
- spiegelei:'<path d="M-13 0q-2-9 8-10 6-4 12 1 9 1 7 9 1 8-9 8-7 4-13-1-6-1-5-7z" fill="#fffaf0" '+DK+'/><circle cx="0" cy="0" r="5" fill="#f2b63a" '+DK+'/><circle cx="-1.6" cy="-1.6" r="1.4" fill="#fff" opacity=".8"/>',
- broccoli:'<path d="M-7 9l1-7h3l1 7zM6 10l1-7h3l1 7z" fill="#b6c98a" '+DK2+'/><g fill="#6f9455" '+DK+'><circle cx="-9" cy="-1" r="4.6"/><circle cx="-4" cy="-4" r="5"/><circle cx="0" cy="0" r="4.2"/><circle cx="5" cy="0" r="4.6"/><circle cx="9" cy="-3" r="4.8"/><circle cx="13" cy="1" r="4"/></g><g fill="#93b670"><circle cx="-5" cy="-5" r="1.4"/><circle cx="8" cy="-4" r="1.4"/><circle cx="-9" cy="-2" r="1"/></g>',
- blad:'<path d="M-15 5q2-14 13-13 9 1 10 9-8 9-23 4z" fill="#86ad63" '+DK+'/><path d="M-3 7q4-14 15-11 6 3 4 10-9 6-19 1z" fill="#9cc077" '+DK+'/><path d="M-12 4q6-5 16-7M1 5q6-4 12-6" stroke="#5c8442" stroke-width="1" fill="none"/>',
- tomaat:'<circle cx="-6" cy="1" r="6.4" fill="#d9573f" '+DK+'/><circle cx="-6" cy="1" r="4.2" fill="#ee8467"/><circle cx="-7.5" cy="0" r=".9" fill="#f6d891"/><circle cx="-4.5" cy="2.4" r=".9" fill="#f6d891"/><circle cx="7" cy="-1" r="6" fill="#d9573f" '+DK+'/><path d="M4.6-3.6q2-2 4.4-.6" stroke="#fff" stroke-width="1.4" opacity=".7" fill="none" stroke-linecap="round"/><path d="M7-7l1.6 2.4 2-1" stroke="#5f8545" stroke-width="1.4" fill="none"/>',
- komkommer:'<circle cx="-6" cy="0" r="6" fill="#86ad63" '+DK+'/><circle cx="-6" cy="0" r="4.4" fill="#e1eec8"/><circle cx="7" cy="2" r="6" fill="#86ad63" '+DK+'/><circle cx="7" cy="2" r="4.4" fill="#e1eec8"/><g fill="#c3d9a0"><circle cx="-6" cy="-1.6" r=".8"/><circle cx="-7.6" cy="1" r=".8"/><circle cx="7" cy=".4" r=".8"/><circle cx="8.6" cy="3" r=".8"/></g>',
- paprika:'<path d="M-14 4q8-12 22-8l-1 4q-11-3-17 6z" fill="#e0533d" '+DK+'/><path d="M-10 9q9-9 22-4l-1 4q-11-4-17 3z" fill="#f2c040" '+DK+'/><path d="M-6 0q4-3 10-3" stroke="#fff" stroke-width="1" opacity=".6" fill="none"/>',
- wortel:'<circle cx="-8" cy="2" r="5" fill="#ec8a3c" '+DK+'/><circle cx="-8" cy="2" r="2" fill="#f6b274"/><circle cx="3" cy="-2" r="5" fill="#ec8a3c" '+DK+'/><circle cx="3" cy="-2" r="2" fill="#f6b274"/><circle cx="10" cy="5" r="4.6" fill="#ec8a3c" '+DK+'/><circle cx="10" cy="5" r="1.8" fill="#f6b274"/>',
- avocado:'<path d="M-14 6q2-14 14-15 4 6-2 12-5 4-12 3z" fill="#bcd27a" '+DK+'/><path d="M-6 8q2-14 15-14 3 7-3 12-5 3-12 2z" fill="#c8db88" '+DK+'/><path d="M2 9q3-13 15-12 2 7-4 11-5 2-11 1z" fill="#bcd27a" '+DK+'/><path d="M-13 5q4-1 9-6M-5 7q4-1 9-6M3 8q4-1 9-6" stroke="#6f8f3c" stroke-width="1.2" fill="none"/>',
- rijst:'<path d="M-17 7q1-15 17-15 16 0 17 15z" fill="#fbf7ee" '+DK+'/><g stroke="#ddd0b6" stroke-width="1.2" stroke-linecap="round"><path d="M-9 0l2-1M-3-4l2 1M4-2l2-1M10 2l2 1M-12 4l2 0M1 3l2 1M7-5l2 0"/></g><path d="M-8-4q5-3 10-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
- quinoa:'<path d="M-17 7q1-14 17-14 16 0 17 14z" fill="#ecd7a4" '+DK+'/><g fill="#c9a96a"><circle cx="-8" cy="1" r="1"/><circle cx="-2" cy="-3" r="1"/><circle cx="4" cy="0" r="1"/><circle cx="9" cy="3" r="1"/><circle cx="-11" cy="4" r="1"/><circle cx="2" cy="4" r="1"/><circle cx="7" cy="-3" r="1"/></g>',
- aardappel:'<path d="M-14 6q-1-12 9-13 3 8-2 14z" fill="#ecc56c" '+DK+'/><path d="M-3 7q0-13 10-14 3 9-3 15z" fill="#f0cd78" '+DK+'/><path d="M6 8q1-11 10-11 2 8-4 12z" fill="#ecc56c" '+DK+'/><path d="M-12 4q0-6 4-9M-1 5q0-7 5-10" stroke="#c9963e" stroke-width="1.1" fill="none"/>',
- zoet:'<path d="M-14 6q-1-12 9-13 3 8-2 14z" fill="#e88a43" '+DK+'/><path d="M-3 7q0-13 10-14 3 9-3 15z" fill="#ef9a50" '+DK+'/><path d="M6 8q1-11 10-11 2 8-4 12z" fill="#e88a43" '+DK+'/><path d="M-12 4q0-6 4-9M-1 5q0-7 5-10" stroke="#b8622a" stroke-width="1.1" fill="none"/>',
- pastanest:'<ellipse cx="0" cy="1" rx="17" ry="9" fill="#efd38c" '+DK+'/><path d="M-13 0q6-6 12 0t12 0M-12 4q6-5 12 0t11 0M-9-3q5-4 10 0t9 0" stroke="#c99f4f" stroke-width="1.3" fill="none"/>',
- bonen:'<g '+DK2+'><ellipse cx="-8" cy="1" rx="4" ry="2.8" fill="#9b4f3e" transform="rotate(-20 -8 1)"/><ellipse cx="-1" cy="-2" rx="4" ry="2.8" fill="#a85a46" transform="rotate(15 -1 -2)"/><ellipse cx="6" cy="2" rx="4" ry="2.8" fill="#9b4f3e" transform="rotate(-10 6 2)"/><ellipse cx="0" cy="5" rx="4" ry="2.8" fill="#f1e6cf" transform="rotate(8 0 5)"/><ellipse cx="9" cy="-3" rx="4" ry="2.8" fill="#f1e6cf"/></g>',
- sperzie:'<g stroke-linecap="round" fill="none"><path d="M-14 2q8-6 26-4M-13 6q10-4 26-1M-12-3q10-3 24 1" stroke="#5a4636" stroke-width="4.6"/><path d="M-14 2q8-6 26-4M-13 6q10-4 26-1M-12-3q10-3 24 1" stroke="#7da552" stroke-width="2.8"/></g>',
- kikker:'<g fill="#e5c27c" '+DK2+'><circle cx="-8" cy="2" r="3.6"/><circle cx="-1" cy="-2" r="3.6"/><circle cx="6" cy="2" r="3.6"/><circle cx="0" cy="5" r="3.4"/><circle cx="8" cy="-3" r="3.4"/><circle cx="-7" cy="-4" r="3.2"/></g>',
- linzen:'<ellipse cx="0" cy="2" rx="15" ry="7" fill="#c9824a" '+DK+'/><g fill="#e3a46a"><circle cx="-7" cy="1" r="1.4"/><circle cx="-2" cy="-1" r="1.4"/><circle cx="4" cy="1" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="0" cy="4" r="1.4"/><circle cx="-9" cy="4" r="1.4"/></g>',
- champignon:'<path d="M-14 2q0-9 8-9t8 9z" fill="#e3cdb0" '+DK+'/><path d="M-8 2v5h4v-5" fill="#f3e6d2" '+DK2+'/><path d="M0 4q0-9 8-9t8 9z" fill="#d6bc98" '+DK+'/><path d="M6 4v5h4v-5" fill="#f3e6d2" '+DK2+'/>',
- mais:'<g fill="#f3c845" '+DK2+'><circle cx="-6" cy="0" r="2.4"/><circle cx="-1" cy="-3" r="2.4"/><circle cx="4" cy="0" r="2.4"/><circle cx="-2" cy="3" r="2.4"/><circle cx="8" cy="-3" r="2.4"/><circle cx="9" cy="3" r="2.4"/></g>',
- erwt:'<g fill="#8fbf5c" '+DK2+'><circle cx="-6" cy="0" r="2.8"/><circle cx="0" cy="-3" r="2.8"/><circle cx="5" cy="1" r="2.8"/><circle cx="-1" cy="4" r="2.8"/><circle cx="10" cy="-2" r="2.6"/></g>',
- ui:'<g fill="none" stroke-linecap="round"><ellipse cx="-4" cy="0" rx="7" ry="5" stroke="#5a4636" stroke-width="3.4"/><ellipse cx="-4" cy="0" rx="7" ry="5" stroke="#c48ab4" stroke-width="2"/><ellipse cx="6" cy="3" rx="6" ry="4" stroke="#5a4636" stroke-width="3.4"/><ellipse cx="6" cy="3" rx="6" ry="4" stroke="#c48ab4" stroke-width="2"/></g>',
- courgette:'<circle cx="-6" cy="0" r="6" fill="#5e8a46" '+DK+'/><circle cx="-6" cy="0" r="4.6" fill="#eef2cf"/><circle cx="7" cy="2" r="6" fill="#5e8a46" '+DK+'/><circle cx="7" cy="2" r="4.6" fill="#eef2cf"/>',
- aubergine:'<circle cx="-6" cy="0" r="6" fill="#5b3f6e" '+DK+'/><circle cx="-6" cy="0" r="4.6" fill="#f0e2c0"/><circle cx="7" cy="2" r="6" fill="#5b3f6e" '+DK+'/><circle cx="7" cy="2" r="4.6" fill="#f0e2c0"/>',
- bes:'<g '+DK2+'><circle cx="-7" cy="1" r="3.6" fill="#5d69a8"/><circle cx="0" cy="-2" r="3.6" fill="#4f5b98"/><circle cx="6" cy="2" r="3.6" fill="#5d69a8"/><circle cx="-1" cy="5" r="3.2" fill="#6a76b4"/></g><g fill="#fff" opacity=".6"><circle cx="-8" cy="0" r=".9"/><circle cx="-1" cy="-3" r=".9"/><circle cx="5" cy="1" r=".9"/></g>',
- aardbei:'<path d="M-12-3q6-3 10 0 2 8-5 12-7-5-5-12z" fill="#e0503f" '+DK+'/><path d="M-11-4l2-3 2 2 2-3 1 3" stroke="#6f9455" stroke-width="1.6" fill="none"/><path d="M2-1q6-3 10 0 2 8-5 12-7-5-5-12z" fill="#e85d48" '+DK+'/><path d="M3-2l2-3 2 2 2-3 1 3" stroke="#6f9455" stroke-width="1.6" fill="none"/><g fill="#f7d891"><circle cx="-7" cy="1" r=".7"/><circle cx="-5" cy="4" r=".7"/><circle cx="7" cy="3" r=".7"/><circle cx="9" cy="6" r=".7"/></g>',
- framboos:'<g fill="#d9506d" '+DK2+'><circle cx="-7" cy="0" r="2.6"/><circle cx="-4" cy="-2" r="2.6"/><circle cx="-3" cy="2" r="2.6"/><circle cx="5" cy="1" r="2.6"/><circle cx="8" cy="-1" r="2.6"/><circle cx="8" cy="3" r="2.6"/></g>',
- banaan:'<g '+DK2+'><circle cx="-7" cy="1" r="5" fill="#f7e8a8"/><circle cx="3" cy="-2" r="5" fill="#f9eeb8"/><circle cx="8" cy="5" r="4.6" fill="#f7e8a8"/></g><g fill="#c9b062"><circle cx="-7" cy="1" r=".8"/><circle cx="3" cy="-2" r=".8"/><circle cx="8" cy="5" r=".8"/></g>',
- appel:'<path d="M-13 4q2-12 13-12l-1 12z" fill="#f5edd0" '+DK+'/><path d="M-13 4q2-12 13-12" stroke="#c8473a" stroke-width="2.4" fill="none"/><path d="M2 6q2-12 13-12l-1 12z" fill="#f5edd0" '+DK+'/><path d="M2 6q2-12 13-12" stroke="#86ad4d" stroke-width="2.4" fill="none"/>',
- kiwi:'<circle cx="0" cy="0" r="8" fill="#8a6a42" '+DK+'/><circle cx="0" cy="0" r="6.6" fill="#94bf4e"/><circle cx="0" cy="0" r="2.4" fill="#f1efc8"/><g fill="#3d3228"><circle cx="-4" cy="-1" r=".6"/><circle cx="4" cy="1" r=".6"/><circle cx="0" cy="-4" r=".6"/><circle cx="1" cy="4" r=".6"/></g>',
- mango:'<g '+DK2+'><rect x="-11" y="-3" width="7" height="7" rx="1.6" fill="#f2a53e"/><rect x="-3" y="-6" width="7" height="7" rx="1.6" fill="#f6b54f"/><rect x="4" y="-1" width="7" height="7" rx="1.6" fill="#f2a53e"/></g>',
- granola:'<g fill="#c99556" '+DK2+'><path d="M-12 0l4-3 3 2-2 4z"/><path d="M-3-4l5-1 1 4-4 2z"/><path d="M5 0l5-2 2 4-5 2z"/><path d="M-5 3l4 0 0 4-4 0z"/></g>',
- noten:'<g fill="#d9b483" '+DK2+'><ellipse cx="-6" cy="0" rx="3" ry="5" transform="rotate(30 -6 0)"/><ellipse cx="2" cy="-2" rx="3" ry="5" transform="rotate(-20 2 -2)"/><ellipse cx="8" cy="3" rx="3" ry="5" transform="rotate(60 8 3)"/></g>',
- kaas:'<g '+DK2+'><rect x="-11" y="-3" width="7" height="7" rx="1.2" fill="#fbf6ea"/><rect x="-2" y="-6" width="7" height="7" rx="1.2" fill="#fffaf0"/><rect x="5" y="0" width="7" height="7" rx="1.2" fill="#fbf6ea"/></g>',
- mozza:'<g fill="#fffdf6" '+DK+'><circle cx="-6" cy="0" r="5"/><circle cx="6" cy="2" r="5"/></g><path d="M-8-2q2-1 3 0M4 0q2-1 3 0" stroke="#e8dcc4" stroke-width="1" fill="none"/>',
- citroen:'<path d="M-9 4a10 10 0 0 1 18 0z" fill="#f2d04d" '+DK+'/><path d="M-6 3a7 7 0 0 1 12 0z" fill="#fbeaa0"/><path d="M0 3l-4-5M0 3v-6M0 3l4-5" stroke="#f2d04d" stroke-width="1"/>',
- kruid:'<g fill="#6f9a52"><path d="M-10 0q2-4 5-2-2 3-5 2z"/><path d="M2-4q3-3 5 0-3 2-5 0z"/><path d="M8 3q2-4 5-2-2 3-5 2z"/><path d="M-3 4q2-3 4-1-2 3-4 1z"/></g>',
- chia:'<g fill="#3d3a36"><circle cx="-6" cy="0" r=".8"/><circle cx="-2" cy="-2" r=".8"/><circle cx="3" cy="1" r=".8"/><circle cx="7" cy="-1" r=".8"/><circle cx="0" cy="3" r=".8"/></g>',
- brood:'<path d="M-14 8v-11q-4-1-3-6 2-6 10-5 3-3 7-3t7 3q8-1 10 5 1 5-3 6v11z" fill="#e2b06e" '+DK+'/><path d="M-11 6v-10q-2-1-1-3 2-3 7-3 3-3 5-3t5 3q5 0 7 3 1 2-1 3v10z" fill="#f4e0b6"/>',
- choco:'<g '+DK2+'><rect x="-11" y="-4" width="8" height="6" rx="1" fill="#6f4a36"/><rect x="-1" y="-6" width="8" height="6" rx="1" fill="#7a5340"/><rect x="5" y="1" width="8" height="6" rx="1" fill="#6f4a36"/></g>',
- ham:'<path d="M-14 4q0-10 12-10 12 0 15 6-2 7-13 8-11 1-14-4z" fill="#f0a9a0" '+DK+'/><path d="M-10 1q8-5 18-2" stroke="#fbd3cc" stroke-width="1.4" fill="none"/>',
- spek:'<path d="M-14-2q5-4 10 0t10 0 10 0l-1 5q-5-4-10 0t-10 0-9 0z" fill="#d9776a" '+DK+'/><path d="M-12 0q5-3 9 0t10 0 9 0" stroke="#f6d3c4" stroke-width="1.2" fill="none"/>'
-};
-const DING=[
- ['zalm',/zalm/,'p'],['garnaal',/garna|scampi|gamba|shrimp|prawn/,'p'],['witvis',/kabeljauw|koolvis|vis\b|vissen|tonijn|pangasius|tilapia|heek|schol|cod|fish/,'p'],['kip',/kip|kalkoen|chicken|gyros|shoarma/,'p'],
- ['gehakt',/gehakt|balletje|meatball|burger/,'p'],['rund',/rund|biefstuk|steak|varken|lam|beef/,'p'],['spek',/spek|bacon|lardons|chorizo/,'p'],['ham',/\bham\b|kalkoenfilet|salami|prosciutto/,'p'],['tofu',/tofu|tempeh|seitan/,'p'],
- ['spiegelei',/spiegelei|gebakken ei/,'p'],['ei',/\bei\b|eieren|\beggs?\b|omelet|roerei/,'p'],['mozza',/mozzarella|burrata/,'t'],['kaas',/feta|geitenkaas|halloumi|(?<!pinda|smeer)kaas|cottage|parmezaan|cheese/,'t'],
- ['linzen',/linzen|dahl|dal\b/,'k'],['kikker',/kikkererwt|hummus|chickpea/,'k'],['sperzie',/sperzie|boontjes|haricot|green beans/,'v'],['bonen',/(?<!sperzie)bonen|kidney|zwarte bonen|black beans/,'k'],
- ['pastanest',/pasta|spaghetti|penne|tagliatelle|macaroni|orzo|noedel|mie\b|udon|fusilli|linguine|noodle/,'k'],['rijst',/rijst|rice|risotto/,'k'],['quinoa',/quinoa|couscous|bulgur|parelgort/,'k'],
- ['zoet',/zoete aardappel|bataat|sweet potato/,'k'],['aardappel',/aardappel|krieltje|friet|potato/,'k'],['brood',/brood|toast|boterham|pita|bagel|wrap|tortilla/,'k'],
- ['broccoli',/broccoli|bloemkool/,'v'],['blad',/spinazie|sla\b|slamix|rucola|veldsla|boerenkool|andijvie|spitskool|groene kool|kale|salade|ijsberg/,'v'],['tomaat',/tomaat|tomaten|tomato/,'v'],['avocado',/avocado|guacamole/,'v'],
- ['komkommer',/komkommer|cucumber/,'v'],['paprika',/paprika|pepper/,'v'],['wortel',/wortel|carrot/,'v'],['courgette',/courgette|zucchini/,'v'],['aubergine',/aubergine/,'v'],['champignon',/champignon|paddenstoel|mushroom/,'v'],
- ['erwt',/(?<!kikker)erwt|doperwt|edamame|sugar snap|peultje/,'v'],['mais',/maïs|mais\b|corn/,'v'],['ui',/rode ui|ui\b|uien|sjalot|onion/,'v'],
- ['bes',/bosbes|blauwe bes|bessen|blueberr|braam|bramen/,'f'],['aardbei',/aardbei|strawberr/,'f'],['framboos',/framboos|frambozen|raspberr/,'f'],['banaan',/banaan|banana/,'f'],['appel',/appel|peer|apple/,'f'],['kiwi',/kiwi/,'f'],['mango',/mango|ananas|perzik|abrikoos/,'f'],
- ['granola',/granola|muesli|crunch/,'t'],['noten',/pindakaas|notenpasta|noot|noten|amandel|walnoot|cashew|pinda|nuts?\b/,'t'],['chia',/chia|lijnzaad|sesam|zaadjes|pitten/,'t'],['choco',/chocola|cacao|choco/,'t'],['citroen',/citroen|limoen|lemon|lime/,'t'],['kruid',/peterselie|basilicum|koriander|bieslook|munt|dille|kruiden|herbs/,'t']
-];
-function dishFind(name,ings){
-  const n=String(name||'').toLowerCase(),seen=new Set(),out={p:[],k:[],v:[],f:[],t:[]};
-  [n].concat((ings||[]).map(x=>String(x||'').toLowerCase())).forEach(txt=>DING.forEach(([k,re,r])=>{if(!seen.has(k)&&re.test(txt)){seen.add(k);out[r].push(k)}}));
-  if(seen.has('spiegelei'))out.p=out.p.filter(x=>x!=='ei');
-  return out;
-}
-const dPut=(k,x,y,s,r)=>DSPR[k]?'<g transform="translate('+x+' '+y+')'+(r?' rotate('+r+')':'')+' scale('+(s||1)+')">'+DSPR[k]+'</g>':'';
-function dishSVG(name,cat,ings){
-  const n=String(name||'').toLowerCase(),all=n+' '+(ings||[]).join(' ').toLowerCase(),F=dishFind(n,ings),L=DL,sw=DK.replace('1.3"','1.8"');
-  const ty=/soep|bouillon|ramen|pho\b|velouté|veloute|minestrone|gazpacho|dahl|dal\b|chili con|stoofpot|curry/.test(n)?'soep':/smoothie(?! ?bowl)|shake|latte|chai|drank|sap\b/.test(n)?'glas':/wrap|tortilla|burrito|taco|fajita|pita/.test(n)?'wrap':
-   /pasta|spaghetti|noedel|penne|lasagne|tagliatelle|macaroni|orzo|mie\b|udon|fusilli|linguine/.test(n)?'pasta':/havermout|porridge|oats|overnight|yoghurt|kwark|skyr|granola|muesli|chia|pudding|smoothie ?bowl|bowl met fruit|açai|acai/.test(n)?'pot':
-   /toast|brood|boterham|sandwich|tosti|bagel|crostini|bruschetta/.test(n)?'toast':/omelet|shakshuka|frittata|roerei|spiegelei|eggs|uitsmijter/.test(n)?'pan':/pannenkoek|pancake|wafel|crêpe|crepe/.test(n)?'stapel':
-   /salade|bowl|poke|buddha/.test(n)?'salade':cat==='t'?'hapje':cat==='o'?'pot':'bord';
-  const fr=F.f.length?F.f:['bes','banaan'],veg=F.v.length?F.v:['broccoli','tomaat'];
-  let g='<ellipse cx="60" cy="81" rx="42" ry="4.5" fill="'+L+'" opacity=".10"/>';
-  const bowl=(top,fill)=>'<path d="M12 '+top+'h96q-2 30-48 32-46-2-48-32z" fill="#f6efe2" '+sw+'/><path d="M22 '+(top+16)+'q38 14 76 0" stroke="#e5d6b8" stroke-width="2" fill="none"/><ellipse cx="60" cy="'+top+'" rx="48" ry="15" fill="'+fill+'" '+sw+'/>',
-   ring=(top,a)=>{const P=[[36,top-3,.95],[60,top-7,.95],[84,top-3,.95],[46,top+6,.9],[74,top+6,.9]];return a.slice(0,5).map((k,i)=>dPut(k,P[i][0],P[i][1],P[i][2])).join('')};
-  if(ty==='soep'){const col=/tomaat|tomaten|gazpacho|paprika|chili/.test(all)?'#d8644a':/pompoen|wortel|zoete|curry|linzen|dahl|dal\b/.test(all)?'#e69a4c':/erwt|broccoli|spinazie|courgette|prei|groen/.test(all)?'#97b46a':/champignon/.test(all)?'#c9a985':'#e8b864';
-    g+=bowl(44,col)+'<path d="M44 44q8-4 16 0t14 0" stroke="#fff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>'+dPut(F.p[0]||F.k[0]||veg[0],44,44,.85)+dPut(veg.find(x=>x!==(F.p[0]||F.k[0]||veg[0]))||'kruid',76,45,.8)+dPut('kruid',60,48,.8)+
-     '<g class="dst" stroke="#b9a98e" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M50 30c-3-4 3-7 0-12"/><path d="M64 28c-3-4 3-7 0-12"/></g>'}
-  else if(ty==='glas'){const col=F.f.includes('aardbei')||F.f.includes('framboos')?'#e98a8f':F.f.includes('bes')?'#8a7fb8':F.f.includes('mango')?'#f2b04e':/spinazie|groen|kiwi/.test(all)?'#9cbf6e':/choco|cacao|koffie/.test(all)?'#a5765a':'#f0dca6';
-    g+='<path d="M42 18h36l-5 60h-26z" fill="#fff" fill-opacity=".5" '+sw+'/><path d="M44.4 30h31.2l-3.9 46h-23.4z" fill="'+col+'"/><path d="M47 34q2 18 2 38" stroke="#fff" stroke-width="2.4" opacity=".5" fill="none" stroke-linecap="round"/><path d="M42 18h36l-5 60h-26z" fill="none" '+sw+'/><path d="M66 24l10-18h8" stroke="'+L+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+dPut(fr[0],80,20,.7,-10)}
-  else if(ty==='wrap'){g+='<path d="M14 66q4-26 46-34 42-4 50 14-4 22-48 30-42 4-48-10z" fill="#ecd7a8" '+sw+'/><path d="M24 64q30 0 52-24" stroke="#d2b47e" stroke-width="1.6" fill="none"/><g fill="#d9b46e"><circle cx="40" cy="62" r="1.4"/><circle cx="56" cy="56" r="1.2"/><circle cx="34" cy="54" r="1.2"/></g>'+
-    '<ellipse cx="94" cy="44" rx="16" ry="12" fill="#f6efe2" '+sw+'/>'+dPut('blad',90,47,.62,-10)+dPut(F.p[0]||'kip',92,40,.62)+dPut(veg.find(x=>x!=='blad')||'tomaat',100,47,.55)}
-  else if(ty==='pasta'){const sc=/pesto|spinazie|groen/.test(all)?'#8aa86a':/tomaat|tomaten|bolognese|arrabbiata|marinara/.test(all)?'#d8644a':/room|carbonara|kaas|alfredo/.test(all)?'#f3e3b8':'#d8644a';
-    g+='<ellipse cx="60" cy="58" rx="50" ry="19" fill="#f6efe2" '+sw+'/><ellipse cx="60" cy="56" rx="38" ry="13" fill="#fbf6ea" stroke="#e7d8b8" stroke-width="1.5"/>'+dPut('pastanest',60,55,1.8)+
-     '<path d="M38 50q22-12 44 0-4 10-22 10t-22-10z" fill="'+sc+'" '+DK+'/>'+dPut(F.p[0]||F.v[0]||'tomaat',56,48,.95)+dPut(F.v.find(x=>x!==F.p[0]&&x!=='ui')||'kruid',78,56,.75)+dPut('kruid',42,54,.8)}
-  else if(ty==='pot'){const base=/havermout|porridge|oats|overnight/.test(all)?'#e6cf9c':/choco|cacao/.test(all)?'#a5765a':F.f.includes('bes')&&/smoothie|açai|acai/.test(all)?'#8a7fb8':'#fbf6ec';
-    g+=bowl(40,base)+(base==='#e6cf9c'?'<g fill="#f4e6c4" '+DK2+'><ellipse cx="22" cy="40" rx="3" ry="1.8"/><ellipse cx="98" cy="41" rx="3" ry="1.8"/><ellipse cx="60" cy="51" rx="3" ry="1.8"/><ellipse cx="30" cy="46" rx="3" ry="1.8"/></g>':'')+
-     ring(40,[fr[0],fr[1]||'banaan',F.t.find(x=>x!=='citroen'&&x!=='chia')||'granola',fr[2]||fr[0],F.t.includes('chia')?'chia':(fr[1]||'bes')])}
-  else if(ty==='toast'){const spr=F.v.includes('avocado')?'#c3d684':/hummus|kikker/.test(all)?'#ead39a':/pindakaas|notenpasta/.test(all)?'#c98d4f':/zalm|kaas|cottage|ricotta|ei/.test(all)?'#fbf3e3':'#fbf3e3';
-    g+='<rect x="18" y="62" width="84" height="10" rx="5" fill="#f6efe2" '+sw+'/><path d="M26 62c-6-2-10-14-2-22 4-12 22-14 34-8 12-6 30-4 34 8 8 8 4 20-2 22z" fill="#d9a35e" '+sw+'/><path d="M31 57c-3-2-5-11 1-15 3-8 17-10 26-5 9-5 23-3 26 5 6 4 4 13 1 15z" fill="'+spr+'"/>'+
-     dPut(F.p[0]||F.f[0]||'tomaat',46,48,1)+dPut(F.v.find(x=>x!=='avocado')||F.f[1]||F.t[0]||'kruid',72,48,.95)+dPut('kruid',60,41,.7)}
-  else if(ty==='pan'){const om=/omelet|frittata|roerei/.test(n);g+='<path d="M98 52l18-7" stroke="'+L+'" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="56" cy="55" rx="44" ry="20" fill="#4a4038" '+sw+'/><ellipse cx="56" cy="53" rx="38" ry="15" fill="'+(n.includes('shakshuka')?'#d65a44':/omelet|frittata|roerei/.test(n)?'#f2d27a':'#efe3c4')+'"/>'+
-     (om?'<path d="M22 54q34 10 68-2" stroke="#d9b45a" stroke-width="2" fill="none"/><path d="M32 46q10-4 20-2" stroke="#fff" stroke-width="2.4" opacity=".6" fill="none" stroke-linecap="round"/>':dPut('spiegelei',40,51,1)+dPut('spiegelei',70,56,1))+dPut(veg[0],om?44:60,om?50:44,.8)+dPut(veg[1]||'kruid',om?70:36,om?50:62,.75)+dPut('kruid',om?58:80,58,.75)}
-  else if(ty==='stapel'){g+='<ellipse cx="60" cy="70" rx="46" ry="9" fill="#f6efe2" '+sw+'/>'+[62,54,46].map(y=>'<ellipse cx="60" cy="'+y+'" rx="32" ry="8" fill="#e0ad68" '+sw+'/><path d="M30 '+(y+1)+'q30 8 60 0" stroke="#c98f4a" stroke-width="1.2" fill="none"/>').join('')+
-     '<path d="M40 44q20 6 40 0v4q-4 4-6 10-3-6-8-5-6 1-10 6-4-6-10-8z" fill="#c98a3e" opacity=".7"/>'+dPut(fr[0],50,40,.85)+dPut(fr[1]||'banaan',70,40,.85)}
-  else if(ty==='salade'){const greens=F.v.includes('blad')||/salade/.test(n),base=greens?'#86ad63':F.k.includes('rijst')?'#fbf7ee':F.k.includes('quinoa')?'#ecd7a4':'#86ad63';
-    const top=[F.p[0]||F.k[0]||'kikker'].concat(veg.filter(x=>x!=='blad'),F.t.filter(x=>x!=='kruid'),F.k.slice(F.p[0]?0:1)).filter((x,i,a)=>x&&a.indexOf(x)===i);while(top.length<5)top.push(['tomaat','komkommer','kruid','mais','erwt'][top.length]);
-    g+=bowl(42,base)+(greens?dPut('blad',26,40,.7,-14)+dPut('blad',94,40,.7,14):'')+ring(42,top)}
-  else if(ty==='hapje'){const it=F.f.concat(F.t,F.v,F.p).slice(0,3);while(it.length<3)it.push(['bes','noten','appel'][it.length]);
-    g+='<rect x="14" y="48" width="92" height="22" rx="11" fill="#d9b27a" '+sw+'/><path d="M22 54h76" stroke="#c49a62" stroke-width="1.4"/>'+dPut(it[0],34,52,1.15)+dPut(it[1],60,50,1.15)+dPut(it[2],86,52,1.15)}
-  else{const p=F.p[0]||(cat==='o'?'ei':'kip'),k=F.k[0]||(cat==='l'?'brood':'aardappel'),v=veg;
-    g+='<ellipse cx="60" cy="58" rx="50" ry="19" fill="#f6efe2" '+sw+'/><ellipse cx="60" cy="56" rx="38" ry="13" fill="#fbf6ea" stroke="#e7d8b8" stroke-width="1.5"/>'+
-     dPut(k,80,51,1.2)+dPut(p,42,51,1.2)+dPut(v[0],60,63,.95)+dPut(v[1]||'kruid',84,64,.75)+dPut('kruid',36,63,.7)}
-  return '<svg class="dish" viewBox="0 0 120 90" aria-hidden="true">'+g+'</svg>';
-}
-const recDish=r=>dishSVG(r.name,r.cat,(r.ing||[]).filter(i=>i&&!i.head).map(i=>i.name||'').slice(0,6));
+const recDish=r=>dishSVG(r.name,r.cat,(r.ing||[]).filter(i=>i&&!i.head).map(i=>i.name||'').slice(0,14),(r.steps||r.st||[]).map(x=>typeof x==='string'?x:x&&x.t||'').join(' '));
 
 /* ---------- Speelse motivatie: statistiek, mijlpalen, weekuitdaging, plantje, dagkaartje ---------- */
 let spC=null;
@@ -2685,7 +2573,7 @@ function openFinish(){
   const S1=pickPool(k,'snack').slice(0,14),M1=pickPool(k,'maaltijd').slice(0,14),sc=(a)=>{const kc=a.reduce((s,x)=>s+x.m.kcal,0),p=a.reduce((s,x)=>s+x.m.p,0);return Math.abs(kc-rem.kcal)/rem.kcal+Math.max(0,rem.p-p)/Math.max(rem.p,10)*1.4+(kc>rem.kcal*1.08?.6:0)};
   let best=null;const tryC=a=>{const v=sc(a);if(!best||v<best.v)best={a,v}};
   M1.forEach(m=>{tryC([m]);S1.forEach(s=>tryC([m,s]))});S1.forEach(s=>{tryC([s]);S1.forEach(t=>{if(t!==s)tryC([s,t])})});
-  if(!best){toast('Ik vind geen combinatie voor deze keuze.');return}
+  if(!best){toast('Geen combinatie gevonden. Zet een filter uit en probeer opnieuw.');return}
   const a=best.a,kc=a.reduce((s,x)=>s+x.m.kcal,0),p=a.reduce((s,x)=>s+x.m.p,0),h=new Date().getHours(),its=dayItems(k),mslot=h<11&&!its.some(i=>i.slot==='o')?'o':h<15&&!its.some(i=>i.slot==='l')?'l':'d';
   sheet('Maak mijn dag af','<p class="lead" style="margin-top:0">Je hebt nog <b>'+n0(rem.kcal)+' kcal</b> en <b>'+n0(Math.max(0,rem.p))+' g eiwit</b> over. Zo kom je mooi uit:</p>'+a.map(x=>pickCardHTML(x,k,'flat')).join('<div class="plus">+</div>')+
     '<div class="fsum"><span>Samen</span><b>'+n0(kc)+' kcal · '+n0(p)+' g eiwit</b><small>Daarna: '+(rem.kcal-kc>=0?'nog '+n0(rem.kcal-kc)+' kcal over':n0(kc-rem.kcal)+' kcal erover')+', eiwit '+(p>=rem.p?'gehaald ✓':'nog '+n0(rem.p-p)+' g')+'</small></div>'+
@@ -3159,13 +3047,13 @@ function drawRecipeForm(){
    '<label class="f" for="rst">Bereiding <small class="note">één stap per regel, van begin tot einde</small></label><textarea id="rst" rows="6" placeholder="Verwarm de oven voor op 200 °C.&#10;Snijd de groenten in stukken.">'+esc(d.stepsT)+'</textarea>'+
    '<label class="f" for="rtp">Tips <small class="note">optioneel, één per regel</small></label><textarea id="rtp" rows="2" placeholder="bv. Lekker met een frisse salade.">'+esc(d.tipsT||'')+'</textarea>'+
    '<label class="f">Eigen kenmerken</label><div class="chips" id="rtg">'+RTAGS.map(t=>'<button data-rtg="'+t+'" class="'+(d.tags.includes(t)?'sel':'')+'">'+t+'</button>').join('')+'</div>'+
-   '<div class="actions"><button class="btn pri big" id="rok">Recept opslaan</button>'+(isNew?'':'<button class="btn danger" id="rdel">Verwijderen</button>')+'</div>');
+   '<div class="actions"><button class="btn pri big" id="rok">Recept opslaan</button>'+(isNew?'':'<button class="btn danger" id="rdel">Recept verwijderen</button>')+'</div>');
   fillFotos($('#sh'));
   const bind=(s,k)=>$(s).addEventListener('input',e=>{d[k]=e.target.value});
   bind('#rn','name');bind('#rpo','por');bind('#rti','time');bind('#rur','url');bind('#rto','toolsT');bind('#rst','stepsT');bind('#rtp','tipsT');
   let pt;const upd=()=>{clearTimeout(pt);pt=setTimeout(()=>{const y=$('#ringp');if(y)y.innerHTML=ingPreview(d)},250)};
   $('#ring').addEventListener('input',e=>{d.ingT=e.target.value;upd()});$('#rpo').addEventListener('input',upd);
-  $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await shrinkPhoto(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet lezen')}};
+  $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await shrinkPhoto(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet openen. Kies een andere, of maak een nieuwe.')}};
   if($('#rfdel'))$('#rfdel').onclick=()=>{if(d.photo){d.photo=false;d._delFoto=true}else d.img='';drawRecipeForm()};
   if($('#rtrgo'))$('#rtrgo').onclick=async()=>{const b=$('#rtrgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met vertalen…';
     try{const lg=await toDutch(d);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.';toast(lg?'Vertaald. Tik op Recept opslaan om te bewaren.':'Dit recept staat al in het Nederlands.')}
@@ -3254,7 +3142,7 @@ function stepEntry(id,dir){
 }
 function openRecurList(){
   const R=recurList();
-  sheet('Vaste items',R.length?'<p class="note" style="margin-top:0">Deze items zet de app vanzelf op je dag. Wil je er één niet meer? Tik op Stop.</p><ul class="list">'+R.map(r=>'<li><span class="t"><b>'+esc(r.item.name)+'</b><small>'+esc(r.item.amt||'')+' · '+slotName(r.slot)+' · '+(r.days==='all'?'elke dag':'op weekdagen')+'</small></span><button class="fr" data-rstop="'+esc(r.id)+'">Stop</button></li>').join('')+'</ul>':
+  sheet('Vaste items',R.length?'<p class="note" style="margin-top:0">Deze items zet de app vanzelf op je dag. Wil je er één niet meer? Tik op Stop.</p><ul class="list">'+R.map(r=>'<li><span class="t"><b>'+esc(r.item.name)+'</b><small>'+esc(r.item.amt||'')+' · '+slotName(r.slot)+' · '+(r.days==='all'?'elke dag':'op weekdagen')+'</small></span><button class="fr" data-rstop="'+esc(r.id)+'">Niet meer herhalen</button></li>').join('')+'</ul>':
    '<div class="empty">'+ILL.list+'<b>Nog geen vaste items</b><p>Eet je iets elke dag, zoals je koffie met melk? Open het product en kies bij herhalen voor "Elke dag" of "Op weekdagen".</p></div>');
   $('#sh').onclick=e=>{const b=e.target.closest('[data-rstop]');if(!b)return;saveSet({recur:recurList().filter(r=>r.id!==b.dataset.rstop)});toast('Gestopt: komt niet meer vanzelf terug');openRecurList()};
 }

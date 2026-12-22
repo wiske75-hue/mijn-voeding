@@ -44,6 +44,13 @@ Kaarten: een zachte schaduw met licht van boven (`--sh2`). Vensters: `--sh3` bov
 ## Beweging
 Indrukken 160 ms, venster 500 ms, sluiten 200 ms, zacht uitlopend, nooit verend. Zie `RICHTLIJNEN.md`.
 
+## Tekeningen van gerechten
+Een recept zonder foto krijgt een tekening van **het afgewerkte gerecht zoals het op tafel komt** (`gerechten.js`).
+- Eerst het gerecht herkennen (soep, wrap, ovenschotel, omelet, stapel pannenkoeken…), dan wat erin zit.
+- Bruine lijn `#5a4636`, licht van linksboven, schuin van boven bekeken, zodat je in de kom of op het bord kijkt.
+- Teken alleen wat in het recept staat; een takje groene kruiden als garnering mag. Niets herkend? Dan een gedekt bord, geen gokje.
+- Effen achtergrond: geen patroontjes achter het eten.
+
 ## Wel en niet
 - Wel: één hoofdknop per scherm of kaart, de foto of tekening van een gerecht laten spreken, regels groeperen in één kaart.
 - Niet: een nieuwe kleur, lettergrootte of ronding buiten deze lijst, kaders in kaders, emoji als icoon, verwijtende tekst.

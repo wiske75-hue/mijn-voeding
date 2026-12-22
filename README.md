@@ -94,5 +94,6 @@ Verhoog in `sw.js` het versienummer (bijvoorbeeld `mijn-voeding-v2` → `mijn-vo
 | `data.js` | Standaardproducten, recepten en vaste instellingen |
 | `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
 | `app.js` | Alle schermen en knoppen |
+| `gerechten.js` | De getekende gerechten bij recepten zonder foto |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeren als app en werken zonder internet |
 | `vendor/` | Barcodelezer (ZXing), etiketlezer (Tesseract) en Supabase-koppeling |

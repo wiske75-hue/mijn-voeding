@@ -1437,3 +1437,22 @@ nav.tabs button{letter-spacing:-.02em}
 .mscene .pts svg.seed,.mtprev .pts svg.seed{color:#56663f}
 nav.tabs button{border-radius:23px}
 #shopf input{background:light-dark(#fffefb,#2c312a)}
+
+/* ===== v36 Taste: versiering die niets vertelt gaat weg, de tekening van het gerecht krijgt de ruimte ===== */
+h2.sec::before{display:none}
+.rph:not(.has),.pkimg{--pat:none}
+.rph:not(.has){background-image:linear-gradient(150deg,var(--t1),var(--t2))}
+.rsvg .rp,.ring2.near .rsvg .rp,.rsvg .crp.done{filter:none}
+.mrow.ok .bar i{box-shadow:none}
+.rph:not(.has) svg.dish{width:88%;max-height:94%;overflow:visible}
+.rhero.dishh{aspect-ratio:16/9}
+.rhero.dishh svg.dish{width:66%;max-height:92%}
+.pkimg svg.dish{width:72%;filter:none}
+.sug .sdish{height:104px;background:light-dark(#f4ead8,#2a2e27)}
+.sug .sdish svg{height:96px}
+@media (prefers-color-scheme:dark){.rph:not(.has){background-image:linear-gradient(150deg,var(--t1),var(--t2))}}
+.rcard .rkb{top:8px;bottom:auto;left:8px}
+.rcard .rph:not(.has){padding-top:14px}
+/* gerechtlabels in de vrije hoeken, en twee scheve plekken rechtgezet */
+.rcard .hvb{top:auto;bottom:8px}
+.pti.wk{grid-template-columns:1fr;gap:0;padding:0}
