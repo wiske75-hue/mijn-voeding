@@ -126,3 +126,10 @@ Bron: [Refactoring UI](https://www.refactoringui.com/) van Adam Wathan en Steve 
   - lege schermen met een actie;
   - labels in formulieren dichter bij hun eigen invulvak dan bij het vorige.
 - **Bewust niet:** gekleurde accentranden aan één kant van een kaart. Dat raadt het boek wel aan, maar Impeccable verbiedt het, en die regel volgen we.
+
+## Awesome designs (v35)
+
+Bron: [awesome-design-md](https://github.com/VoltAgent/awesome-design-md), met vooral Oura, Airbnb en Pinterest als voorbeeld van aanpak. De eigen stijl staat nu vast in `DESIGN.md`.
+
+- Vijf hoekrondingen (8 · 14 · 20 · 28 · rond) in plaats van een twintigtal.
+- Eén actiekleur voor alles wat je kan doen of gekozen hebt.
