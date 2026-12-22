@@ -58,3 +58,17 @@ Bronnen: developer.apple.com/design/human-interface-guidelines · stripe.com/ses
 - **Minder beweging:** staat dat aan op het toestel, dan valt alle verplaatsing weg.
 
 Bronnen: emilkowal.ski/ui/great-animations · emilkowal.ski/ui/good-vs-great-animations · emilkowal.ski/ui/building-a-drawer-component · github.com/emilkowalski/skills
+
+## UI UX Pro Max – eindcontrole (v30)
+
+Bron: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), de regels in `pro-rules.md` en de checklist "Pre-Delivery".
+
+- **Contrast:** gewone tekst minstens 4,5 : 1 tegenover de achtergrond, in licht en donker apart gemeten.
+- **Tekstgrootte:** geen tekst kleiner dan 12 px. Uitzondering: de labels in de tabbalk (11 px) staan altijd naast een icoon.
+- **Geen emoji als icoon:** het zaadje is een getekend SVG-icoon in dezelfde lijnstijl als de rest.
+- **Schermgroottes:** getest op een klein toestel (320 px), liggend en op een tablet; nergens zijwaarts scrollen.
+  - Klein scherm: de ring staat boven de voedingswaarden en de tab heet kort "Lijst". Schermlezers horen nog altijd "Boodschappen".
+  - Liggend: de tekening van je maatje wordt niet groter dan 420 px.
+- **Tikvlakken:** minstens 44 × 44 px (sinds v25).
+- **Indrukfeedback:** binnen 80–150 ms (sinds v29).
+- **Minder beweging:** wordt gerespecteerd.

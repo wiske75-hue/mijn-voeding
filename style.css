@@ -1,7 +1,7 @@
 /* Mijn voeding – vormgeving. Pruim, zacht roze en koraal. */
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Manrope;font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
-:root{color-scheme:light dark;--plum:#2f3527;--plum2:#4f5b40;--plumtop:#3a4230;--onplum:#f7f3ec;--onplum2:rgba(247,243,236,.74);--blush:#ebddc2;--onblush:#2b2824;--bg:light-dark(#f7f3ec,#121412);--surf:light-dark(#fffefb,#1c1f1b);--soft:light-dark(#efe9de,#262a24);--soft2:light-dark(#faf7f1,#191c18);--ink:light-dark(#2b2824,#eee9e0);--mut:light-dark(#6e685e,#a7a99c);--line:light-dark(#e9e2d5,#2c302a);--pri:light-dark(#4f5b40,#d9bf8f);--onpri:light-dark(#fffefb,#1c1f1b);--sec:light-dark(#e6e9dc,#293026);--onsec:light-dark(#4f5b40,#dae4cd);--acc:light-dark(#c17d53,#e0a27c);--accsoft:light-dark(#f7e4d9,#3a2b22);--acct:light-dark(#9e5f3a,#eaaf8e);--p:#6f94b2;--c:#d4a557;--f:#d9906f;--vz:#9daf84;--ok:light-dark(#56663f,#b2c49b);--bad:light-dark(#b0472f,#e8806b);--men:#c8574a;--fol:#9daf84;--ov:#d4a557;--lut:#9b8bb5;--track:light-dark(#ece5d8,#2a2e27);--good:#a6b98d;--goodt:light-dark(#56663f,#b9caa4);--goodsoft:light-dark(#e7ecdc,#272e1f);--r:24px;--r2:16px;--sh:0 1px 2px rgba(43,40,36,.04),0 8px 24px -6px rgba(43,40,36,.10);--t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px;--nav:72px;--water:light-dark(#5b8fb8,#8db6d8);--watersoft:light-dark(#e5edf4,#202b34);--hl:255 255 255;--gold:light-dark(#b79259,#d4af7a);--apri:#eab89b}
+:root{color-scheme:light dark;--plum:#2f3527;--plum2:#4f5b40;--plumtop:#3a4230;--onplum:#f7f3ec;--onplum2:rgba(247,243,236,.74);--blush:#ebddc2;--onblush:#2b2824;--bg:light-dark(#f7f3ec,#121412);--surf:light-dark(#fffefb,#1c1f1b);--soft:light-dark(#efe9de,#262a24);--soft2:light-dark(#faf7f1,#191c18);--ink:light-dark(#2b2824,#eee9e0);--mut:light-dark(#655f55,#a7a99c);--line:light-dark(#e9e2d5,#2c302a);--pri:light-dark(#4f5b40,#d9bf8f);--onpri:light-dark(#fffefb,#1c1f1b);--sec:light-dark(#e6e9dc,#293026);--onsec:light-dark(#4f5b40,#dae4cd);--acc:light-dark(#c17d53,#e0a27c);--accsoft:light-dark(#f7e4d9,#3a2b22);--acct:light-dark(#8f5434,#eaaf8e);--p:#6f94b2;--c:#d4a557;--f:#d9906f;--vz:#9daf84;--ok:light-dark(#56663f,#b2c49b);--bad:light-dark(#b0472f,#e8806b);--men:#c8574a;--fol:#9daf84;--ov:#d4a557;--lut:#9b8bb5;--track:light-dark(#ece5d8,#2a2e27);--good:#a6b98d;--goodt:light-dark(#56663f,#b9caa4);--goodsoft:light-dark(#e7ecdc,#272e1f);--r:24px;--r2:16px;--sh:0 1px 2px rgba(43,40,36,.04),0 8px 24px -6px rgba(43,40,36,.10);--t-xl:clamp(34px,9vw,42px);--t-l:22px;--t-m:16px;--t-s:13.5px;--nav:72px;--water:light-dark(#5b8fb8,#8db6d8);--watersoft:light-dark(#e5edf4,#202b34);--hl:255 255 255;--gold:light-dark(#b79259,#d4af7a);--apri:#eab89b}
 @media (prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.3),0 10px 26px -8px rgba(0,0,0,.5)}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -989,7 +989,7 @@ nav.tabs button.sel svg{color:var(--acc)}
 :root{--t-xl:28px;--t-l:19px;--t-m:15px;--t-s:13px}
 /* A6 lichte kop in lichte modus: donkere kleur enkel nog voor accenten */
 @media (prefers-color-scheme:light){
- header.top,.hero{--hl:62 58 44;--onplum:#2b2824;--onplum2:#6e685e;--plum:#fffefb;--plum2:#4f5b40;--blush:#4f5b40;--onblush:#fffefb}
+ header.top,.hero{--hl:62 58 44;--onplum:#2b2824;--onplum2:#655f55;--plum:#fffefb;--plum2:#4f5b40;--blush:#4f5b40;--onblush:#fffefb}
  header.top{background:color-mix(in srgb,#f1ebdf 88%,transparent);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 1px 0 rgba(62,58,44,.06)}
  .hbtn.sel svg{color:var(--acc)}
  .hero{box-shadow:0 1px 0 rgba(62,58,44,.05),0 26px 40px -34px rgba(62,58,44,.35);
@@ -1350,3 +1350,33 @@ header.top .wrap{padding-bottom:2px}
 .toast{touch-action:none;transition:transform .4s ease,opacity .4s ease}
 @media (prefers-reduced-motion:no-preference){.toast{animation:toastIn .4s ease}@keyframes toastIn{from{transform:translateY(calc(100% + 24px));opacity:0}}}
 .toast.out{transform:translateY(calc(100% + 24px));opacity:0;transition-duration:.3s}
+/* v30: UI UX Pro Max – eindcontrole
+   contrast minstens 4,5:1 voor tekst, geen tekst kleiner dan 12px (tabbalk 11px), geen emoji als icoon */
+.mini details li{color:var(--ink);background:var(--soft2)}
+.mrow.ov .v{color:light-dark(#8f5434,#eab89b)}.mrow.ok .v{color:light-dark(#4b5a37,#cbd9b9)}
+.rin small{font-size:12px;opacity:1;color:var(--mut)}
+.macros .mrow .v{font-size:12px}
+.hbtn{font-size:12px}
+nav.tabs button{font-size:11px}
+.rtags i,.proef small,.bloem small,.dkd,.drow.hd em,.vb .d{font-size:12px}
+.mtit .szn{font-size:11px;color:light-dark(#8f5434,#e9b08c)}
+.rnut small,.rpor small{font-size:12px}
+.seg button{color:var(--mut)}.seg button.sel{color:inherit}
+/* zaadje-icoon */
+svg.seed{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.2em;color:light-dark(#56663f,#b4c39a);flex:none}
+.pts svg.seed,.pill-on svg.seed{width:15px;height:15px}
+.dks i{color:color-mix(in oklab,var(--sc) 55%,var(--ink));font-size:12px}
+.dk.mini .dks i{font-size:11px}
+.vb .v{font-size:12px}
+.rnut span small,.rnut small{font-size:12px}
+.rnut .rk span{font-size:12px}
+/* verschillende schermen: klein toestel, liggend, tablet */
+.wrap{max-width:680px}
+@media (orientation:landscape) and (max-height:520px){.mscene{max-width:420px;margin-inline:auto}}
+@media (max-width:359px){
+ .sumcard{grid-template-columns:1fr;gap:12px;justify-items:center}
+ .sumcard .macros{width:100%}
+ nav.tabs button{font-size:10px;letter-spacing:-.03em}
+}
+nav.tabs .kort{display:none}
+@media (max-width:359px){nav.tabs .lng{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav.tabs .kort{display:inline}}

@@ -22,6 +22,7 @@ const nice=k=>{const d=pk(k);return DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.g
 const nItems=n=>n+(n===1?' item':' items');
 const frac=n=>{const w=Math.floor(n+1e-9),h=n-w>.25&&n-w<.75;return (w?w:'')+(h?'½':'')||'0'};
 const I={
+seed:'<svg class="seed" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4-3-6.5-7.5-6.5 0 4 3 6.5 7.5 6.5z" fill="currentColor" fill-opacity=".25"/><path d="M12 11c0-3.5 2.6-6 6.5-6 0 3.5-2.6 6-6.5 6z" fill="currentColor" fill-opacity=".25"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14.6 5l-7 7 7 7"/></svg>',
@@ -415,7 +416,7 @@ function viewDay(){
     (k<=td?(()=>{const ws=wSum(k),wg=wGoal(),wf=wUsage().fav;return '<span class="wchip'+(ws>=wg?' ok':'')+'"><button class="pill-on'+(ws?'':' dim')+'" data-water aria-label="Water: '+Lt(ws)+' van '+Lt(wg)+' liter. Openen">'+plantSVG(ws/wg,ws>=wg?'bl':'')+Lt(ws)+' / '+Lt(wg)+' L'+(ws>=wg?' ✓':'')+'</button><button class="wq" data-wq aria-label="'+wf+' ml water toevoegen">'+I.plus+wf+'</button></span>'})():'')+
     '<button class="pill-on wkp'+(wo?' over':'')+'" data-budget aria-label="Weekbudget openen"><span class="wkr2"><i style="width:'+Math.min(100,(eat+plan)/wb*100).toFixed(0)+'%"></i></span>Week · '+(wo?n0(eat+plan-wb)+' te veel':'nog '+n0(wb-eat-plan))+'</button>'+
     (ci?'<button class="cyc" data-cycinfo aria-label="Cyclus: dag '+ci.day+', '+ci.P.n+'"><i style="background:'+ci.P.kleur+'"></i>Cyclusdag '+ci.day+'</button>':'')+
-    (mtState().hide?'<button class="pill-on" data-maatje>🌱 '+seeds().bal+' · Mijn Maatje</button>':'');
+    (mtState().hide?'<button class="pill-on" data-maatje>'+I.seed+''+seeds().bal+' · Mijn Maatje</button>':'');
   const tour=!g.tourDone&&!selOn?'<section class="tour"><h3>Zo werkt het</h3><ul><li><b>'+I.plus+'</b><span>Tik op ＋ om iets toe te voegen, of kies uit Snel toevoegen.</span></li><li><b>−+</b><span>Pas de hoeveelheid aan met − en + naast een item.</span></li><li><b>'+I.l+'</b><span>Veeg een item naar links om het te verwijderen.</span></li><li><b>'+I.swipe+'</b><span>Veeg over het scherm om naar een andere dag te gaan.</span></li><li><b>'+I.check+'</b><span>Houd een item ingedrukt om er meerdere te kiezen.</span></li></ul><button class="btn pri sm" data-tour>Begrepen</button></section>':'';
   return '<section class="hero"><div class="wrap">'+greetHTML(k)+
    '<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>'+label+'<small>'+pk(k).getDate()+' '+MONL[pk(k).getMonth()]+'</small>'+(isFut?'<span class="tag">Gepland</span>':'')+'</h2>'+(k!==td?'<button class="pill-on" data-today>Vandaag</button>':'')+'<button class="icon-btn" data-daymenu aria-label="Meer opties voor deze dag">'+I.dots+'</button><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+maatjeCard(k)+
@@ -1512,7 +1513,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=29;
+const APPV=30;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2595,7 +2596,7 @@ function chCard(k){
   const td=today(),mon=monday(k);if(mon>td||k>td)return '';const ch=(goals().wch||{})[mon];
   if(!ch){if(mon!==monday(td))return '';return '<button class="chrow" data-chopen><span class="chi">'+I.spark+'</span><span><b>Kies je weekuitdaging</b><small>3 ideeën · 15 zaadjes als het lukt</small></span>'+I.r+'</button>'}
   const p=chProg(mon,ch);if(!p)return '';
-  return '<button class="chrow'+(p.done?' done':'')+'" data-chopen><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><span class="chdots">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</span></span><em>'+(p.done?'+15 🌱':p.n+'/'+p.goal)+'</em></button>';
+  return '<button class="chrow'+(p.done?' done':'')+'" data-chopen><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><span class="chdots">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</span></span><em>'+(p.done?'+15 '+I.seed:p.n+'/'+p.goal)+'</em></button>';
 }
 function openChallenge(){const mon=monday(today()),ch=(goals().wch||{})[mon];
   if(ch){const p=chProg(mon,ch);sheet('Weekuitdaging','<div class="chcard'+(p.done?' done':'')+'"><div class="chh"><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><small>'+(p.done?'Gelukt! Je maatje kreeg 15 zaadjes.':esc(p.sub)+' · nog '+(p.goal-p.n)+' te gaan')+'</small></span><em>'+p.n+'/'+p.goal+'</em></div><div class="chbar">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</div></div><p class="note">Lukt het deze week niet, dan is er niets aan de hand. Maandag kies je een nieuwe.</p>');return}
@@ -2885,7 +2886,7 @@ function maatjeCard(k){
   const its=dayItems(k),now={k,n:its.length,w:wSum(k),ph:its.length&&hitG('p',tot(its).p,gDay(k).p)},pv=mtPrev&&mtPrev.k===k?mtPrev:null;mtPrev=now;
   const react=pv&&!REDUCED()?(now.ph&&!pv.ph?' stars':now.w>pv.w?' sip':now.n>pv.n?' hop':''):'';
   return '<button class="mscene'+react+'" data-maatje aria-label="Mijn Maatje openen. '+esc(n.txt)+' Je hebt '+sd.bal+' zaadjes.">'+sceneSVG({id:'v',dark:isDark(),...n,col:st0.col,look:st0.look,out:st0.on.out,acc:st0.on.acc,pet:st0.on.pet,room:st0.on.room,pacc:st0.on.pacc})+
-   '<span class="bub">'+esc(first?'Hoi! Tik om kennis te maken.':n.txt)+'</span><span class="pts">🌱 '+sd.bal+'</span>'+(gain?'<span class="gain">+'+gain+'</span>':'')+(react===' stars'?'<span class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</button>';
+   '<span class="bub">'+esc(first?'Hoi! Tik om kennis te maken.':n.txt)+'</span><span class="pts">'+I.seed+''+sd.bal+'</span>'+(gain?'<span class="gain">+'+gain+'</span>':'')+(react===' stars'?'<span class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</button>';
 }
 let mtPrev=null;
 let mtUI={tab:'acc',try:null};
@@ -2907,9 +2908,9 @@ function openMaatje(tab){
     '<label class="f" for="mtpn">Naam van je diertje</label><input type="text" id="mtpn" maxlength="20" value="'+esc(pn)+'" placeholder="bv. Mosje">'+
     '<label class="swl" style="margin-top:14px"><input type="checkbox" id="mtshow"'+(st0.hide?'':' checked')+'><span>Toon op Vandaag<small>Uit: dan zie je enkel een klein knopje met je zaadjes.</small></span></label>';
   else {const LST=MT[T].filter(x=>mtShow(st0,mtItem(x[0])));body='<div class="mtgrid">'+LST.map(([id,nm,pr,meta],ix)=>{const own=mtOwned(st0,id),wear=['acc','room','pacc'].includes(T)?st0.on[T].includes(id):st0.on[T]===id,M=meta&&meta.ms&&MS.find(x=>x[0]===meta.ms),lock=pr<0&&!own;
-    return '<button class="mtit'+(own?' own':'')+(wear?' on':'')+(tr===id?' try':'')+(mtUI.focus===id?' foc':'')+(lock?' lock':'')+(!own&&pr>sd.bal?' far':'')+'" data-mtit="'+id+'"><span class="th">'+mtThumb(T,id,st0)+(meta&&meta.mo?'<em class="szn">seizoen</em>':'')+(M?'<em class="szn ms">mijlpaal</em>':'')+'</span><b>'+esc(nm)+'</b><small>'+(own?(wear?(mtUI.focus===id&&['acc','room','pacc'].includes(T)?'Tik om uit te doen':'Aan'):pr>0?'In bezit':pr<0?'Verdiend':'Gratis'):lock?esc(M[1]):'🌱 '+pr)+'</small></button>'+((ix%3===2||ix===LST.length-1)&&fid&&LST.slice(ix-ix%3,ix+1).some(x=>x[0]===fid)?colP:'')}).join('')+'</div>'}
-  const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)&&tit.p<0?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>Dit kan je niet kopen: je verdient het met de mijlpaal "'+esc(MS.find(x=>x[0]===tit.m.ms)[1])+'".</small></span></div>':tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes nodig. Dat lukt meestal in een dag.')+'</small></span><button class="btn pri" data-mtbuy="'+tr+'"'+(sd.bal>=tit.p?'':' disabled')+'>🌱 '+tit.p+' · Vrijspelen</button></div>':'';
-  sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room,pacc:on.pacc})+'<span class="pts">🌱 '+sd.bal+' zaadjes</span></div>'+
+    return '<button class="mtit'+(own?' own':'')+(wear?' on':'')+(tr===id?' try':'')+(mtUI.focus===id?' foc':'')+(lock?' lock':'')+(!own&&pr>sd.bal?' far':'')+'" data-mtit="'+id+'"><span class="th">'+mtThumb(T,id,st0)+(meta&&meta.mo?'<em class="szn">seizoen</em>':'')+(M?'<em class="szn ms">mijlpaal</em>':'')+'</span><b>'+esc(nm)+'</b><small>'+(own?(wear?(mtUI.focus===id&&['acc','room','pacc'].includes(T)?'Tik om uit te doen':'Aan'):pr>0?'In bezit':pr<0?'Verdiend':'Gratis'):lock?esc(M[1]):''+I.seed+''+pr)+'</small></button>'+((ix%3===2||ix===LST.length-1)&&fid&&LST.slice(ix-ix%3,ix+1).some(x=>x[0]===fid)?colP:'')}).join('')+'</div>'}
+  const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)&&tit.p<0?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>Dit kan je niet kopen: je verdient het met de mijlpaal "'+esc(MS.find(x=>x[0]===tit.m.ms)[1])+'".</small></span></div>':tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes nodig. Dat lukt meestal in een dag.')+'</small></span><button class="btn pri" data-mtbuy="'+tr+'"'+(sd.bal>=tit.p?'':' disabled')+'>'+I.seed+''+tit.p+' · Vrijspelen</button></div>':'';
+  sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room,pacc:on.pacc})+'<span class="pts">'+I.seed+''+sd.bal+' zaadjes</span></div>'+
    '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+buy+
    '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note"><li>Elke ingevulde maaltijd: 1 (tot 3 per dag)</li><li>Dag ingevuld (2 of meer momenten): 3</li><li>Eiwitdoel gehaald: 2 · waterdoel gehaald: 2</li><li>Elke 7 ingevulde dagen, ook niet na elkaar: 10 extra (nog '+sd.toBonus+' dagen)</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
    (pn?pn+' en jij':'Je maatje en je diertje')+' · '+n.txt);
