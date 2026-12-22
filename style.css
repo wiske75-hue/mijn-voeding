@@ -1270,3 +1270,7 @@ li.skel i+i{width:38%;height:9px}
 @media (prefers-reduced-motion:reduce){.mtgrid .mtcol{animation:none}}
 .mtprev{position:sticky;top:0;z-index:3}
 .mttabs{flex-wrap:nowrap}
+/* v23: getekende gerechtjes groter en zonder zweem */
+.rph:not(.has) svg.dish{width:86%;max-height:92%;filter:none}
+.rhero.dishh svg.dish{width:62%}
+.sug .sdish svg{height:72px}
