@@ -166,3 +166,12 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Tekst past, ook op 320 px:** voedingswaarden in een lijst gaan naar een tweede regel in plaats van over elkaar te schuiven.
 - Bij elke versie: `VERSIE` in `sw.js` én `APPV` in `app.js` ophogen.
 - **Dubbel tikken telt één keer:** een venster dat aan het sluiten is, neemt geen tikken meer aan.
+
+## Veilig en snel (v39)
+
+- **Opslag:** elk onderdeel staat apart in IndexedDB (`mijnvoeding-data`). Enkel wat verandert, wordt weggeschreven. Verander gegevens altijd met `put`/`del` uit `store.js`, nooit rechtstreeks in `S`.
+- **Verhuis uit localStorage:** de oude tekst (`mijnvoeding:data`) blijft 30 dagen staan. Bij elke start wint per onderdeel het nieuwste.
+- **Gaat de opslag niet open,** dan toont de app dat en stopt ze. Ze begint nooit stil met een lege of oude toestand.
+- **Opstarten** gebeurt in `start()`, pas na `loadStore()`.
+- **Openen:** de app start vanaf het toestel, niet vanaf het internet. Staat er een nieuwe versie klaar, dan vraagt ze om te vernieuwen.
+- **Controles:** `node --test tests/*.test.mjs` voor elke nieuwe versie. Schrijf bij een opgeloste fout een controle bij.
