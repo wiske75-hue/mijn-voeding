@@ -143,3 +143,13 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill). Vooral bedoeld voo
 - Foutmeldingen zeggen wat je kan doen.
 - Tekeningen tonen het echte onderwerp: het afgewerkte gerecht.
 - **Bewust niet:** de crèmekleur en de sierletter vervangen. Die horen bij de gekozen gezellige stijl.
+
+## 20 ontwerpbegrippen (v37)
+
+Bron: een TikTok-filmpje van @charles.unemployed, "20 Design Terms You Should Know".
+
+- **Shared element transition:** het plaatje op een receptkaart groeit door tot het grote plaatje in het recept.
+- **Tabular numbers en x-height:** cijfers altijd in Manrope, nooit in de sierletter.
+- **Touch target:** plus en min bij porties zijn 44 breed.
+- **Skeleton screen:** tijdens het inlezen van een link zie je al de vorm van het recept.
+- Was al in orde en gemeten: geen verspringende inhoud, veilige randen, gelijke kleurtonen, tekst zonder verloren woord, uitklappen wat je zelden nodig hebt.

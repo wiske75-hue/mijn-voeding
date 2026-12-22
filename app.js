@@ -186,8 +186,19 @@ const REDUCED=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* venster groeit vloeiend uit de kaart waarop je tikte */
 function growFrom(r0){try{const r1=dlg.getBoundingClientRect();if(!r1.width)return;const sc=Math.max(.2,r0.width/r1.width),dx=(r0.left+r0.width/2)-(r1.left+r1.width/2),dy=r0.top-r1.top;
   dlg.style.animation='none';dlg.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:.35,borderRadius:'40px'},{transform:'none',opacity:1,borderRadius:'28px'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'}).onfinish=()=>{dlg.style.animation=''};dlg.style.transformOrigin='50% 0'}catch(e){}}
+/* het plaatje van de kaart groeit door tot het grote plaatje in het venster (gedeeld element).
+   Kan de browser dat niet, dan groeit het hele venster uit de kaart. */
+function openVanKaart(kaart,open){
+  if(REDUCED()){open();return}
+  const pl=kaart.querySelector('.rph'),r0=kaart.getBoundingClientRect();
+  if(!document.startViewTransition||!pl){open();growFrom(r0);return}
+  const bg=pl.classList.contains('has')?getComputedStyle(pl).backgroundImage:'';let hero=null;
+  pl.style.viewTransitionName='gerecht';document.documentElement.classList.add('vt-recept');
+  const klaar=()=>{pl.style.viewTransitionName='';if(hero)hero.style.viewTransitionName='';document.documentElement.classList.remove('vt-recept')};
+  const v=document.startViewTransition(()=>{pl.style.viewTransitionName='';dlg.style.animation='none';open();hero=$('#sh .rhero');if(hero){hero.style.viewTransitionName='gerecht';if(bg&&bg!=='none'&&!hero.style.backgroundImage)hero.style.backgroundImage=bg}});
+  v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});v.finished.then(klaar,klaar)}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))closeSheet()});
-dlg.addEventListener('close',()=>{const el=$('#toast');if(el.parentNode===dlg)document.body.appendChild(el);if(onClose){const f=onClose;onClose=null;f()}});
+dlg.addEventListener('close',()=>{dlg.style.animation='';const el=$('#toast');if(el.parentNode===dlg)document.body.appendChild(el);if(onClose){const f=onClose;onClose=null;f()}});
 /* venster naar beneden vegen om te sluiten (Emil Kowalski / Vaul):
    een snelle veeg volstaat, naar boven trekken geeft weerstand, loslaten veert terug met de iOS-curve */
 let dr=null,drJust=false;
@@ -1519,7 +1530,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=36;
+const APPV=37;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -3060,7 +3071,7 @@ function drawRecipeForm(){
     catch(e){toast(e&&e.message==='quota'?'De vertaaldienst zit vandaag aan zijn limiet. Probeer morgen opnieuw.':'Vertalen lukte niet. Is er internet?');freeBusy();return}
     drawRecipeForm()};
   if($('#rimpgo'))$('#rimpgo').onclick=async()=>{const v=$('#rimp').value.trim();if(!v){toast('Plak eerst een link of tekst');return}
-    const b=$('#rimpgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje. Even geduld.':'Ik lees de website. Dit kan tot een halve minuut duren.')+'</p>');
+    const b=$('#rimpgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje. Even geduld.':'Ik lees de website. Dit kan tot een halve minuut duren.')+'</p><div class="skelrec" aria-hidden="true"><i class="ph"></i><i class="tt"></i>'+[64,52,70,46].map(w=>'<i style="width:'+w+'%"></i>').join('')+'</div>');
     let res;try{res=await importRecipe(v)}catch(e){if(recDraft!==d)return;freeBusy();toast('Inlezen lukte niet door een onverwachte fout. Probeer het opnieuw, of plak de tekst van het recept.');return}
     if(recDraft!==d)return;const {d:nd,how,tt}=res;
     const keep={id:d.id,photo:d.photo,map:d.map};Object.assign(d,nd,keep,{tags:d.tags.length?d.tags:nd.tags,img:nd._img||d.img||'',url:nd.url||d.url||'',name:nd.name||d.name||''});
@@ -3208,7 +3219,7 @@ document.addEventListener('click',e=>{
   if('recurlist' in d){openRecurList();return}
   if(d.iseg){st.iseg=d.iseg;render();scrollTo(0,0);return}
   if('rnew' in d){openRecipeForm(null);return}
-  if(d.rec){const r0=t.classList.contains('rcard')&&!REDUCED()?t.getBoundingClientRect():null;openRecipe(d.rec);if(r0)growFrom(r0);return}
+  if(d.rec){if(t.classList.contains('rcard'))openVanKaart(t,()=>openRecipe(d.rec));else openRecipe(d.rec);return}
   if(d.rcat!=null){st.rcat=d.rcat;render();return}
   if('rfopen' in d){st.rfOpen=!st.rfOpen;render();return}
   if(d.rft){const f=recF(),i=f.tags.indexOf(d.rft);if(i>=0)f.tags.splice(i,1);else f.tags.push(d.rft);render();return}
@@ -3319,7 +3330,7 @@ render();setStatus();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
 Sync.init().then(()=>{if(st.tab==='meer')render()});
 /* ---------- Vangnet: een onverwachte fout laat nooit een knop hangen ---------- */
-function freeBusy(){document.querySelectorAll('button[data-busy]').forEach(b=>{b.innerHTML=b.dataset.busy;delete b.dataset.busy;b.disabled=false});document.querySelectorAll('.imp p.note').forEach(n=>n.remove())}
+function freeBusy(){document.querySelectorAll('button[data-busy]').forEach(b=>{b.innerHTML=b.dataset.busy;delete b.dataset.busy;b.disabled=false});document.querySelectorAll('.imp p.note,.skelrec').forEach(n=>n.remove())}
 let crashT=0;
 function onCrash(reason){freeBusy();const m=String(reason&&(reason.message||reason)||'');
   if(navigator.onLine===false||/fetch|network|load failed|abort/i.test(m))return;

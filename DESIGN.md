@@ -25,7 +25,7 @@ Vriendelijk en nooit streng. Je opent de app om iets te doen, dus herkenbaarheid
 - Voedingswaarden hebben vaste kleuren: eiwit blauw, koolhydraten goud, vet terracottaroze, vezels groen.
 
 ## Letters
-Titels in Young Serif, al de rest in Manrope. Reeks: 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 23 · 28 · 34 px.
+Titels in Young Serif, al de rest in Manrope. Losse cijfers altijd in Manrope: die van Young Serif zijn ongelijk van hoogte. Reeks: 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 23 · 28 · 34 px.
 
 ## Vorm
 | Rond | Waarvoor |
