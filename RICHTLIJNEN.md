@@ -8,7 +8,7 @@ Bij elke aanpassing controleren we minstens:
 - **Namen:** knoppen met enkel een icoon hebben een beschrijvende naam voor schermlezers; decoratieve tekeningen zijn verborgen voor schermlezers.
 - **Invullen:** invulvelden minstens 16 px; plakken mag altijd; voorbeeldtekst eindigt op "…"; technische velden zonder autocorrectie.
 - **Ongedaan maken:** verwijderen kan altijd ongedaan gemaakt worden via de melding onderaan.
-- **Beweging:** respecteer "minder beweging" van het toestel; nooit `transition: all`.
+- **Beweging:** respecteer "minder beweging" van het toestel; nooit `transition: all`; balkjes en staafjes vullen met een verschuiving (transform), nooit door breedte of hoogte te animeren.
 - **Uitlijnen:** vaste lijnen (16 rand · 32 binnenkant · 80 tekst na icoon).
 - **Hoeken:** binnenste hoek = buitenste hoek − rand − tussenruimte, nooit kleiner dan de helft.
 - **Cijfers:** vergelijkbare cijfers met even brede cijfertekens; getallen en datums in Belgisch-Nederlandse notatie.

@@ -291,7 +291,7 @@ function macroRow(n,k,v,g){
   const isMin=!!MINK[k],sc=Math.max(g*1.2,v)||1,gp=g/sc*100,ok=isMin&&v>=g*.95,ov=!isMin&&v>g*1.05;
   const fw=(isMin?v:Math.min(v,g))/sc*100,ow=ov?(v-g)/sc*100:0;
   const txt=ok?'✓ gehaald':ov?n0(v-g)+' g te veel':'nog '+n0(Math.max(0,g-v))+' g';
-  return '<div class="mrow'+(ok?' ok':ov?' ov':'')+'" aria-label="'+n+': '+n0(v)+' van '+n0(g)+' gram, '+txt.replace('✓ ','')+'"><span>'+n+'</span><span class="v"><b data-cu="m'+k+'" data-v="'+v+'">'+n0(v)+' g</b> · '+txt+'</span><div class="bar"><i style="width:'+fw+'%;background:'+(ok?'var(--good)':MC[k])+'"></i>'+(ow?'<i class="ovr" style="left:'+gp+'%;width:'+ow+'%"></i>':'')+'<u style="left:'+gp+'%"></u></div></div>';
+  return '<div class="mrow'+(ok?' ok':ov?' ov':'')+'" aria-label="'+n+': '+n0(v)+' van '+n0(g)+' gram, '+txt.replace('✓ ','')+'"><span>'+n+'</span><span class="v"><b data-cu="m'+k+'" data-v="'+v+'">'+n0(v)+' g</b> · '+txt+'</span><div class="bar"><i class="fill" style="--p:'+fw.toFixed(2)+';background:'+(ok?'var(--good)':MC[k])+'"></i>'+(ow?'<i class="ovr" style="left:'+gp+'%;width:'+ow+'%"></i>':'')+'<u style="left:'+gp+'%"></u></div></div>';
 }
 /* weekritme: hoeveel dagen op rij binnen je doel, en hoe vaak eiwit gehaald */
 function rhythm(k){
@@ -890,7 +890,7 @@ function openLabel(onDone){
    '<p class="note" id="lmsg">Tip: houd de telefoon recht boven het etiket, met goed licht en zonder schittering.</p><div class="prog hid" id="lprog"><i></i></div>');
   $('#lbl').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
     $('#lmsg').textContent='Etiket lezen… De eerste keer duurt dit wat langer (de tekstlezer wordt geladen).';$('#lprog').classList.remove('hid');
-    try{const txt=await ocrText(f,p=>{const b=$('#lprog i');if(b)b.style.width=Math.round(p*100)+'%'});const v=parseLabel(txt);
+    try{const txt=await ocrText(f,p=>{const b=$('#lprog i');if(b)b.style.setProperty('--p',Math.round(p*100))});const v=parseLabel(txt);
       const n=['kcal','p','c','f','vz'].filter(k=>v[k]!=null).length;
       if(!n){$('#lmsg').textContent='Ik kon geen voedingswaarden lezen. Probeer een scherpere foto, of vul ze zelf in.';$('#lprog').classList.add('hid');
         $('#sh').insertAdjacentHTML('beforeend','<div class="actions"><button class="btn" id="lman">Zelf invullen</button></div>');$('#lman').onclick=()=>openProductForm(null,onDone);return}
@@ -1075,7 +1075,7 @@ function openQuiz(i,ans){
   i=i||0;ans=ans||{...(quiz())};
   if(i>=QUIZ.length){saveSet({quiz:ans});showQuizResult(ans);return}
   const Q=QUIZ[i],cur=ans[Q.k];
-  sheet('Mijn eetgewoontes','<div class="prog"><i style="width:'+Math.round(i/QUIZ.length*100)+'%"></i></div><p class="note">Vraag '+(i+1)+' van '+QUIZ.length+'</p><h3 style="font-size:20px;margin:6px 0 10px">'+esc(Q.q)+'</h3>'+
+  sheet('Mijn eetgewoontes','<div class="prog"><i style="--p:'+Math.round(i/QUIZ.length*100)+'"></i></div><p class="note">Vraag '+(i+1)+' van '+QUIZ.length+'</p><h3 style="font-size:20px;margin:6px 0 10px">'+esc(Q.q)+'</h3>'+
    '<div class="qz">'+Q.o.map(([v,n])=>{const on=Q.multi?(cur||[]).includes(v):cur===v;return '<button data-qv="'+v+'" class="'+(on?'on':'')+'">'+ck(on)+esc(n)+'</button>'}).join('')+'</div>'+
    '<div class="actions">'+(i?'<button class="btn" id="qb">Vorige</button>':'')+(Q.multi?'<button class="btn pri" id="qn">Volgende</button>':'')+'</div>');
   $('#sh').querySelector('.qz').onclick=e=>{const b=e.target.closest('[data-qv]');if(!b)return;const v=b.dataset.qv;
@@ -1491,7 +1491,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=25;
+const APPV=26;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -3236,7 +3236,7 @@ const focusFor=v=>['overzicht','cyclus','inzicht','lichaam'].includes(v)?['w','t
 function vbarsHTML(days,goal,opt){
   opt=opt||{};const max=Math.max(goal*1.25,...days.map(x=>(x.g||0)*1.1),...days.map(x=>x.k))||1,td=today();
   return '<div class="vbars'+(opt.flat?' flat':'')+'">'+days.map(x=>{const tag=opt.nav?'button':'div';
-    return '<'+tag+' class="vb'+(x.d===td?' td':'')+'"'+(opt.nav?' data-date="'+x.d+'" data-gotab="dag" aria-label="'+nice(x.d)+': '+n0(x.k)+' kcal"':'')+'><span class="v">'+(x.k?n0(x.k):'–')+'</span><span class="col"><i class="'+(x.fut&&x.k?'plan':x.k>(x.g||goal)?'over':'')+'" style="height:'+(x.k/max*100)+'%"></i><u style="bottom:'+((x.g||goal)/max*100)+'%"></u></span><span class="d">'+DAYS[pk(x.d).getDay()]+(opt.nav?' '+pk(x.d).getDate():'')+(x.tr?'<em class="trd">'+I.dumb+'</em>':'')+'</span></'+tag+'>'}).join('')+'</div>';
+    return '<'+tag+' class="vb'+(x.d===td?' td':'')+'"'+(opt.nav?' data-date="'+x.d+'" data-gotab="dag" aria-label="'+nice(x.d)+': '+n0(x.k)+' kcal"':'')+'><span class="v">'+(x.k?n0(x.k):'–')+'</span><span class="col"><i class="'+(x.fut&&x.k?'plan':x.k>(x.g||goal)?'over':'')+'" style="--p:'+(x.k/max*100).toFixed(2)+'"></i><u style="bottom:'+((x.g||goal)/max*100)+'%"></u></span><span class="d">'+DAYS[pk(x.d).getDay()]+(opt.nav?' '+pk(x.d).getDate():'')+(x.tr?'<em class="trd">'+I.dumb+'</em>':'')+'</span></'+tag+'>'}).join('')+'</div>';
 }
 /* lijntekeningen voor lege schermen: dunne lijnen in pruim, één accent in koraal; ze tekenen zichzelf */
 const illS=(inner)=>'<svg class="ill" viewBox="0 0 132 96" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse class="sh" cx="66" cy="89" rx="40" ry="4"/><circle class="blob" cx="66" cy="48" r="34"/>'+inner.replace(/<(path|circle|rect|ellipse) /g,'<$1 pathLength="1" ')+'</svg>';
