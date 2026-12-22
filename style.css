@@ -1274,3 +1274,16 @@ li.skel i+i{width:38%;height:9px}
 .rph:not(.has) svg.dish{width:86%;max-height:92%;filter:none}
 .rhero.dishh svg.dish{width:62%}
 .sug .sdish svg{height:72px}
+/* v24: uitlijnen op vaste lijnen (16 rand · 32 binnenkant · 80 tekst na icoon)
+   en afgeronde hoeken: binnenste hoek = buitenste hoek − rand − tussenruimte, nooit kleiner dan de helft */
+.coach{padding:10px 16px;gap:12px}
+.coach svg{width:36px;flex:0 0 36px}
+.chrow{padding:10px 16px}
+.chrow .chi{width:36px;height:36px;flex:0 0 36px}.chrow .chi svg{width:17px;height:17px}
+.mscene .bub{left:16px;bottom:12px;border-radius:11px}
+.rings li{padding-left:0;padding-right:0}
+.rhero,.rhero.dishh,.rnut{border-radius:14px}
+.rpor{border-radius:14px;padding:8px 8px 8px 16px}
+.rpor .stepper{border-radius:7px}
+.medit li{border-radius:14px;padding-left:16px}
+.medit .stepper{border-radius:8px}
