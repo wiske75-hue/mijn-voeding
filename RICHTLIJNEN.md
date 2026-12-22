@@ -64,7 +64,7 @@ Bronnen: emilkowal.ski/ui/great-animations · emilkowal.ski/ui/good-vs-great-ani
 Bron: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), de regels in `pro-rules.md` en de checklist "Pre-Delivery".
 
 - **Contrast:** gewone tekst minstens 4,5 : 1 tegenover de achtergrond, in licht en donker apart gemeten.
-- **Tekstgrootte:** geen tekst kleiner dan 12 px. Uitzondering: de labels in de tabbalk (11 px) staan altijd naast een icoon.
+- **Tekstgrootte:** geen tekst kleiner dan 12 px. Uitzonderingen (11 px): de labels in de tabbalk, die altijd naast een icoon staan, en "1.030 / 2.000" binnen in de ring, waar meer niet past.
 - **Geen emoji als icoon:** het zaadje is een getekend SVG-icoon in dezelfde lijnstijl als de rest.
 - **Schermgroottes:** getest op een klein toestel (320 px), liggend en op een tablet; nergens zijwaarts scrollen.
   - Klein scherm: de ring staat boven de voedingswaarden en de tab heet kort "Lijst". Schermlezers horen nog altijd "Boodschappen".
