@@ -285,7 +285,7 @@ const PHASES={
   avoid:['Veel suiker en alcohol'],
   tip:'Vaak je sterkste dagen. Je hebt soms iets minder trek.',tags:['antiox','vitc']},
  lut:{n:'Luteale fase',kleur:'var(--lut)',kort:'Iets meer nodig',
-  need:['Je verbruik ligt iets hoger (ongeveer 100–300 kcal per dag): een extra eiwitrijke snack mag','Magnesium tegen trek en spanning: pure chocolade 70%, noten, havermout, banaan','Complexe koolhydraten voor een stabiele bloedsuiker: havermout, volkoren brood, zoete aardappel','Vitamine B6: banaan, kip, zalm'],
+  need:['Je verbruik ligt vaak iets hoger (100–300 kcal per dag): een extra eiwitrijke snack mag','Magnesium tegen trek en spanning: pure chocolade 70%, noten, havermout, banaan','Complexe koolhydraten voor een stabiele bloedsuiker: havermout, volkoren brood, zoete aardappel','Vitamine B6: banaan, kip, zalm'],
   avoid:['Veel zout en snelle suikers (vocht vasthouden, schommelende trek)','Veel koffie en alcohol, zeker vlak voor je menstruatie'],
   tip:'Meer trek is normaal in deze fase. Plan een snack in, dan blijft het binnen je budget.',tags:['magn','complex','b6']}
 };

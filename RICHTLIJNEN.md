@@ -153,3 +153,16 @@ Bron: een TikTok-filmpje van @charles.unemployed, "20 Design Terms You Should Kn
 - **Touch target:** plus en min bij porties zijn 44 breed.
 - **Skeleton screen:** tijdens het inlezen van een link zie je al de vorm van het recept.
 - Was al in orde en gemeten: geen verspringende inhoud, veilige randen, gelijke kleurtonen, tekst zonder verloren woord, uitklappen wat je zelden nodig hebt.
+
+## Taste skill, deel 2: gewone taal (v38)
+
+Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-copywriting*, *workspace* en *operations*. In v36 ging het vooral over het uitzicht, nu over de woorden.
+
+- **Eén handeling, één woord:** vastleggen heet overal "Opslaan". "Bewaard" mag enkel nog als toestand ("Bewaard op dit toestel"). Op de boodschappenlijst zetten heet overal "Op mijn lijst", op een dag zetten "Op mijn dag".
+- **Een knop zegt los gelezen wat ze doet:** niet "Nieuw", "Foto weg", "Voeg toe" of "Alles opnieuw".
+- **Een melding zegt wat er gebeurde:** "Havermout toegevoegd" in plaats van "Toegevoegd".
+- **Beweer niets wat de app niet weet:** of een download gelukt is, of hoeveel jij in een bepaalde fase verbruikt.
+- **Alles wat je verwijdert kan terug,** ook een eigen portie, een startdag van je cyclus, een aangepast product en een vast item.
+- **Tekst past, ook op 320 px:** voedingswaarden in een lijst gaan naar een tweede regel in plaats van over elkaar te schuiven.
+- Bij elke versie: `VERSIE` in `sw.js` én `APPV` in `app.js` ophogen.
+- **Dubbel tikken telt één keer:** een venster dat aan het sluiten is, neemt geen tikken meer aan.
