@@ -337,7 +337,7 @@ const RC=2*Math.PI*52;
 function ringHTML(t,g,rem,over){
   const pct=Math.min(1,Math.max(0,t.kcal/g.kcal)),from=ringPrev?ringPrev.pct:0,ar=Math.round(Math.abs(rem)),near=!over&&pct>=.9,glow=cheer&&cheer.glow&&cheer.date===st.date;if(glow)cheer.glow=false;
   return '<button class="ring2'+(over?' over':near?' near':'')+(glow?' glow':'')+'" data-goals data-pct="'+pct+'" data-rem="'+ar+'" aria-label="'+n0(ar)+' kcal '+(over?'te veel':'over')+'. Doelen openen">'+
-   '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d9d3"/><stop offset="1" stop-color="#ff7559"/></linearGradient><linearGradient id="rgok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d9d3"/><stop offset="1" stop-color="#7fd6a8"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" cx="60" cy="60" r="52" stroke="'+(over?'#ff7559':near?'url(#rgok)':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/></svg>'+
+   '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e2c2"/><stop offset="1" stop-color="#c8693f"/></linearGradient><linearGradient id="rgok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e2c2"/><stop offset="1" stop-color="#a9c79a"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" cx="60" cy="60" r="52" stroke="'+(over?'#c8693f':near?'url(#rgok)':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/></svg>'+
    '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+' van '+n0(g.kcal)+'</small></span></button>';
 }
 function animRing(){
@@ -373,10 +373,11 @@ function viewDay(){
   const ins=insights(k),rv=latestUnseen(),wDay=S.body[k]&&S.body[k].w,lastW=bodyRows('w').filter(x=>x.d<=k).pop();
   const chips=(k<=td?'<button class="pill-on'+(wDay?'':' dim')+'" data-wsheet>'+I.scale+(wDay?n1(wDay)+' kg':lastW?'Wegen · laatst '+n1(lastW.v)+' kg':'Gewicht noteren')+'</button>':'')+
     (k<=td?(()=>{const ws=wSum(k),wg=wGoal(),wf=wUsage().fav;return '<span class="wchip'+(ws>=wg?' ok':'')+'"><button class="pill-on'+(ws?'':' dim')+'" data-water aria-label="Water: '+Lt(ws)+' van '+Lt(wg)+' liter. Openen">'+I.drop+Lt(ws)+' / '+Lt(wg)+' L'+(ws>=wg?' ✓':'')+'</button><button class="wq" data-wq aria-label="'+wf+' ml water toevoegen">'+I.plus+wf+'</button></span>'})():'')+
-    (ci?'<button class="cyc" data-cycinfo aria-label="Cyclus: dag '+ci.day+', '+ci.P.n+'"><i style="background:'+ci.P.kleur+'"></i>Cyclusdag '+ci.day+'</button>':'');
+    (ci?'<button class="cyc" data-cycinfo aria-label="Cyclus: dag '+ci.day+', '+ci.P.n+'"><i style="background:'+ci.P.kleur+'"></i>Cyclusdag '+ci.day+'</button>':'')+
+    (mtState().hide?'<button class="pill-on" data-maatje>🌱 '+seeds().bal+' · Mijn Maatje</button>':'');
   const tour=!g.tourDone&&!selOn?'<section class="tour"><h3>Zo werkt het</h3><ul><li><b>'+I.plus+'</b><span>Tik op ＋ om iets toe te voegen, of kies uit Snel toevoegen.</span></li><li><b>−+</b><span>Pas de hoeveelheid aan met − en + naast een item.</span></li><li><b>'+I.l+'</b><span>Veeg een item naar links om het te verwijderen.</span></li><li><b>'+I.swipe+'</b><span>Veeg over het scherm om naar een andere dag te gaan.</span></li><li><b>'+I.check+'</b><span>Houd een item ingedrukt om er meerdere te kiezen.</span></li></ul><button class="btn pri sm" data-tour>Begrepen</button></section>':'';
   return '<section class="hero"><div class="wrap">'+
-   '<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>'+label+'<small>'+pk(k).getDate()+' '+MONL[pk(k).getMonth()]+'</small>'+(isFut?'<span class="tag">Gepland</span>':'')+'</h2>'+(k!==td?'<button class="pill-on" data-today>Vandaag</button>':'')+'<button class="icon-btn" data-daymenu aria-label="Meer opties voor deze dag">'+I.dots+'</button><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
+   '<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>'+label+'<small>'+pk(k).getDate()+' '+MONL[pk(k).getMonth()]+'</small>'+(isFut?'<span class="tag">Gepland</span>':'')+'</h2>'+(k!==td?'<button class="pill-on" data-today>Vandaag</button>':'')+'<button class="icon-btn" data-daymenu aria-label="Meer opties voor deze dag">'+I.dots+'</button><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+maatjeCard(k)+
    (g.train.on?'<div class="dtype" role="group" aria-label="Soort dag"><button data-dtype="rest" class="'+(g.isTrain?'':'sel')+'" aria-pressed="'+!g.isTrain+'">'+I.moon+'Rustdag</button><button data-dtype="train" class="'+(g.isTrain?'sel':'')+'" aria-pressed="'+!!g.isTrain+'">'+I.dumb+'Training <small>+'+n0(+g.train.extra||250)+'</small></button></div>':'')+
    '<div class="strip">'+strip+'</div>'+
    '<div class="sumcard">'+ringHTML(t,g,rem,over)+'<div class="macros">'+mac+'</div>'+coach+
@@ -1105,8 +1106,8 @@ function viewWeek(){
    '<div class="budget"><div class="bbar'+(sum>wbud?' over':'')+'" style="margin:2px 0"><i class="eat" style="width:'+Math.min(100,sum/wbud*100)+'%"></i></div></div>'+
   '</div></section><main class="wrap">'+
   '<button class="banner soft" '+(rv?'data-review="'+mon+'"':'data-gopv')+'>'+I.spark+'<span>'+(rv?'Je weekoverzicht van deze week bekijken':cur?'Je weekoverzicht verschijnt zondagavond':'Nog geen weekoverzicht voor deze week')+'</span>'+I.r+'</button>'+
-  '<h2 class="sec" style="margin-top:8px">Calorieën per dag</h2><p class="lead">De koraalrode streep is je dagdoel. Gestreept = gepland. Tik op een dag om hem te openen.</p>'+bars+
-  (done.length?'<h2 class="sec">Doelen per dag</h2><p class="lead">Groen = gehaald, koraal = niet gehaald. Bij calorieën: lichtpaars = ruim onder je doel.</p><div class="card dgrid"><div class="drow hd"><span></span><span class="dd">'+wd.map(x=>'<em>'+DAYS[pk(x.d).getDay()]+'</em>').join('')+'</span><b></b></div>'+
+  '<h2 class="sec" style="margin-top:8px">Calorieën per dag</h2><p class="lead">De terracotta streep is je dagdoel. Gestreept = gepland. Tik op een dag om hem te openen.</p>'+bars+
+  (done.length?'<h2 class="sec">Doelen per dag</h2><p class="lead">Groen = gehaald, terracotta = niet gehaald. Bij calorieën: grijsgroen = ruim onder je doel.</p><div class="card dgrid"><div class="drow hd"><span></span><span class="dd">'+wd.map(x=>'<em>'+DAYS[pk(x.d).getDay()]+'</em>').join('')+'</span><b></b></div>'+
     [['Calorieën','kcal'],['Eiwit','p'],['Vezels','vz'],['Koolhydraten','c'],['Vet','f']].map(([n,k])=>{let c=0,m=0;const ds=wd.map(x=>{if(x.fut||!x.n)return '<i></i>';m++;const gd=gDay(x.d),h=hitG(k,x.t[k],gd[k]);if(h)c++;return '<i class="'+(h?'ok':k==='kcal'&&x.t.kcal<gd.kcal?'lo':'ov')+'"></i>'}).join('');
       return '<div class="drow"><span>'+n+'</span><span class="dd">'+ds+'</span><b>'+(m?c+'/'+m:'–')+'</b></div>'}).join('')+'</div>':'')+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
@@ -1253,7 +1254,7 @@ function viewProgress(){
   else if(rows.length){top='<div class="kpis">'+M.map(([m,n,u])=>{const r=bodyRows(m);if(!r.length)return '';const l=r[r.length-1],f=r[0];return '<div class="kpi"><b>'+n1(l.v)+' '+u+'</b><span>'+(pair.length>1?esc(n.split(' ').pop())+' · ':'')+(r.length>1?(l.v-f.v>0?'+':'')+n1(l.v-f.v)+' sinds start':'eerste meting')+'</span></div>'}).join('')+'</div>'}
   const adv=v==='w'?weightAdvice():null;
   return head+top+'</div></section><main class="wrap">'+
-   (rows.length?'<div class="chips scroll" style="margin-top:0">'+[['14','2 weken'],['30','1 maand'],['90','3 maanden'],['180','6 maanden'],['365','1 jaar'],['all','Vanaf start']].filter(([k])=>st.perOpen||st.per===k).map(([k,n])=>'<button data-per="'+k+'" class="'+(st.per===k?'sel':'')+'">'+n+'</button>').join('')+(st.perOpen?'':'<button data-peropen class="ghost">Andere periode ▾</button>')+'</div><div class="card" style="padding:12px 8px 4px"><svg class="chart" id="chart" role="img" aria-label="Grafiek"></svg></div><p class="note">'+(v==='w'?'Grijze punten = metingen, koraal lijn = weekgemiddelde'+(g.streef?', stippellijn = streefgewicht':'')+'.':pair.length>1?'Pruim = links, koraal = rechts.':'')+'</p>':'<div class="card empty">'+(v==='w'?ILL.chart:ILL.tape)+'<b>Nog geen metingen van '+esc(M.map(x=>x[1].toLowerCase()).join(' en '))+'</b><p>Meet altijd op hetzelfde moment van de dag, dan zie je hier mooi je verloop.</p><div class="actions"><button class="btn pri" data-bodyadd>'+I.plus+'Eerste meting</button></div></div>')+
+   (rows.length?'<div class="chips scroll" style="margin-top:0">'+[['14','2 weken'],['30','1 maand'],['90','3 maanden'],['180','6 maanden'],['365','1 jaar'],['all','Vanaf start']].filter(([k])=>st.perOpen||st.per===k).map(([k,n])=>'<button data-per="'+k+'" class="'+(st.per===k?'sel':'')+'">'+n+'</button>').join('')+(st.perOpen?'':'<button data-peropen class="ghost">Andere periode ▾</button>')+'</div><div class="card" style="padding:12px 8px 4px"><svg class="chart" id="chart" role="img" aria-label="Grafiek"></svg></div><p class="note">'+(v==='w'?'Grijze punten = metingen, terracotta lijn = weekgemiddelde'+(g.streef?', stippellijn = streefgewicht':'')+'.':pair.length>1?'Bosgroen = links, terracotta = rechts.':'')+'</p>':'<div class="card empty">'+(v==='w'?ILL.chart:ILL.tape)+'<b>Nog geen metingen van '+esc(M.map(x=>x[1].toLowerCase()).join(' en '))+'</b><p>Meet altijd op hetzelfde moment van de dag, dan zie je hier mooi je verloop.</p><div class="actions"><button class="btn pri" data-bodyadd>'+I.plus+'Eerste meting</button></div></div>')+
    (adv?'<h2 class="sec">Advies op basis van je weekgemiddelde</h2><div class="card"><p style="margin:0">'+esc(adv.txt)+'</p>'+(adv.delta?'<div class="actions" style="padding-bottom:0"><button class="btn pri" data-adjust="'+adv.delta+'">Pas mijn dagdoel aan ('+(adv.delta>0?'+':'')+adv.delta+' kcal → '+n0(g.kcal+adv.delta)+')</button></div>':'')+'</div>':'')+
    (v==='w'&&weekAvgs().length?'<h2 class="sec">Weekgemiddelden</h2><div class="card" style="padding:4px 16px">'+weekAvgs().slice(-10).reverse().map((x,i,arr)=>{const prev=arr[i+1],d=prev?x.avg-prev.avg:null,good=d==null?'':((g.doel==='aankomen'?d>0:d<0)?'good':Math.abs(d)<.1?'':'badc');return '<div class="wk"><span>Week van '+nice(x.w)+' <small class="note">('+x.n+'×)</small></span><b>'+n1(x.avg)+' kg</b><span class="'+good+'">'+(d==null?'':(d>0?'+':'')+n1(d))+'</span></div>'}).join('')+'</div>':'')+
    (rows.length?'<h2 class="sec">Metingen</h2><div class="card" style="padding:4px 12px"><ul class="list">'+bodyRows(pair[0]).concat(pair[1]?bodyRows(pair[1]).filter(x=>!bodyRows(pair[0]).some(y=>y.d===x.d)):[]).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,30).map(x=>'<li><button class="row" data-bodyedit="'+x.d+'">'+nice(x.d)+' '+pk(x.d).getFullYear()+'<small>'+M.map(([m,n,u])=>S.body[x.d][m]!=null?n+' '+n1(S.body[x.d][m])+' '+u:'').filter(Boolean).join(' · ')+'</small></button></li>').join('')+'</ul></div>':'')+
@@ -1296,7 +1297,7 @@ function drawChart(){
     const ticks=Math.min(5,Math.max(2,Math.floor((W-L)/90)));for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks,d=new Date(t);s+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===ticks?'end':'middle')+'">'+d.getDate()+' '+MON[d.getMonth()]+'</text>'}
     if(v==='w'&&g.streef)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g.streef)+'" y2="'+Y(g.streef)+'" stroke="var(--acc)" stroke-dasharray="5 5"/><text x="'+(W-R)+'" y="'+(Y(g.streef)-6)+'" text-anchor="end" style="fill:var(--acct)">streef</text>';
     const main=avg.length?avg:pair.length===1?series[0]:null,Hb=H-B;
-    s='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7559" stop-opacity=".28"/><stop offset=".7" stop-color="#ff7559" stop-opacity=".06"/><stop offset="1" stop-color="#ff7559" stop-opacity="0"/></linearGradient><linearGradient id="cl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2a3b3"/><stop offset="1" stop-color="#ff7559"/></linearGradient></defs>'+s;
+    s='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8693f" stop-opacity=".28"/><stop offset=".7" stop-color="#c8693f" stop-opacity=".06"/><stop offset="1" stop-color="#c8693f" stop-opacity="0"/></linearGradient><linearGradient id="cl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3b04b"/><stop offset="1" stop-color="#c8693f"/></linearGradient></defs>'+s;
     const P2=a=>a.map(r=>[X(r.t),Y(r.v)]);
     if(main&&main.length>1){const pp=P2(main);s+='<path class="area" fill="url(#cg)" d="'+smoothD(pp)+' L'+pp[pp.length-1][0]+','+Hb+' L'+pp[0][0]+','+Hb+'Z"/>'}
     const cols=v==='w'?['var(--mut)']:pair.length>1?['var(--plum2)','var(--acc)']:['var(--acc)'];
@@ -1453,7 +1454,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=16;
+const APPV=17;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1752,7 +1753,7 @@ function viewInsights(){
   h+='<div class="card ins1">'+(avg?'<div class="kpis flat k2" style="margin:0 0 12px"><div class="kpi"><b>'+n0(avg.kcal)+' kcal</b><span>per dag · doel '+n0(g.kcal)+'</span></div><div class="kpi"><b>'+n0(avg.p)+' g eiwit</b><span>per dag · doel '+n0(g.p)+' g</span></div></div>':'')+
     '<p style="margin:0">'+esc(insSentence(D)||'Deze week is nog niets ingevuld.')+'</p>'+
     '<div class="d7">'+wk.map(x=>'<span><i class="'+cls(x)+'"></i><em>'+DAYS[pk(x.d).getDay()]+'</em></span>').join('')+'</div>'+
-    '<p class="note" style="margin:6px 0 0">Groen = binnen '+Math.round(m*100)+'% van je doel · koraal = erboven · lichtpaars = eronder.</p></div>';
+    '<p class="note" style="margin:6px 0 0">Groen = binnen '+Math.round(m*100)+'% van je doel · terracotta = erboven · grijsgroen = eronder.</p></div>';
   const mode=st.insm||'kcal',src=sources(D.from7,D.to).filter(x=>x[mode]>0),sum=src.reduce((a,x)=>a+x[mode],0),top=src.sort((a,b)=>b[mode]-a[mode]).slice(0,5),u=mode==='kcal'?' kcal':' g';
   h+='<h2 class="sec">Waar komt het vandaan?</h2><div class="seg" style="max-width:320px"><button data-insm="kcal" class="'+(mode==='kcal'?'sel':'')+'">Calorieën</button><button data-insm="p" class="'+(mode==='p'?'sel':'')+'">Eiwit</button></div>'+
     (top.length?'<div class="card top5">'+top.map((x,i)=>{const pc=x[mode]/sum*100;return '<details><summary><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'<span class="sb"><i style="width:'+Math.max(2,pc/(top[0][mode]/sum*100)*100)+'%"></i></span></span><span class="v"><b>'+n0(x[mode])+u+'</b><small>'+n0(pc)+'%</small></span></summary><p>'+x.n+'× gegeten op '+x.days.size+(x.days.size===1?' dag':' dagen')+(x.gn?' · gemiddeld '+n0(x.g/x.gn)+' g per keer':'')+' · '+n0(x.kcal/x.n)+' kcal en '+n1(x.p/x.n)+' g eiwit per keer.</p></details>'}).join('')+
@@ -2362,6 +2363,181 @@ function bindRec(){
   fillRecList();
 }
 
+/* ---------- Mijn Maatje: keukenhoekje, zaadjes en vrijspelen ---------- */
+const MT={
+ out:[['trui','Gebreide trui',0],['overall','Tuinoverall',12],['jurk','Linnen jurk',14],['regenjas','Regenjas',16],['winterjas','Winterjas',18]],
+ acc:[['sjaal','Sjaal',5],['bril','Ronde bril',5],['strik','Haarstrik',5],['bloem','Bloem in je haar',6],['muts','Wollen muts',6],['schort','Schort',8]],
+ pet:[['kat','Katje',0],['egel','Egeltje',20],['eend','Eendje',22],['konijn','Konijntje',24],['hond','Hondje',26],['vos','Vosje',30]],
+ room:[['plant','Potplant',0],['boeken','Boekjes',6],['slinger','Lichtslinger',7],['fruit','Fruitschaal',7],['hangplant','Hangplant',8],['lamp','Hanglampje',8],['kruiden','Kruidenpotjes',9],['tapijt','Gevlochten tapijt',10],['schilderij','Schilderijtje',12]]
+};
+const MTCAT=[['out','Kleren'],['acc','Accessoires'],['pet','Huisdiertjes'],['room','Kamertje'],['look','Uiterlijk']];
+const SKIN=['#f3d6bd','#e8c2a0','#c99a72','#8d5f3f'],HAIRC=['#6b4a33','#3a2a22','#b07a45','#d9b07a','#8a8178'],HSTYLE=[['knot','Knotje'],['kort','Kort'],['lang','Lang'],['krul','Krullen']];
+const mtItem=id=>{for(const c in MT){const x=MT[c].find(y=>y[0]===id);if(x)return {cat:c,id,n:x[1],p:x[2]}}return null};
+function mtState(){const m=goals().maatje||{};return {own:m.own||[],on:{out:'trui',acc:[],pet:'kat',room:['plant'],...(m.on||{})},look:{skin:SKIN[1],hair:HAIRC[0],style:'knot',...(m.look||{})},petName:m.petName||'',hide:!!m.hide}}
+const mtSave=o=>{const m=goals().maatje||{};saveSet({maatje:{...m,...o}})};
+const mtOwned=(st0,id)=>{const it=mtItem(id);return it&&(it.p===0||st0.own.includes(id))};
+/* zaadjes: altijd uit je gegevens berekend, je kan ze nooit kwijtraken */
+function seeds(){
+  const td=today(),wg=wGoal();let e=15,full=0,tdE=0;
+  for(const k in S.days){if(k>td)continue;const d=S.days[k],its=(d&&d.items)||[],sl=new Set(its.map(i=>i.slot));let x=Math.min(3,sl.size);
+    if(sl.size>=2){x+=3;full++}
+    if(its.length){const t=tot(its),g=gDay(k);if(hitG('p',t.p,g.p))x+=2}
+    const w=(d.water||[]).reduce((a,y)=>a+(+y.ml||0),0);if(w>0&&w>=wg)x+=2;
+    e+=x;if(k===td)tdE=x}
+  e+=Math.floor(full/7)*10;
+  const st0=mtState(),spent=st0.own.reduce((a,id)=>a+((mtItem(id)||{}).p||0),0);
+  return {earned:e,spent,bal:Math.max(0,e-spent),today:tdE,full,toBonus:7-full%7};
+}
+/* tekening in lagen; o.id maakt de verwijzingen uniek */
+function sceneParts(o){
+  const id=o.id||'s',ev=o.time==='avond',dk=o.dark,L='#5a4636',sw='1.6',sage='#8fa88a',terra='#c8693f',honey='#e3b04b',cream='#f3e3c3';
+  const C=dk?{wall:'#2a3229',wall2:'#232b23',floor:'#3a3026',plank:'#2e261e',sky1:'#1d2b45',sky2:'#3b4a6b',hill:'#2c3d31',hill2:'#24332a',wood:'#6e5038'}:
+    ev?{wall:'#e6d6b8',wall2:'#dccaa8',floor:'#c9ab84',plank:'#b8976f',sky1:'#3d4a72',sky2:'#c98a6a',hill:'#6f8a6a',hill2:'#5f7a5a',wood:'#a97c55'}:
+    {wall:'#f1e6cf',wall2:'#e9dcc0',floor:'#dcc39f',plank:'#cfb08a',sky1:'#cfe3dc',sky2:'#f7e6b8',hill:'#9db58f',hill2:'#86a27c',wood:'#a97c55'};
+  const lk=o.look,skin=lk.skin,hair=lk.hair,P={},room=o.room||[];
+  P.defs='<defs><linearGradient id="'+id+'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C.sky1+'"/><stop offset="1" stop-color="'+C.sky2+'"/></linearGradient><radialGradient id="'+id+'glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><radialGradient id="'+id+'sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient><clipPath id="'+id+'win"><rect x="236" y="20" width="84" height="62" rx="6"/></clipPath></defs>';
+  let w='<rect width="360" height="140" fill="'+C.wall+'"/><rect width="360" height="10" fill="'+C.wall2+'"/><rect y="112" width="360" height="28" fill="'+C.floor+'"/><path d="M0 112h360M40 112l-8 28M110 112l-4 28M190 112v28M270 112l4 28M340 112l8 28" stroke="'+C.plank+'" stroke-width="1.2"/>';
+  const se=o.season;
+  w+='<g clip-path="url(#'+id+'win)"><rect x="236" y="20" width="84" height="62" fill="url(#'+id+'sky)"/>'+(ev||dk?'<circle cx="300" cy="36" r="5" fill="#f4ecd2"/><circle cx="262" cy="30" r=".9" fill="#fff"/><circle cx="282" cy="44" r=".8" fill="#fff"/>':'<circle cx="296" cy="40" r="9" fill="'+honey+'" opacity=".9"/>')+
+   '<path d="M236 70c14-10 26-12 40-6s26 2 44-6v24h-84z" fill="'+(se==='winter'?(dk?'#4a5560':'#e9eef0'):se==='herfst'?(dk?'#4a3a28':'#c9a46a'):C.hill)+'"/><path d="M236 76c20-6 40-4 84-2v8h-84z" fill="'+(se==='winter'?(dk?'#3d4650':'#d6dee2'):C.hill2)+'"/>'+
+   (se==='winter'?'<g class="snow" fill="#fff" opacity=".9"><circle cx="248" cy="32" r="1.2"/><circle cx="270" cy="52" r="1"/><circle cx="310" cy="58" r="1.3"/><circle cx="288" cy="26" r="1"/><circle cx="256" cy="60" r="1.1"/><circle cx="300" cy="48" r="1"/></g>':
+    se==='lente'?'<g fill="#f2c4c4"><circle cx="250" cy="34" r="1.6"/><circle cx="272" cy="56" r="1.4"/><circle cx="306" cy="30" r="1.5"/><circle cx="290" cy="62" r="1.3"/></g>':
+    se==='herfst'?'<g fill="'+terra+'"><path d="M250 34l3 2-3 2-3-2z"/><path d="M290 58l3 2-3 2-3-2z"/><path d="M308 34l3 2-3 2-3-2z"/></g>':'')+'</g>'+
+   '<rect x="236" y="20" width="84" height="62" rx="6" fill="none" stroke="'+C.wood+'" stroke-width="4"/><path d="M278 20v62M236 51h84" stroke="'+C.wood+'" stroke-width="2.5"/><path d="M230 84h96" stroke="'+C.wood+'" stroke-width="4" stroke-linecap="round"/>';
+  if(!ev&&!dk)w+='<path d="M236 82l-40 30h70l12-30z" fill="url(#'+id+'sun)" opacity=".7"/>';
+  w+='<path d="M226 14c8 0 10 2 12 0v6c-4 30-2 50 4 66-8 2-14 0-18-2 2-24 2-46 2-70z" fill="'+terra+'" opacity=".85" stroke="'+L+'" stroke-width="1.2"/><path d="M220 14h108" stroke="'+C.wood+'" stroke-width="3" stroke-linecap="round"/>';
+  w+='<path d="M14 44h80" stroke="'+C.wood+'" stroke-width="4" stroke-linecap="round"/><rect x="20" y="28" width="12" height="16" rx="3" fill="'+cream+'" stroke="'+L+'" stroke-width="1.2"/><rect x="20" y="27" width="12" height="4" rx="1.5" fill="'+terra+'"/><rect x="36" y="31" width="10" height="13" rx="3" fill="'+cream+'" stroke="'+L+'" stroke-width="1.2"/><rect x="36" y="30" width="10" height="3.5" rx="1.5" fill="'+sage+'"/>';
+  w+='<rect x="132" y="88" width="84" height="6" rx="3" fill="'+C.wood+'" stroke="'+L+'" stroke-width="1.2"/><path d="M140 94v18M208 94v18" stroke="'+C.wood+'" stroke-width="4" stroke-linecap="round"/>';
+  P.wall=w;
+  const R={};
+  R.plant='<path d="M72 44l3-12h14l3 12z" fill="'+terra+'" stroke="'+L+'" stroke-width="1.2"/><path d="M82 32c-2-8-8-12-14-12 0 7 6 11 14 12zM82 32c1-9 6-14 13-14 0 8-6 13-13 14zM82 32c0-6 2-10 4-14" fill="'+sage+'" stroke="'+L+'" stroke-width="1.1"/>';
+  R.boeken='<rect x="50" y="26" width="6" height="18" fill="'+sage+'" stroke="'+L+'" stroke-width="1"/><rect x="57" y="28" width="6" height="16" fill="'+honey+'" stroke="'+L+'" stroke-width="1"/><rect x="64" y="25" width="6" height="19" fill="'+terra+'" stroke="'+L+'" stroke-width="1"/>';
+  R.hangplant='<path d="M160 0v14" stroke="'+L+'" stroke-width="1"/><path d="M152 14h16l-2 9h-12z" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/><path d="M154 22c-4 6-3 14 0 20M160 23c0 8 1 14-2 22M166 22c4 6 3 12 1 18" stroke="'+sage+'" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+  R.slinger='<path d="M10 8q40 14 80 0" stroke="'+L+'" stroke-width=".8" fill="none"/><g fill="'+honey+'" class="tw"><circle cx="26" cy="12" r="2.2"/><circle cx="50" cy="15" r="2.2"/><circle cx="74" cy="12" r="2.2"/></g>';
+  R.tapijt='<ellipse cx="270" cy="124" rx="52" ry="9" fill="'+honey+'" opacity=".75"/><ellipse cx="270" cy="124" rx="42" ry="6" fill="none" stroke="'+terra+'" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  R.lamp=(ev||dk?'<circle cx="196" cy="60" r="46" fill="url(#'+id+'glow)"/>':'')+'<path d="M196 0v40" stroke="'+L+'" stroke-width="1"/><path d="M184 52c0-8 5-12 12-12s12 4 12 12z" fill="'+(ev||dk?'#f6d48a':honey)+'" stroke="'+L+'" stroke-width="1.2"/>';
+  R.kruiden='<g stroke="'+L+'" stroke-width="1.1"><path d="M244 82l1-7h9l1 7z" fill="'+terra+'"/><path d="M262 82l1-7h9l1 7z" fill="'+cream+'"/><path d="M280 82l1-7h9l1 7z" fill="'+terra+'"/></g><g stroke="'+sage+'" stroke-width="2" stroke-linecap="round" fill="none"><path d="M247 75l-2-6M250 75v-8M253 75l2-6M265 75l-1-6M268 75v-7M271 75l2-5M283 75l-2-7M286 75v-6M289 75l2-7"/></g>';
+  R.schilderij='<rect x="28" y="56" width="40" height="28" rx="2" fill="'+cream+'" stroke="'+C.wood+'" stroke-width="3"/><path d="M31 80l10-10 7 6 6-8 11 12z" fill="'+sage+'"/><circle cx="58" cy="64" r="3" fill="'+honey+'"/>';
+  R.fruit='<path d="M198 86h18a9 5 0 0 1-18 0z" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/><circle cx="203" cy="83" r="3.4" fill="'+terra+'" stroke="'+L+'" stroke-width=".9"/><circle cx="210" cy="83" r="3.4" fill="'+honey+'" stroke="'+L+'" stroke-width=".9"/><circle cx="206.5" cy="79.5" r="3" fill="'+sage+'" stroke="'+L+'" stroke-width=".9"/>';
+  P.room=R;
+  // tafel: wat er gebeurt
+  const a=o.act;let t='';
+  if(a!=='water'&&a!=='lezen')t+='<path d="M180 78h14v7a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" fill="'+(a==='thee'?sage:cream)+'" stroke="'+L+'" stroke-width="1.2"/><path d="M194 80a3 3 0 0 1 0 6" stroke="'+L+'" stroke-width="1.2" fill="none"/><g class="steam" stroke="'+(dk?'#cfd6c8':'#b9a98e')+'" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M184 74c-2-3 2-5 0-9"/><path d="M190 74c-2-3 2-5 0-9"/></g>';
+  if(a==='koken')t+='<path d="M150 78h20v6a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4z" fill="'+terra+'" stroke="'+L+'" stroke-width="1.2"/><path d="M148 78h24" stroke="'+L+'" stroke-width="1.6" stroke-linecap="round"/><g class="steam" stroke="'+(dk?'#cfd6c8':'#b9a98e')+'" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M156 74c-2-3 2-5 0-9"/><path d="M163 74c-2-3 2-5 0-9"/></g><g fill="'+honey+'" class="tw"><path d="M146 62l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z"/><path d="M172 56l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></g>';
+  if(a==='water')t+='<path d="M150 72h11l-1.6 16h-7.8z" fill="#dbe9f2" stroke="'+L+'" stroke-width="1.2"/><path d="M151.3 77h8.4l-1 11h-6.4z" fill="#7fb4ec" opacity=".85"/>';
+  if(a==='lezen')t+='<path d="M162 86c6-3 12-3 18 0 6-3 12-3 18 0v2c-6-2-12-2-18 0-6-2-12-2-18 0z" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/><path d="M180 86v2" stroke="'+L+'" stroke-width="1"/><path d="M186 78h11v6a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3z" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/>';
+  P.table=t;
+  // personage
+  const tx=104,out=o.out||'trui',acc=o.acc||[];
+  const TOP={trui:sage,overall:'#7d9cb8',jurk:terra,regenjas:honey,winterjas:'#6e5a46'}[out]||sage;
+  let m='<path d="M'+(tx-12)+' 112v-14h24v14" stroke="'+C.wood+'" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="'+(tx-15)+'" y="94" width="30" height="5" rx="2.5" fill="'+C.wood+'" stroke="'+L+'" stroke-width="1.1"/>';
+  if(lk.style==='lang')m+='<path d="M'+(tx-15)+' 46c-3 10-3 20 0 28h30c3-8 3-18 0-28z" fill="'+hair+'" stroke="'+L+'" stroke-width="1.3"/>';
+  m+=(out==='jurk'?'<path d="M'+(tx-17)+' 100c0-18 6-34 17-34s17 16 17 34z" fill="'+TOP+'" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(tx-6)+' 67l6 5 6-5" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/>':'<path d="M'+(tx-14)+' 96c0-16 4-30 14-30s14 14 14 30z" fill="'+TOP+'" stroke="'+L+'" stroke-width="'+sw+'"/>');
+  if(out==='trui')m+='<path d="M'+(tx-9)+' 80h18M'+(tx-10)+' 86h20" stroke="'+(dk?'#7a9275':'#a9bea4')+'" stroke-width="1.2"/>';
+  if(out==='overall')m+='<path d="M'+(tx-8)+' 76h16v20h-16z" fill="#5f7f9c" stroke="'+L+'" stroke-width="1.1"/><circle cx="'+(tx-5)+'" cy="78" r="1.2" fill="'+honey+'"/><circle cx="'+(tx+5)+'" cy="78" r="1.2" fill="'+honey+'"/>';
+  if(out==='regenjas')m+='<path d="M'+tx+' 70v26" stroke="'+L+'" stroke-width="1.1"/><circle cx="'+(tx+3)+'" cy="78" r="1.2" fill="'+L+'"/><circle cx="'+(tx+3)+'" cy="86" r="1.2" fill="'+L+'"/>';
+  if(out==='winterjas')m+='<path d="M'+(tx-11)+' 70c6 5 16 5 22 0l1 6c-7 4-17 4-24 0z" fill="#f2ead8" stroke="'+L+'" stroke-width="1.1"/><path d="M'+tx+' 76v20" stroke="'+L+'" stroke-width="1.1"/>';
+  if(acc.includes('schort'))m+='<path d="M'+(tx-9)+' 78h18l2 18h-22z" fill="'+cream+'" stroke="'+L+'" stroke-width="1.1"/><path d="M'+(tx-5)+' 84h10" stroke="'+terra+'" stroke-width="1"/>';
+  const ax=a==='water'?42:a==='lezen'?58:66;
+  m+='<path d="M'+(tx+8)+' 76c10 4 20 6 '+ax+' 6" stroke="'+TOP+'" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="'+(tx+ax+8)+'" cy="82" r="3.6" fill="'+skin+'" stroke="'+L+'" stroke-width="1.2"/>';
+  if(acc.includes('sjaal'))m+='<path d="M'+(tx-11)+' 68c6 4 16 4 22 0l1 5c-7 4-17 4-24 0z" fill="'+terra+'" stroke="'+L+'" stroke-width="1.2"/><path d="M'+(tx+4)+' 72l3 12 5-1-3-11" fill="'+terra+'" stroke="'+L+'" stroke-width="1.1"/>';
+  m+='<path d="M'+(tx-4)+' 62h8v6h-8z" fill="'+skin+'"/><circle cx="'+tx+'" cy="50" r="15" fill="'+skin+'" stroke="'+L+'" stroke-width="'+sw+'"/>';
+  const hs=lk.style;
+  if(hs==='krul')m+='<g fill="'+hair+'" stroke="'+L+'" stroke-width="1.1"><circle cx="'+(tx-11)+'" cy="42" r="6"/><circle cx="'+(tx-4)+'" cy="36" r="6.5"/><circle cx="'+(tx+5)+'" cy="36" r="6.5"/><circle cx="'+(tx+12)+'" cy="42" r="6"/><circle cx="'+(tx-14)+'" cy="50" r="4.5"/><circle cx="'+(tx+15)+'" cy="50" r="4.5"/></g>';
+  else m+='<path d="M'+(tx-15)+' 50c-1-12 6-19 15-19s16 6 15 16c-6-1-12-5-14-10-3 6-9 11-16 13z" fill="'+hair+'" stroke="'+L+'" stroke-width="1.3"/>'+(hs==='knot'?'<circle cx="'+(tx+3)+'" cy="31" r="6" fill="'+hair+'" stroke="'+L+'" stroke-width="1.3"/>':'');
+  m+='<path d="M'+(tx-7)+' 53q2.5 2 5 0M'+(tx+3)+' 53q2.5 2 5 0" stroke="'+L+'" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="'+(tx-8)+'" cy="57" rx="3" ry="1.8" fill="#e99c86" opacity=".55"/><ellipse cx="'+(tx+9)+'" cy="57" rx="3" ry="1.8" fill="#e99c86" opacity=".55"/><path d="M'+(tx-1)+' 59q1.5 1.2 3 0" stroke="'+L+'" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+  if(acc.includes('bril'))m+='<g fill="none" stroke="'+L+'" stroke-width="1.3"><circle cx="'+(tx-4.5)+'" cy="53" r="4.2"/><circle cx="'+(tx+5.5)+'" cy="53" r="4.2"/><path d="M'+(tx-.3)+' 53h1.6"/></g>';
+  if(acc.includes('strik'))m+='<path d="M'+(tx+10)+' 36l-6-4v8zM'+(tx+10)+' 36l6-4v8z" fill="'+terra+'" stroke="'+L+'" stroke-width="1"/><circle cx="'+(tx+10)+'" cy="36" r="1.6" fill="'+terra+'" stroke="'+L+'" stroke-width=".9"/>';
+  if(acc.includes('bloem'))m+='<g transform="translate('+(tx-11)+' 38)"><g fill="'+honey+'" stroke="'+L+'" stroke-width=".8"><circle cx="0" cy="-3" r="2.4"/><circle cx="3" cy="0" r="2.4"/><circle cx="0" cy="3" r="2.4"/><circle cx="-3" cy="0" r="2.4"/></g><circle r="1.6" fill="'+terra+'"/></g>';
+  if(acc.includes('muts'))m+='<path d="M'+(tx-16)+' 44c0-12 7-18 16-18s16 6 16 18z" fill="'+honey+'" stroke="'+L+'" stroke-width="1.3"/><path d="M'+(tx-17)+' 44h34v5h-34z" fill="'+terra+'" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+tx+'" cy="24" r="4" fill="'+terra+'" stroke="'+L+'" stroke-width="1.1"/>';
+  P.me='<g class="me">'+m+'</g>';
+  // huisdiertje (ogen dicht van tevredenheid)
+  const px=270,py=116,eye=(x,y)=>'<path d="M'+(x-2)+' '+y+'q2 1.5 4 0" stroke="'+L+'" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+  let p='';const pet=o.pet||'kat';
+  if(pet==='kat'||pet==='vos'){const fur=pet==='vos'?'#d9773d':'#e3a86b';
+    p+='<g class="tail"><path d="M'+(px+16)+' '+(py-2)+'c14 0 16-14 8-20" stroke="'+fur+'" stroke-width="'+(pet==='vos'?8:5)+'" fill="none" stroke-linecap="round"/>'+(pet==='vos'?'<circle cx="'+(px+24)+'" cy="'+(py-22)+'" r="4" fill="#f6efe2"/>':'')+'</g><ellipse cx="'+px+'" cy="'+(py-8)+'" rx="18" ry="12" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/>';
+    const hy=ev?py-12:py-22,hx=ev?px-14:px-12;
+    p+='<path d="M'+(hx-8)+' '+(hy-6)+'l1-8 6 5M'+(hx+4)+' '+(hy-9)+'l5-6 2 8" fill="'+fur+'" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+hx+'" cy="'+hy+'" r="10" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/>'+(pet==='vos'?'<path d="M'+(hx-7)+' '+(hy+3)+'q7 8 14 0q-7 3-14 0" fill="#f6efe2"/>':'')+eye(hx-4,hy)+eye(hx+4,hy)+'<path d="M'+(hx-1)+' '+(hy+4)+'l1 1 1-1" stroke="'+L+'" stroke-width="1" fill="none"/>'}
+  if(pet==='hond'){const fur='#c99a6a';p+='<g class="tail"><path d="M'+(px+16)+' '+(py-10)+'q10-6 8-14" stroke="'+fur+'" stroke-width="4" fill="none" stroke-linecap="round"/></g><ellipse cx="'+px+'" cy="'+(py-8)+'" rx="18" ry="11" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/><circle cx="'+(px-12)+'" cy="'+(py-20)+'" r="10" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px-21)+' '+(py-26)+'c-5 2-5 10-1 13M'+(px-3)+' '+(py-26)+'c5 2 5 10 1 13" fill="#8a6440" stroke="'+L+'" stroke-width="1.2"/><ellipse cx="'+(px-12)+'" cy="'+(py-15)+'" rx="4" ry="3" fill="#f2e3cc"/><circle cx="'+(px-12)+'" cy="'+(py-16)+'" r="1.4" fill="'+L+'"/>'+eye(px-16,py-21)+eye(px-8,py-21)}
+  if(pet==='konijn'){const fur='#e9e1d3';p+='<ellipse cx="'+px+'" cy="'+(py-8)+'" rx="16" ry="11" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/><circle cx="'+(px+15)+'" cy="'+(py-10)+'" r="4" fill="#fff" stroke="'+L+'" stroke-width="1"/><path d="M'+(px-16)+' '+(py-28)+'c-3-10-1-18 2-18s4 8 2 18M'+(px-9)+' '+(py-28)+'c0-10 3-17 6-16s2 9-2 17" fill="'+fur+'" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+(px-12)+'" cy="'+(py-20)+'" r="9" fill="'+fur+'" stroke="'+L+'" stroke-width="'+sw+'"/>'+eye(px-15,py-21)+eye(px-8,py-21)+'<circle cx="'+(px-11.5)+'" cy="'+(py-17)+'" r="1" fill="#e99c86"/>'}
+  if(pet==='eend'){p+='<path d="M'+(px-14)+' '+py+'c-6-12 2-22 14-22 10 0 18 6 20 16-10 8-24 10-34 6z" fill="#f6efe2" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px+2)+' '+(py-12)+'q8 0 10 6" stroke="'+L+'" stroke-width="1.1" fill="none"/><circle cx="'+(px-12)+'" cy="'+(py-24)+'" r="8" fill="#f6efe2" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px-20)+' '+(py-23)+'l-7 2 7 2z" fill="'+honey+'" stroke="'+L+'" stroke-width="1"/>'+eye(px-13,py-26)+'<path d="M'+(px-6)+' '+py+'l-3 3h6zM'+(px+4)+' '+py+'l-3 3h6z" fill="'+honey+'"/>'}
+  if(pet==='egel')p+='<path d="M'+(px-20)+' '+py+'c0-14 10-22 22-22s20 8 20 22z" fill="#9a7b5c" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px-14)+' '+(py-12)+'l-4-6M'+(px-6)+' '+(py-18)+'l-2-7M'+(px+4)+' '+(py-19)+'l1-7M'+(px+12)+' '+(py-14)+'l4-6" stroke="'+L+'" stroke-width="1.2"/><path d="M'+(px-20)+' '+py+'c-6 0-10-4-10-8 4-2 8-2 12 0" fill="#e8d2b4" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+(px-28)+'" cy="'+(py-8)+'" r="1.3" fill="'+L+'"/>'+eye(px-21,py-9);
+  if(a==='water')p='<ellipse cx="'+(px-36)+'" cy="'+(py-1)+'" rx="8" ry="3" fill="#7fb4ec" stroke="'+L+'" stroke-width="1"/>'+p;
+  if(ev&&o.scene)p+='<text x="'+(px+6)+'" y="'+(py-30)+'" font-size="10" fill="'+(dk?'#cfd6c8':L)+'" font-family="Fraunces,serif" class="zz">z</text>';
+  P.pet='<g class="pet">'+p+'</g>';
+  P.night=ev?'<rect width="360" height="140" fill="'+(dk?'#0b1020':'#2b2350')+'" opacity="'+(dk?.22:.13)+'"/>':'';
+  return P;
+}
+function sceneSVG(o){const P=sceneParts({...o,scene:true}),room=o.room||[];
+  const back=['slinger','schilderij','boeken','plant','kruiden','hangplant','lamp','tapijt'].filter(x=>room.includes(x)).map(x=>P.room[x]).join('');
+  return '<svg class="scene" viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+P.defs+P.wall+back+(room.includes('fruit')?P.room.fruit:'')+P.table+P.me+P.pet+P.night+'</svg>'}
+const THUMB={out:'64 14 80 100',acc:'80 18 48 50',pet:'228 72 80 52',plant:'64 12 34 36',boeken:'44 20 32 28',slinger:'4 2 94 22',fruit:'192 70 30 22',hangplant:'142 0 36 50',lamp:'170 0 52 60',kruiden:'238 62 56 24',tapijt:'214 110 112 26',schilderij:'22 50 52 40'};
+function mtThumb(cat,id,st0){
+  const o={id:'t'+id,time:'middag',look:st0.look,out:cat==='out'?id:'trui',acc:cat==='acc'?[id]:[],pet:cat==='pet'?id:'kat',room:[],act:'lezen'},P=sceneParts(o);
+  const vb=cat==='room'?THUMB[id]:THUMB[cat],body=cat==='room'?P.defs+P.room[id]:cat==='pet'?P.pet:P.me;
+  return '<svg viewBox="'+vb+'" aria-hidden="true">'+body+'</svg>';
+}
+/* wat je maatje nu doet: altijd vriendelijk */
+function sceneNow(k){
+  const td=today(),h=new Date().getHours(),isT=k===td,mo=pk(k).getMonth();
+  const time=!isT?'middag':h<11?'ochtend':h<18?'middag':'avond';
+  const its=dayItems(k),t=tot(its),g=gDay(k),ws=wSum(k),wg=wGoal(),lastW=waterOf(k).reduce((a,x)=>Math.max(a,+x.t||0),0),st0=mtState(),pn=st0.petName||(MT.pet.find(x=>x[0]===st0.on.pet)||['','je diertje'])[1].toLowerCase();
+  let act='lezen',txt;
+  if(isT&&h>=20){act='thee';txt=['Thee staat klaar. Fijne avond.','Tijd om het rustig aan te doen.',pn.charAt(0).toUpperCase()+pn.slice(1)+' ligt al te soezen.'][pk(k).getDate()%3]}
+  else if(isT&&Date.now()-lastW<45*60e3){act='water';txt=ws>=wg?'Waterdoel gehaald. Proost!':'Lekker, een glas water!'}
+  else if(its.length&&hitG('p',t.p,g.p)){act='koken';txt='Eiwitdoel gehaald. Er pruttelt iets lekkers.'}
+  else if(time==='ochtend'){act='koffie';txt=g.isTrain?'Trainingsdag vandaag. Zet hem op!':its.length?'Goed begonnen vandaag.':'Goeiemorgen! De koffie staat klaar.'}
+  else if(!isT)txt=k<td?'Een rustig moment in het keukenhoekje.':'Alvast vooruit aan het plannen.';
+  else txt=time==='avond'?'Het lampje mag aan.':its.length?'Mooi bezig vandaag.':'Even een rustig moment.';
+  return {time,act,txt,season:mo===11||mo<2?'winter':mo<5?'lente':mo<8?'zomer':'herfst'};
+}
+const LSEED='mijnvoeding:seedsSeen',isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function maatjeCard(k){
+  const st0=mtState(),sd=seeds();if(st0.hide)return '';
+  const n=sceneNow(k),seen=+localStorage.getItem(LSEED)||0,gain=seen&&sd.earned>seen?sd.earned-seen:0;
+  if(!seen||gain)setTimeout(()=>{try{localStorage.setItem(LSEED,sd.earned)}catch(e){}},2600);
+  const first=!(goals().maatje);
+  return '<button class="mscene" data-maatje aria-label="Mijn Maatje openen. '+esc(n.txt)+' Je hebt '+sd.bal+' zaadjes.">'+sceneSVG({id:'v',dark:isDark(),...n,look:st0.look,out:st0.on.out,acc:st0.on.acc,pet:st0.on.pet,room:st0.on.room})+
+   '<span class="bub">'+esc(first?'Hoi! Tik om kennis te maken.':n.txt)+'</span><span class="pts">🌱 '+sd.bal+'</span>'+(gain?'<span class="gain">+'+gain+'</span>':'')+'</button>';
+}
+let mtUI={tab:'acc',try:null};
+function openMaatje(tab){
+  if(tab)mtUI={tab,try:null};
+  if(!goals().maatje)mtSave({own:[],on:{out:'trui',acc:[],pet:'kat',room:['plant']}});
+  const st0=mtState(),sd=seeds(),T=mtUI.tab,tr=mtUI.try,on={...st0.on,acc:[...st0.on.acc],room:[...st0.on.room]};
+  if(tr){const it=mtItem(tr);if(it.cat==='acc'||it.cat==='room'){if(!on[it.cat].includes(tr))on[it.cat].push(tr)}else on[it.cat]=tr}
+  const n=sceneNow(st.date),y=dlg.open?$('#sh').scrollTop:0;
+  const pn=st0.petName;
+  let body='';
+  if(T==='look')body='<label class="f">Huidskleur</label><div class="mtsw">'+SKIN.map(c=>'<button data-mtskin="'+c+'" class="'+(st0.look.skin===c?'sel':'')+'" style="background:'+c+'" aria-label="Huidskleur"></button>').join('')+'</div>'+
+    '<label class="f">Haarkleur</label><div class="mtsw">'+HAIRC.map(c=>'<button data-mthair="'+c+'" class="'+(st0.look.hair===c?'sel':'')+'" style="background:'+c+'" aria-label="Haarkleur"></button>').join('')+'</div>'+
+    '<label class="f">Kapsel</label><div class="seg">'+HSTYLE.map(([s,l])=>'<button data-mtstyle="'+s+'" class="'+(st0.look.style===s?'sel':'')+'">'+l+'</button>').join('')+'</div>'+
+    '<label class="f" for="mtpn">Naam van je diertje</label><input type="text" id="mtpn" maxlength="20" value="'+esc(pn)+'" placeholder="bv. Mosje">'+
+    '<label class="swl" style="margin-top:14px"><input type="checkbox" id="mtshow"'+(st0.hide?'':' checked')+'><span>Toon op Vandaag<small>Uit: dan zie je enkel een klein knopje met je zaadjes.</small></span></label>';
+  else body='<div class="mtgrid">'+MT[T].map(([id,nm,pr])=>{const own=mtOwned(st0,id),wear=T==='acc'||T==='room'?st0.on[T].includes(id):st0.on[T]===id;
+    return '<button class="mtit'+(own?' own':'')+(wear?' on':'')+(tr===id?' try':'')+(!own&&pr>sd.bal?' far':'')+'" data-mtit="'+id+'"><span class="th">'+mtThumb(T,id,st0)+'</span><b>'+esc(nm)+'</b><small>'+(own?(wear?'Aan':pr?'In bezit':'Gratis'):'🌱 '+pr)+'</small></button>'}).join('')+'</div>';
+  const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes nodig. Dat lukt meestal in een dag.')+'</small></span><button class="btn pri" data-mtbuy="'+tr+'"'+(sd.bal>=tit.p?'':' disabled')+'>🌱 '+tit.p+' · Vrijspelen</button></div>':'';
+  sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room})+'<span class="pts">🌱 '+sd.bal+' zaadjes</span></div>'+
+   '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+buy+
+   '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note"><li>Elke ingevulde maaltijd: 1 (tot 3 per dag)</li><li>Dag ingevuld (2 of meer momenten): 3</li><li>Eiwitdoel gehaald: 2 · waterdoel gehaald: 2</li><li>Elke 7 ingevulde dagen, ook niet na elkaar: 10 extra (nog '+sd.toBonus+' dagen)</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
+   (pn?pn+' en jij':'Je maatje en je diertje')+' · '+n.txt);
+  $('#sh').scrollTop=y;
+  const pi=$('#mtpn');if(pi)pi.addEventListener('change',e=>{mtSave({petName:e.target.value.trim().slice(0,20)});toast('Naam bewaard');openMaatje()});
+  const sh=$('#mtshow');if(sh)sh.addEventListener('change',e=>{mtSave({hide:!e.target.checked});openMaatje()});
+  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,st1=mtState();
+    if(d.mttab){mtUI={tab:d.mttab,try:null};openMaatje();return}
+    if(d.mtskin||d.mthair||d.mtstyle){mtSave({look:{...st1.look,...(d.mtskin?{skin:d.mtskin}:d.mthair?{hair:d.mthair}:{style:d.mtstyle})}});openMaatje();return}
+    if(d.mtit){const it=mtItem(d.mtit);
+      if(!mtOwned(st1,d.mtit)){mtUI.try=mtUI.try===d.mtit?null:d.mtit;openMaatje();return}
+      mtUI.try=null;const o2={...st1.on};
+      if(it.cat==='acc'||it.cat==='room'){const L2=[...o2[it.cat]];const i=L2.indexOf(d.mtit);if(i>=0)L2.splice(i,1);else L2.push(d.mtit);o2[it.cat]=L2}else o2[it.cat]=d.mtit;
+      mtSave({on:o2});openMaatje();return}
+    if(d.mtbuy){const it=mtItem(d.mtbuy),s2=seeds();if(!it||s2.bal<it.p)return;const o2={...st1.on};
+      if(it.cat==='acc'||it.cat==='room')o2[it.cat]=[...o2[it.cat],it.id];else o2[it.cat]=it.id;
+      mtSave({own:[...st1.own,it.id],on:o2});mtUI.try=null;buzz();toast(it.n+' vrijgespeeld!');openMaatje();
+      const pv=$('.mtprev');if(pv&&!REDUCED())pv.classList.add('yay');return}};
+}
+
 /* ---------- Trainingsdag: wat eet je best voor en na krachttraining ---------- */
 const TT={o:['ochtend','Ochtend'],m:['middag','Middag'],a:['avond','Avond']};
 const r5=x=>Math.round(x/5)*5;
@@ -2773,6 +2949,7 @@ document.addEventListener('click',e=>{
   if(d.mood!=null){st.mood=d.mood;render();return}
   if('fridgeopen' in d){openFridge();return}
   if('coachrep' in d){openCoachRep(14);return}
+  if('maatje' in d){openMaatje(goals().maatje?null:'look');return}
   if(d.trtime){const k=st.date,cur=S.days[k]||{items:[]};put('days',k,{...cur,items:cur.items||[],tt:d.trtime});const tr=goals().train;saveSet({train:{...tr,tt:d.trtime}});return}
   if(d.trideas){st.tab='ideeen';st.iseg='ideeen';st.mood=d.trideas;st.want=null;render();scrollTo(0,0);return}
   if('rcan' in d){st.rcan=!st.rcan;render();return}
