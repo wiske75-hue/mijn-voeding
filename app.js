@@ -186,6 +186,7 @@ const catSel=(id,v)=>'<select id="'+id+'">'+CATS.map(([c,n])=>'<option value="'+
 let rT,lastTab='';
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===st.tab));
+  document.title=({dag:'Vandaag',week:'Week',ideeen:'Recepten',lijst:'Boodschappen',voortgang:'Voortgang'}[st.tab]||'Mijn voeding')+' · Mijn voeding';
   const v=$('#view');
   if(st.tab!==lastTab){if(lastTab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}lastTab=st.tab}
   v.innerHTML=st.tab==='dag'?viewDay():st.tab==='week'?viewWeek():st.tab==='voortgang'?viewProgress():st.tab==='ideeen'?(st.iseg==='ideeen'?viewIdeas():viewRecipes()):st.tab==='lijst'?viewShop():viewMore();
@@ -462,7 +463,7 @@ let addCtx=null;
 function openAdd(slot){
   addCtx={qh:null,slot,date:st.date,tab:usage().rec.length?'recent':favs().length?'fav':'alles',parsed:null,q:'',sel:new Map(),multi:false,added:[],online:null,onlineQ:''};
   sheet('Toevoegen aan '+slotName(slot).toLowerCase(),
-   '<div class="sbox">'+I.search+'<input type="search" id="q" placeholder="Zoek, of typ: 2 sneden brood met kaas" autocomplete="off" enterkeyhint="done" aria-label="Zoek een product, of typ wat je at"><button class="sbtn" id="tScan" aria-label="Barcode scannen">'+I.scan+'</button><button class="sbtn" id="tLabel" aria-label="Foto van het etiket">'+I.cam+'</button></div>'+
+   '<div class="sbox">'+I.search+'<input type="search" id="q" placeholder="Zoek, of typ: 2 sneden brood met kaas…" autocomplete="off" enterkeyhint="done" aria-label="Zoek een product, of typ wat je at"><button class="sbtn" id="tScan" aria-label="Barcode scannen">'+I.scan+'</button><button class="sbtn" id="tLabel" aria-label="Foto van het etiket">'+I.cam+'</button></div>'+
    '<div id="parse"></div><div id="tsug"></div>'+
    '<div class="seg sc" id="addtabs" style="margin:12px 0 0"></div>'+
    '<div class="linkrow"><span class="note" id="addtip"></span><button class="linkb" id="multi"></button></div>'+
@@ -981,7 +982,7 @@ function openProductForm(id,onSaved,pre){
 let onLabelKeep=null;
 /* Product kiezen (koelkast, boodschappen): zoeken, categorieën, barcode, etiket */
 function openPicker(title,onPick,isOn){
-  sheet(title,'<input type="search" id="fq" placeholder="Zoek product of merk" aria-label="Zoek product"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button></div><ul class="list" id="fl" style="margin-top:6px"></ul><div class="actions"><button class="btn" id="pkNew">'+I.plus+'Nieuw product</button></div>');
+  sheet(title,'<input type="search" id="fq" placeholder="Zoek product of merk…" aria-label="Zoek product"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button></div><ul class="list" id="fl" style="margin-top:6px"></ul><div class="actions"><button class="btn" id="pkNew">'+I.plus+'Nieuw product</button></div>');
   const fill=()=>{const q=$('#fq').value.toLowerCase();const ps=prods().filter(p=>!q||(p.name+' '+(p.brand||'')).toLowerCase().includes(q));
     $('#fl').innerHTML=byCat(ps,p=>'<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr'+(isOn&&isOn(p.id)?' on':'')+'" data-tf="'+esc(p.id)+'">'+(isOn&&isOn(p.id)?'Toegevoegd':'Toevoegen')+'</button></li>')};
   fill();$('#fq').addEventListener('input',fill);
@@ -1467,7 +1468,7 @@ function viewShop(){
     (x.done?'':'<span class="stepper"><button data-sq="'+esc(id)+'" data-d="-1" aria-label="Minder">−</button><b>'+(x.q||1)+'</b><button data-sq="'+esc(id)+'" data-d="1" aria-label="Meer">+</button></span>')+
     '<button class="rep'+(x.rep?' on':'')+'" data-srep="'+esc(id)+'" aria-label="Elke week herhalen" aria-pressed="'+!!x.rep+'">'+I.rep+'</button><button class="icon-btn" data-shopdel="'+esc(id)+'" aria-label="'+esc(x.text)+' verwijderen" style="color:var(--mut);width:36px">'+I.x+'</button></li>';
   return '<section class="hero"><div class="wrap"><div class="datebar"><h2>Boodschappen<small>Week van '+esc(nice(monday(today())))+' · '+open.length+' nog te halen</small></h2></div>'+
-   '<form id="shopf" style="display:flex;gap:8px"><input type="text" id="shopin" placeholder="Wat heb je nodig?" aria-label="Nieuw item" autocomplete="off"><button class="btn pri" aria-label="Toevoegen" style="width:52px;padding:0">'+I.plus+'</button></form>'+
+   '<form id="shopf" style="display:flex;gap:8px"><input type="text" id="shopin" placeholder="bv. melk, brood, appels…" aria-label="Nieuw item" autocomplete="off"><button class="btn pri" aria-label="Toevoegen" style="width:52px;padding:0">'+I.plus+'</button></form>'+
    '<div class="chips scroll" style="margin-top:10px"><button data-shoppick>'+I.plus.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')+' Uit producten</button><button data-shopscan>Barcode</button><button data-shoplbl>Foto etiket</button><button data-shopmeal>Gerecht erop</button></div></div></section>'+
   '<main class="wrap">'+(its.length?'<label class="swl shfr"><input type="checkbox" id="shopFr"'+(shopFr()?' checked':'')+'><span>Afgevinkt komt in mijn koelkast<small>Zo toont Ideeën voor nu wat je meteen kan maken.</small></span></label>':'')+(()=>{const g={};its.forEach(([,x])=>{if(!x.src)return;const o=g[x.src]||(g[x.src]={n:0,d:0,pl:''});o.n++;if(x.done)o.d++;if(x.pl)o.pl=x.pl});
     const rows=Object.entries(g).map(([src,o])=>{const inf=srcInfo(src);return inf?'<li><span class="t"><b>'+esc(inf.name)+'</b><small>'+o.d+' van '+o.n+' in je kar'+(o.pl?' · gepland voor '+esc(o.pl===today()?'vandaag':o.pl===addD(today(),1)?'morgen':nice(o.pl)):'')+'</small></span><button class="fr'+(o.pl?' on':'')+'" data-shopday="'+esc(src)+'">'+(o.pl?I.ok+'Gepland':'Op mijn dag')+'</button></li>':''}).join('');
@@ -1490,7 +1491,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=24;
+const APPV=25;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1498,7 +1499,7 @@ function viewMore(){
     (ms.length?'<div class="card" style="padding:0 12px"><ul class="list">'+ms.map(([id,m])=>{const t=tot(m.items);return '<li><button class="row" data-editmeal="'+esc(id)+'"><b>'+esc(m.name)+'</b><small>'+m.items.map(i=>esc(i.name)).join(', ')+'</small><small>'+n0(t.kcal)+' kcal · '+macLine(t)+'</small></button><button class="fr" data-usemeal="'+esc(id)+'">+ Dag</button></li>'}).join('')+'</ul></div>':'<div class="card"><b>Nog geen eigen maaltijden.</b><p class="note" style="margin:4px 0 0">Bijvoorbeeld je vaste ontbijt: havermout, melk en frambozen.</p></div>');
   }else if(seg==='producten'){
     const q=(st.pq||'').toLowerCase(),ps=prods().filter(p=>!q||(p.name+' '+(p.brand||'')).toLowerCase().includes(q));
-    body='<p class="lead">Tik op een product om de naam, het merk, de categorie, de waarden per 100 g of de portie te wijzigen.</p><div style="display:flex;gap:8px"><input type="search" id="pq" placeholder="Zoek product of merk" value="'+esc(st.pq||'')+'" aria-label="Zoek product"><button class="btn pri" data-newprod>'+I.plus+'Nieuw</button></div>'+
+    body='<p class="lead">Tik op een product om de naam, het merk, de categorie, de waarden per 100 g of de portie te wijzigen.</p><div style="display:flex;gap:8px"><input type="search" id="pq" placeholder="Zoek product of merk…" value="'+esc(st.pq||'')+'" aria-label="Zoek product"><button class="btn pri" data-newprod>'+I.plus+'Nieuw</button></div>'+
      '<ul class="list" style="margin-top:4px">'+byCat(ps,p=>'<li><button class="row" data-editprod="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(brandOf(p))+(p.edited?' · aangepast':'')+'</small><small>Per 100 g: '+n0(p.kcal)+' kcal · '+macLine(p)+'</small></button><button class="fr'+(S.fridge[p.id]?' on':'')+'" data-tf2="'+esc(p.id)+'">'+(S.fridge[p.id]?'In koelkast':'Koelkast +')+'</button></li>')+'</ul>';
   }else{
     const c=Sync.cfg,q=goals().quiz;
@@ -1514,7 +1515,7 @@ function viewMore(){
      '<label class="mlb filebtn"><span class="ico">'+I.up+'</span><span class="tx">Back-up terugzetten<small>Eerst zie je wat erin zit</small></span><input type="file" id="bkup" accept="application/json,.json"></label>'+
      (localStorage.getItem(LPRE)?'<button id="bkundo"><span class="ico">'+I.rep+'</span><span class="tx">Toestand van vóór het terugzetten<small>Zet terug wat er stond voor je laatste import</small></span></button>':'')+'</div></div>'+
      '<div class="card"><h3 style="margin:0 0 6px">Synchroniseren tussen telefoon en computer</h3>'+
-     (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div><details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'
+     (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div><details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'
      :!Sync.user?'<p style="margin:0 0 8px">Gekoppeld aan <b>'+esc(c.url.replace('https://',''))+'</b>. Log in met hetzelfde e-mailadres en wachtwoord op al je toestellen.</p><label class="f" for="sbem">E-mailadres</label><input type="email" id="sbem" autocomplete="email"><label class="f" for="sbpw">Wachtwoord</label><input type="password" id="sbpw" autocomplete="current-password"><div class="actions"><button class="btn pri" id="sbin">Inloggen</button><button class="btn" id="sbup">Account aanmaken</button><button class="btn" id="sbforget">Ontkoppelen</button></div><p class="note" id="sbmsg"></p>'
      :'<p style="margin:0">Ingelogd als <b>'+esc(Sync.user.email||'')+'</b>. '+(Sync.err?esc(Sync.err):Sync.last?'Laatst gesynchroniseerd om '+Sync.last.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.':'')+'</p><div class="actions"><button class="btn pri" id="sbnow">Nu synchroniseren</button><button class="btn" id="sbout">Uitloggen</button></div>')+
      '</div>'+
@@ -2376,7 +2377,7 @@ function viewRecipes(){
   const f=recF(),nf=recFN(),n=Object.keys(S.recipes).length;
   return '<section class="hero"><div class="wrap">'+isegHTML()+
    '<div class="datebar"><h2>Recepten<small>'+n+(n===1?' recept':' recepten')+' in je boek</small></h2>'+(()=>{const T=Object.keys(tasted()).filter(id=>S.recipes[id]).length;return n?'<span class="proef" title="Proefboekje" aria-label="'+T+' van '+n+' recepten geproefd"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="pt"/><circle cx="18" cy="18" r="15" class="pp" pathLength="100" stroke-dasharray="'+(T/n*100).toFixed(1)+' 100"/></svg><b>'+T+'</b><small>geproefd</small></span>':''})()+'<button class="btn sm pri" data-rnew>'+I.plus+'Nieuw</button></div>'+
-   '<div class="sbox rs">'+I.search+'<input type="search" id="rq" placeholder="Zoek recept of ingrediënt" value="'+esc(st.rq||'')+'" autocomplete="off" aria-label="Zoek recept of ingrediënt"><button class="sbtn'+(nf||st.rfOpen?' on':'')+'" data-rfopen aria-expanded="'+!!st.rfOpen+'" aria-label="Filters">'+I.filter+(nf?'<i class="nb2">'+nf+'</i>':'')+'</button></div>'+
+   '<div class="sbox rs">'+I.search+'<input type="search" id="rq" placeholder="Zoek recept of ingrediënt…" value="'+esc(st.rq||'')+'" autocomplete="off" aria-label="Zoek recept of ingrediënt"><button class="sbtn'+(nf||st.rfOpen?' on':'')+'" data-rfopen aria-expanded="'+!!st.rfOpen+'" aria-label="Filters">'+I.filter+(nf?'<i class="nb2">'+nf+'</i>':'')+'</button></div>'+
    '<div class="chips scroll" style="margin:10px 0 0">'+[['','Alles'],...SLOTS].map(([c,nm])=>'<button data-rcat="'+c+'" class="'+((st.rcat||'')===c?'sel':'')+'">'+nm+'</button>').join('')+(haveCtx().any||st.rcan?'<button data-rcan class="can'+(st.rcan?' sel':'')+'" aria-pressed="'+!!st.rcan+'">'+I.ok+'Kan ik nu maken</button>':'')+'</div>'+
   '</div></section><main class="wrap">'+
    (st.rfOpen?'<section class="card rfil"><div class="frow"><div><label class="f" for="rfi">Met ingrediënt</label><input type="text" id="rfi" value="'+esc(f.inc)+'" placeholder="bv. kip, spinazie"></div><div><label class="f" for="rfe">Zonder ingrediënt</label><input type="text" id="rfe" value="'+esc(f.exc)+'" placeholder="bv. noten, room"></div></div>'+
@@ -3118,7 +3119,7 @@ function ingPreview(d){
 function drawRecipeForm(){
   const d=recDraft;if(!d)return;const isNew=!S.recipes[d.id];
   sheet(isNew?'Nieuw recept':'Recept bewerken',
-   (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link (website of TikTok) of de volledige tekst van een recept"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:10px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
+   (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link (website of TikTok) of de volledige tekst van een recept…"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:10px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
    (()=>{const lg=d._trFail?'nl':langOf([d.name,d.ingT,d.stepsT,d.tipsT].join('\n'));return lg!=='nl'?'<div class="warn trbar" style="margin:0 0 12px">Dit recept staat in '+esc(LANGN[lg]||'een andere taal')+'.<div class="actions" style="padding-bottom:0"><button class="btn acc" id="rtrgo">'+I.spark+'Vertaal naar het Nederlands</button></div></div>':''})()+
    '<div class="rphoto c-'+esc(d.cat)+'"'+(d.photo?' data-foto="'+esc(d.id)+'"':d.img?' data-img="'+esc(d.img)+'"':'')+'><label class="btn sm light">'+I.cam+(d.photo?'Andere foto':'Foto toevoegen')+'<input type="file" accept="image/*" id="rfile" hidden></label>'+(d.photo||d.img?'<button class="btn sm light" id="rfdel">Foto weg</button>':'')+'</div>'+
    '<label class="f" for="rn">Naam</label><input type="text" id="rn" value="'+esc(d.name)+'" placeholder="bv. Pasta met spinazie en kip">'+

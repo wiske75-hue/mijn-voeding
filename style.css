@@ -1287,3 +1287,24 @@ li.skel i+i{width:38%;height:9px}
 .rpor .stepper{border-radius:7px}
 .medit li{border-radius:14px;padding-left:16px}
 .medit .stepper{border-radius:8px}
+/* v25: web-richtlijnen (Vercel Web Interface Guidelines) */
+/* grotere tikzone zonder dat het er anders uitziet (minstens 44px) */
+:is([data-wsheet],[data-water],[data-wq],[data-budget],[data-smenu],[data-mttab],[data-atab],[data-fav],[data-iseg],[data-rnew],[data-rcat],[data-shoppick],[data-shopscan],[data-shoplbl],[data-shopmeal],[data-bodyadd],[data-pv],[data-rp],.seg>button,.chips>button){position:relative}
+:is([data-wsheet],[data-water],[data-wq],[data-budget],[data-smenu],[data-mttab],[data-atab],[data-fav],[data-iseg],[data-rnew],[data-rcat],[data-shoppick],[data-shopscan],[data-shoplbl],[data-shopmeal],[data-bodyadd],[data-pv],[data-rp],.seg>button,.chips>button)::after{content:"";position:absolute;inset:-5px -2px}
+.handle{min-height:30px}
+/* geen dubbeltik-zoom op knoppen, wel gewoon inzoomen op de pagina */
+:is(button,a,input,select,textarea,label,summary,[role=button]){touch-action:manipulation}
+/* zichtbare focus, ook als het keuzemenu in een pil zit */
+.pillb:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+/* keuzemenu's met expliciete kleuren */
+select{color:inherit;background-color:transparent}
+select option{background-color:var(--surf);color:var(--ink)}
+/* koppen netjes verdeeld over regels, geen losse woordjes */
+h1,h2,h3,h4,.sh-h h3,.rh{text-wrap:balance}
+p,.lead,.note,small{text-wrap:pretty}
+/* cijfers die je vergelijkt staan netjes onder elkaar */
+.mrow .v,.items,.preview,.pv,.stepper b,.rpor b,.wkp,.kpi,.wb,.rnut,.medit small,.chrow small,.pts{font-variant-numeric:tabular-nums}
+/* lange namen breken netjes af */
+.items .t,.medit .t b,.rcard h4,.chrow b{overflow-wrap:anywhere}
+.wchip{overflow:visible}.wchip>button:first-child{border-radius:999px 0 0 999px}.wchip>button:last-child{border-radius:0 999px 999px 0}
+.chips.scroll{padding-block:5px;margin-block:-5px}
