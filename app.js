@@ -341,6 +341,11 @@ function checkCheer(k,t,g){
 function coachLine(k,t,g){
   const td=today();if(k<td)return null;const rem=g.kcal-t.kcal,n=dayItems(k).length;
   if(cheer&&cheer.date===k&&Date.now()<cheer.until)return {txt:cheer.txt,cls:'cheer'};
+  /* piek-eindregel: 's avonds sluit je de dag af met wat goed ging */
+  if(k===td&&new Date().getHours()>=20&&n>=2){const w=[];
+    if(hitG('p',t.p,g.p))w.push('je eiwit gehaald');if(g.vz&&t.vz>=g.vz*.95)w.push('genoeg vezels');
+    if(wGoal()&&wSum(k)>=wGoal())w.push('genoeg gedronken');if(rem>=0&&rem<=g.kcal*.1)w.push('mooi op je doel');
+    return {txt:w.length?'Mooie dag: '+(w.length>1?w.slice(0,-1).join(', ')+' en '+w[w.length-1]:w[0])+'. Slaap lekker.':'Je hebt je dag ingevuld, en dat is het belangrijkste. Morgen is een nieuwe dag. Slaap lekker.',cls:'good'}}
   if(!n)return {txt:k===td?'Begin met een eiwitrijk ontbijt: dat houdt je langer verzadigd.':'Plan deze dag alvast, dan hoef je straks niet na te denken.',go:'ideeen'};
   if(rem<0)return {txt:'Je zit '+n0(-rem)+' kcal boven je doel. Geen ramp: eet de komende dagen iets lichter, je weekbudget vangt het op.',go:'week'};
   if(rem<=g.kcal*.1)return {txt:hitG('p',t.p,g.p)?'Je zit op je doel en je eiwit is gehaald. Top!':'Je zit bijna op je doel. Mooi zo!',cls:'good'};
@@ -1490,13 +1495,13 @@ function viewShop(){
   const row=([id,x])=>'<li class="'+(x.done?'done':'')+'"><button class="ckb" data-shop="'+esc(id)+'" aria-label="'+esc(x.text)+(x.done?' niet afgevinkt':' afvinken')+'">'+ck(x.done)+'</button><span class="t">'+esc(x.text)+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</span>'+
     (x.done?'':'<span class="stepper"><button data-sq="'+esc(id)+'" data-d="-1" aria-label="Minder">−</button><b>'+(x.q||1)+'</b><button data-sq="'+esc(id)+'" data-d="1" aria-label="Meer">+</button></span>')+
     '<button class="rep'+(x.rep?' on':'')+'" data-srep="'+esc(id)+'" aria-label="Elke week herhalen" aria-pressed="'+!!x.rep+'">'+I.rep+'</button><button class="icon-btn" data-shopdel="'+esc(id)+'" aria-label="'+esc(x.text)+' verwijderen" style="color:var(--mut);width:36px">'+I.x+'</button></li>';
-  return '<section class="hero"><div class="wrap"><div class="datebar"><h2>Boodschappen<small>Week van '+esc(nice(monday(today())))+' · '+open.length+' nog te halen</small></h2></div>'+
+  return '<section class="hero"><div class="wrap"><div class="datebar"><h2>Boodschappen<small>Week van '+esc(nice(monday(today())))+' · '+(open.length?open.length+' nog te halen':its.length?'alles in je kar':'nog leeg')+'</small></h2></div>'+(its.length&&done.length?'<div class="shprog" role="progressbar" aria-label="In je kar" aria-valuemin="0" aria-valuemax="'+its.length+'" aria-valuenow="'+done.length+'"><i style="--fill:'+Math.round(done.length/its.length*100)+'"></i><span>'+done.length+' van '+its.length+' in je kar</span></div>':'')+
    '<form id="shopf" style="display:flex;gap:8px"><input type="text" id="shopin" placeholder="bv. melk, brood, appels…" aria-label="Nieuw item" autocomplete="off"><button class="btn pri" aria-label="Toevoegen" style="width:52px;padding:0">'+I.plus+'</button></form>'+
    '<div class="chips scroll" style="margin-top:10px"><button data-shoppick>'+I.plus.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')+' Uit producten</button><button data-shopscan>Barcode</button><button data-shoplbl>Foto etiket</button><button data-shopmeal>Gerecht erop</button></div></div></section>'+
   '<main class="wrap">'+(its.length?'<label class="swl shfr"><input type="checkbox" id="shopFr"'+(shopFr()?' checked':'')+'><span>Afgevinkt komt in mijn koelkast<small>Zo toont Ideeën voor nu wat je meteen kan maken.</small></span></label>':'')+(()=>{const g={};its.forEach(([,x])=>{if(!x.src)return;const o=g[x.src]||(g[x.src]={n:0,d:0,pl:''});o.n++;if(x.done)o.d++;if(x.pl)o.pl=x.pl});
     const rows=Object.entries(g).map(([src,o])=>{const inf=srcInfo(src);return inf?'<li><span class="t"><b>'+esc(inf.name)+'</b><small>'+o.d+' van '+o.n+' in je kar'+(o.pl?' · gepland voor '+esc(o.pl===today()?'vandaag':o.pl===addD(today(),1)?'morgen':nice(o.pl)):'')+'</small></span><button class="fr'+(o.pl?' on':'')+'" data-shopday="'+esc(src)+'">'+(o.pl?I.ok+'Gepland':'Op mijn dag')+'</button></li>':''}).join('');
     return rows?'<h2 class="sec" style="margin-top:0">Ingepland</h2><div class="card" style="padding:4px 12px;margin-bottom:14px"><ul class="list plan">'+rows+'</ul></div>':''})()+(its.length?'<p class="note" style="margin-top:0">Tik op '+I.rep.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-3px"')+' om een product elke week automatisch op je lijst te zetten. Op maandag start een nieuwe lijst: afgevinkte items verdwijnen, herhalingen komen terug.</p>'+
-   (open.length?'<div class="card" style="padding:4px 10px"><ul class="list">'+CATS.filter(([c])=>groups[c]).map(([c,n])=>'<li class="sub">'+n+'</li>'+groups[c].sort((a,b)=>a[1].text.localeCompare(b[1].text)).map(row).join('')).join('')+'</ul></div>':'<div class="card empty" style="padding:16px">'+ILL.bag+'<b>Alles gehaald!</b></div>')+
+   (open.length?'<div class="card" style="padding:4px 10px"><ul class="list">'+CATS.filter(([c])=>groups[c]).map(([c,n])=>'<li class="sub">'+n+'</li>'+groups[c].sort((a,b)=>a[1].text.localeCompare(b[1].text)).map(row).join('')).join('')+'</ul></div>':'<div class="card empty" style="padding:16px">'+ILL.bag+'<b>Alles gehaald!</b><p>Je bent klaar voor de week. Fijn gedaan.</p></div>')+
    (done.length?'<h2 class="sec" style="font-size:17px;color:var(--mut)">In je kar ('+done.length+')</h2><div class="card" style="padding:4px 10px"><ul class="list">'+done.map(row).join('')+'</ul></div><div class="actions"><button class="btn" data-shopclear>Afgevinkte weghalen</button>'+(!shopFr()&&done.some(([,x])=>x.pid)?'<button class="btn" data-shopfridge>Afgevinkte in koelkast zetten</button>':'')+'</div>':''):
    '<div class="card empty">'+ILL.bag+'<b>Je lijst voor deze week is leeg</b><p>Typ wat je nodig hebt, scan een barcode, of zet een gerecht dat je wilt proberen erop: dan komen alle ingrediënten op je lijst.</p><div class="eacts"><button class="btn pri" data-gotab="ideeen">'+I.book+'Kies een recept</button></div></div>')+'</main>';
 }
@@ -1514,7 +1519,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=32;
+const APPV=33;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));

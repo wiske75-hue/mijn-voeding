@@ -1400,3 +1400,13 @@ nav.tabs button{letter-spacing:-.02em}
 .rin small{letter-spacing:-.02em}
 .rin small{font-size:11px;margin-top:0}.rin>span{line-height:1.15}
 .skelcard{list-style:none;margin:8px 0 0;padding:0}
+/* v33: doelgradiënt in de boodschappenlijst */
+.shprog{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:2px 0 12px}
+.shprog i{display:block;height:6px;border-radius:3px;background:rgb(var(--hl) / .12);overflow:hidden;position:relative}
+.shprog i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--good);transform:translateX(calc(var(--fill,0)*1% - 100%));transition:transform .45s var(--ease-out,ease-out)}
+.shprog span{font-size:13px;font-weight:700;color:var(--onplum2,var(--mut));font-variant-numeric:tabular-nums}
+/* v33: doelgradiënt in de boodschappenlijst */
+.shprog{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:2px 0 12px}
+.shprog i{display:block;height:6px;border-radius:3px;background:rgb(var(--hl) / .12);overflow:hidden;position:relative}
+.shprog i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--good);transform:translateX(calc(var(--fill,0)*1% - 100%));transition:transform .45s var(--ease-out,ease-out)}
+.shprog span{font-size:13px;font-weight:700;color:var(--onplum2,var(--mut));font-variant-numeric:tabular-nums}

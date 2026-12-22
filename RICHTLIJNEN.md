@@ -94,3 +94,18 @@ Aanleiding: een TikTok over "20 UI-details die de beste apps hebben". Enkel de b
 - **Toetsenbord:** de zoekvakken bij recepten tonen een vergrootglas als Enter-knop (`enterkeyhint="search"`).
 - **Al aanwezig:** korte trilling bij toevoegen, afvinken en verwijderen (uit te zetten in Instellingen), ongedaan maken in plaats van "weet je het zeker?", en het juiste cijfertoetsenbord bij hoeveelheden.
 - **Niet van toepassing:** de "safe triangle" van Amazon. Die is voor submenu's die openen als je er met een muis over beweegt, en die heeft deze app niet.
+
+## Wetten van UX (v33)
+
+Bron: [Laws of UX van Jon Yablonski](https://lawsofux.com/), via een TikTok met 20 wetten. Waar de app staat:
+
+- **Peak-end rule** (we onthouden het beste moment en het einde): nieuw. Na 20 uur sluit de coachzin je dag warm af met wat goed ging, bijvoorbeeld "Mooie dag: je eiwit gehaald en genoeg gedronken. Slaap lekker." Ook als er niets bijzonders was, blijft de toon vriendelijk. Een volledig afgevinkte boodschappenlijst eindigt met "Je bent klaar voor de week."
+- **Goal-gradient effect** (hoe dichter bij het doel, hoe meer je doorzet): nieuw balkje "3 van 4 in je kar" bij de boodschappen. Bestond al bij de ring, de macro's, het water en de weekuitdaging.
+- **Zeigarnik effect** (onafgewerkte dingen blijven hangen): de coachzin noemt wat er nog open staat, bijvoorbeeld "Nog 970 kcal en 41 g eiwit…".
+- **Progressive disclosure:** "Meer voor deze dag" en de filters bij recepten staan ingeklapt.
+- **Recognition over recall:** recent, vaak en favorieten bij het toevoegen.
+- **Default effect:** het juiste eetmoment volgens het uur en je laatste hoeveelheid als standaard.
+- **Tesler's law:** de app rekent zelf portie, weekbudget en recepten om.
+- **Paradox of the active user:** uitleg in context in plaats van een handleiding, plus lege schermen met een knop.
+- **Serial position effect:** Vandaag staat eerst en Voortgang laatst in de tabbalk.
+- **Aesthetic-usability, Proximity, Common region, Similarity, Von Restorff:** gedekt door de eerdere ronden (uitlijnen, kaarten, één opvallende hoofdknop).
