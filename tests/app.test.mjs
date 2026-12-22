@@ -1,0 +1,98 @@
+/* Controles in een echte browser. Nodig: Playwright met Chromium; ontbreekt dat, dan worden ze overgeslagen. */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+let pw = null; try { pw = createRequire(import.meta.url)('playwright'); } catch { }
+const skip = pw ? false : 'Playwright ontbreekt', R = fileURLToPath(new URL('../', import.meta.url));
+const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+let srv, basis, b, extra = '';   // extra: doet alsof er een nieuwe versie online staat
+before(async () => {
+  if (!pw) return;
+  srv = createServer((q, a) => { let f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'; if (f.includes('..') || !existsSync(R + f) || !statSync(R + f).isFile()) { a.writeHead(404); return a.end(); } let d = readFileSync(R + f); if (f === 'sw.js' && extra) d = String(d).replace(/mijn-voeding-v\d+'/, "mijn-voeding-v999'"); if (f === 'store.js' && extra) d = String(d) + '\nwindow.nieuweVersie=1;'; a.writeHead(200, { 'content-type': TYPE[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); a.end(d); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); basis = `http://localhost:${srv.address().port}/`; b = await pw.chromium.launch();
+});
+after(async () => { if (b) await b.close(); if (srv) { srv.closeAllConnections(); srv.close(); } });
+const DAG = '2026-01-05', eten = (id, name) => ({ id, name, quick: true, amt: '1', slot: 'o', kcal: 100, p: 5, c: 10, f: 2, vz: 1 });
+const OUD = { S: { days: { [DAG]: { items: [eten('a', 'Oude havermout')] } }, settings: { main: { recSeed: true } }, recipes: {} }, M: { days: { [DAG]: 1000 }, settings: { main: 1000 } }, T: { products: { weg1: 900 } } };
+async function open(ctx, wacht = true) { const p = await ctx.newPage(); p.fouten = []; p.on('pageerror', e => p.fouten.push(e.message)); await p.goto(basis); if (wacht) await p.waitForFunction(() => geladen); return p; }
+const nieuw = async (ls, sw = 'block') => { const c = await b.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: sw }); await c.route(u => u.hostname !== 'localhost', r => r.abort()); if (ls) { const p = await c.newPage(); await p.goto(basis + 'manifest.webmanifest'); await p.evaluate(ls => { for (const k in ls) localStorage.setItem(k, ls[k]); }, ls); await p.close(); } return c; };
+const inDb = (p, kind, id) => p.evaluate(([k, i]) => dbTx(['docs'], 'readonly', t => t.objectStore('docs').get([k, i])), [kind, id]);
+
+test('verhuis: alles komt mee, de oude kopie blijft staan', { skip }, async () => {
+  const c = await nieuw({ 'mijnvoeding:data': JSON.stringify(OUD) }), p = await open(c);
+  assert.equal(await p.evaluate(d => S.days[d].items[0].name, DAG), 'Oude havermout'); assert.equal((await inDb(p, 'days', DAG)).m, 1000); assert.equal((await inDb(p, 'products', 'weg1')).t, 900);
+  assert.equal(await p.evaluate(() => localStorage.getItem('mijnvoeding:data')), JSON.stringify(OUD)); assert.ok(await p.evaluate(() => +localStorage.getItem('mijnvoeding:opslag') > 0)); assert.deepEqual(p.fouten, []);
+  /* aanpassen en meteen herladen: de nieuwe toestand wint van de oude kopie */
+  await p.evaluate(d => put('days', d, { items: [] , note: 'nieuw' }), DAG); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(d => S.days[d].note, DAG), 'nieuw');
+  /* verwijderd blijft verwijderd */
+  await p.evaluate(d => del('days', d), DAG); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(d => d in S.days, DAG), false);
+  /* na 30 dagen mag de kopie weg, de gegevens niet */
+  await p.evaluate(() => { put('products', 'px', { name: 'Brood' }); localStorage.setItem('mijnvoeding:opslag', String(Date.now() - 31 * 864e5)); }); await p.reload(); await p.waitForFunction(() => geladen);
+  assert.equal(await p.evaluate(() => localStorage.getItem('mijnvoeding:data')), null); assert.equal(await p.evaluate(() => S.products.px.name), 'Brood'); await c.close();
+});
+test('opslag gaat niet open na de verhuis: niets leeg of overschreven', { skip }, async () => {
+  const c = await nieuw({ 'mijnvoeding:data': JSON.stringify(OUD), 'mijnvoeding:opslag': '5' }); await c.addInitScript(() => { IDBFactory.prototype.open = () => { throw new Error('stuk'); }; });
+  const p = await open(c, false); await p.waitForSelector('#opnieuw'); assert.equal(await p.evaluate(() => localStorage.getItem('mijnvoeding:data')), JSON.stringify(OUD)); await c.close();
+});
+test('toestel zonder IndexedDB werkt zoals vroeger', { skip }, async () => {
+  const c = await nieuw({ 'mijnvoeding:data': JSON.stringify(OUD) }); await c.addInitScript(() => { IDBFactory.prototype.open = () => { throw new Error('stuk'); }; });
+  const p = await open(c); await p.evaluate(() => put('products', 'px', { name: 'Brood' })); await p.waitForTimeout(50); await p.reload(); await p.waitForFunction(() => geladen); assert.deepEqual(await p.evaluate(d => [S.products.px.name, S.days[d].items.length], DAG), ['Brood', 1]); await c.close();
+});
+test('mislukt opslaan wordt gemeld en opnieuw geprobeerd', { skip }, async () => {
+  const c = await nieuw(), p = await open(c); await p.waitForTimeout(100);
+  await p.evaluate(() => { window.__tx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, m) { if (m === 'readwrite') throw new Error('vol'); return window.__tx.apply(this, arguments); }; put('products', 'px', { name: 'Brood' }); });
+  await p.waitForFunction(() => /Opslaan op dit toestel lukte niet/.test(document.querySelector('#toastMsg').textContent)); await p.evaluate(() => { IDBDatabase.prototype.transaction = window.__tx; }); await p.waitForTimeout(3600); assert.equal((await inDb(p, 'products', 'px')).data.name, 'Brood'); await c.close();
+});
+const LC = { 'mijnvoeding:sync': JSON.stringify({ url: 'https://voorbeeld.supabase.co', key: 'x', pulled: '2026-01-01T00:00:00Z' }) };
+/* de app zet zelf elke week shopWeek in de instellingen: dat telt hier niet mee */
+const rij = p => p.evaluate(() => queue.filter(x => x[0] !== 'settings'));
+/* nagebootste online kant: onthoudt wat verstuurd wordt en antwoordt traag */
+const nepSync = p => p.evaluate(() => { window.verstuurd = []; Sync.user = { id: 'u', email: '' }; const q = { select: () => q, gt: () => q, order: () => q, range: async () => ({ data: [] }) }; Sync.sb = { from: () => ({ ...q, upsert: async r => { window.verstuurd.push(JSON.parse(JSON.stringify(r))); await new Promise(f => setTimeout(f, 300)); return {}; } }) }; });
+test('synchroniseren: de verhuis duwt niets ouds online, wat nog wachtte wel', { skip }, async () => {
+  const c = await nieuw({ ...LC, 'mijnvoeding:data': JSON.stringify(OUD) }), p = await open(c); assert.deepEqual(await rij(p), []); await c.close();
+  const d = await nieuw({ ...LC, 'mijnvoeding:data': JSON.stringify(OUD), 'mijnvoeding:queue': JSON.stringify([['days', DAG]]) }), q = await open(d); assert.deepEqual(await rij(q), [['days', DAG]]); await d.close();
+});
+test('synchroniseren: een wijziging tijdens het versturen gaat de volgende keer mee', { skip }, async () => {
+  const c = await nieuw({ ...LC, 'mijnvoeding:data': JSON.stringify(OUD) }), p = await open(c); await p.waitForTimeout(200); await nepSync(p);
+  await p.evaluate(async () => { put('products', 'px', { name: 'een' }); const s = Sync.now(); await new Promise(f => setTimeout(f, 100)); put('products', 'px', { name: 'twee' }); await s; });
+  assert.deepEqual(await rij(p), [['products', 'px']]); await p.evaluate(() => Sync.now()); assert.equal(await p.evaluate(() => verstuurd.at(-1)[0].data.name), 'twee'); assert.deepEqual(await rij(p), []); await c.close();
+});
+test('synchroniseren: het andere venster vergeet de wachtrij niet', { skip }, async () => {
+  const c = await nieuw({ ...LC, 'mijnvoeding:data': JSON.stringify(OUD) }), p = await open(c), q = await open(c); await p.evaluate(() => put('products', 'px', { name: 'x' })); await q.waitForFunction(() => S.products.px); await q.evaluate(() => put('products', 'py', { name: 'y' })); await p.waitForFunction(() => S.products.py); await p.close(); await q.close();
+  const r = await open(c); assert.deepEqual((await rij(r)).map(x => x[1]).sort(), ['px', 'py']); await c.close();
+});
+test('onleesbare oude gegevens: foutscherm, niets gewist', { skip }, async () => {
+  const c = await nieuw({ 'mijnvoeding:data': '{kapot' }), p = await open(c, false); await p.waitForSelector('#opnieuw'); assert.equal(await p.evaluate(() => localStorage.getItem('mijnvoeding:data')), '{kapot'); await c.close();
+});
+test('klok die achterloopt: de laatste wijziging blijft', { skip }, async () => {
+  const x = structuredClone(OUD); x.M.days[DAG] = Date.now() + 864e5; const c = await nieuw({ 'mijnvoeding:data': JSON.stringify(x) }), p = await open(c); await p.evaluate(d => del('days', d), DAG); await p.waitForTimeout(100); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(d => d in S.days, DAG), false); await c.close();
+});
+test('twee vensters nemen elkaars wijzigingen over', { skip }, async () => {
+  const c = await nieuw(), p = await open(c), q = await open(c); await p.evaluate(() => put('products', 'px', { name: 'Brood' })); await q.waitForFunction(() => S.products.px); await q.evaluate(() => put('products', 'py', { name: 'Kaas' })); await p.waitForFunction(() => S.products.py); assert.ok(await inDb(p, 'products', 'px')); await c.close();
+});
+test('back-up terugzetten kan ongedaan, ook na herladen', { skip }, async () => {
+  const c = await nieuw({ 'mijnvoeding:data': JSON.stringify(OUD) }), p = await open(c); await p.click('#btnMore');
+  await p.setInputFiles('#bkup', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'mijn-voeding', S: { ...OUD.S, days: {}, products: { p9: { name: 'Uit back-up', por: [] } } }, M: {} })) });
+  await p.click('[data-imp=replace]'); await p.waitForFunction(() => S.products.p9 && !Object.keys(S.days).length); await p.waitForTimeout(400); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(() => S.products.p9.name), 'Uit back-up');
+  await p.click('#btnMore'); await p.click('#bkundo'); await p.waitForFunction(d => S.days[d], DAG); await p.waitForTimeout(100); assert.equal(await p.$('#bkundo'), null); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('dubbel tikken op Toevoegen telt één keer', { skip }, async () => {
+  const c = await nieuw(), p = await open(c); await p.click('[data-add], .add >> nth=0'); await p.click('#fQuick, #tQuick, [data-quick] >> nth=0').catch(() => { }); await p.waitForSelector('#qk'); await p.fill('#qk', '200'); await p.waitForTimeout(600);
+  const r = await p.locator('#ok').boundingBox(); await p.mouse.dblclick(r.x + r.width / 2, r.y + r.height / 2, { delay: 40 }); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => Object.values(S.days).flatMap(d => d.items || []).length), 1); await c.close();
+});
+test('opent zonder internet, en vraagt het bij een nieuwe versie', { skip }, async () => {
+  const c = await nieuw(null, 'allow'), p = await open(c); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.evaluate(() => put('products', 'px', { name: 'Brood' }));
+  await c.setOffline(true); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(() => S.products.px.name), 'Brood'); await c.setOffline(false);
+  extra = 1; await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); await p.waitForFunction(() => /nieuwe versie/.test(document.querySelector('#toastMsg').textContent), null, { timeout: 15000 });
+  assert.equal(await p.evaluate(() => window.nieuweVersie), undefined);
+  /* lukt opslaan niet, dan niet vernieuwen: anders is de laatste wijziging weg */
+  await p.evaluate(() => { window.__tx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, m) { if (m === 'readwrite') throw new Error('vol'); return window.__tx.apply(this, arguments); }; S.products.px = { name: 'Kaas' }; M.products.px = Date.now(); markeer('products', 'px'); });
+  await p.click('#toastBtn'); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.nieuweVersie), undefined); assert.match(await p.textContent('#toastMsg'), /[Oo]p(ge)?sla/); assert.ok(await p.isVisible('#toastMsg'));
+  await p.evaluate(() => { IDBDatabase.prototype.transaction = window.__tx; }); await p.waitForFunction(() => /nieuwe versie/.test(document.querySelector('#toastMsg').textContent), null, { timeout: 15000 }); await p.click('#toastBtn'); await p.waitForFunction(() => window.nieuweVersie && geladen); assert.equal(await p.evaluate(() => S.products.px.name), 'Kaas'); extra = ''; await c.close();
+});
+test('de vijf tabbladen openen zonder fouten', { skip }, async () => {
+  const c = await nieuw(), p = await open(c); for (const t of ['week', 'ideeen', 'lijst', 'voortgang', 'dag']) { await p.click(`nav [data-tab=${t}]`); await p.waitForTimeout(80); assert.ok(await p.evaluate(() => document.querySelector('#view').textContent.length > 40), t); } assert.deepEqual(p.fouten, []); await c.close();
+});

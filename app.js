@@ -154,7 +154,7 @@ const st={tab:'dag',date:today(),week:monday(today()),mseg:'instellingen',iseg:'
 
 /* ---------- Melding ---------- */
 let tt;
-function toast(msg,label,fn){const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid','out');clearTimeout(tt);tt=setTimeout(hideT,5000)}
+function toast(msg,label,fn,ms){const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid','out');clearTimeout(tt);tt=setTimeout(hideT,ms||5000)}
 function hideT(){const el=$('#toast');if(el.classList.contains('hid'))return;el.classList.add('out');clearTimeout(tt);tt=setTimeout(()=>{el.classList.add('hid');el.classList.remove('out');el.style.transform='';el.style.opacity=''},320)}
 /* melding wegvegen (Sonner): opzij of naar beneden, een snelle veeg volstaat */
 {const el=$('#toast');let g=null;
@@ -1532,7 +1532,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=38;
+const APPV=39;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1554,7 +1554,7 @@ function viewMore(){
      (nFotos()?'<button id="bklite"><span class="ico">'+I.dl+'</span><span class="tx">Back-up zonder foto\'s<small>Kleiner bestand. Alles gaat mee, behalve de '+nFotos()+' receptfoto\'s</small></span></button>':'')+
      '<button id="bkxls"><span class="ico">'+I.table+'</span><span class="tx">Exporteren naar Excel<small>Je voedingsdagboek, dagtotalen en metingen</small></span></button>'+
      '<label class="mlb filebtn"><span class="ico">'+I.up+'</span><span class="tx">Back-up terugzetten<small>Eerst zie je wat erin zit</small></span><input type="file" id="bkup" accept="application/json,.json"></label>'+
-     (localStorage.getItem(LPRE)?'<button id="bkundo"><span class="ico">'+I.rep+'</span><span class="tx">Toestand van vóór het terugzetten<small>Zet terug wat er stond voor je laatste import</small></span></button>':'')+'</div></div>'+
+     (Voor.er?'<button id="bkundo"><span class="ico">'+I.rep+'</span><span class="tx">Toestand van vóór het terugzetten<small>Zet terug wat er stond voor je laatste import</small></span></button>':'')+'</div></div>'+
      '<div class="card"><h3 style="margin:0 0 6px">Synchroniseren tussen telefoon en computer</h3>'+
      (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div><details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'
      :!Sync.user?'<p style="margin:0 0 8px">Gekoppeld aan <b>'+esc(c.url.replace('https://',''))+'</b>. Log in met hetzelfde e-mailadres en wachtwoord op al je toestellen.</p><label class="f" for="sbem">E-mailadres</label><input type="email" id="sbem" autocomplete="email"><label class="f" for="sbpw">Wachtwoord</label><input type="password" id="sbpw" autocomplete="current-password"><div class="actions"><button class="btn pri" id="sbin">Inloggen</button><button class="btn" id="sbup">Account aanmaken</button><button class="btn" id="sbforget">Ontkoppelen</button></div><p class="note" id="sbmsg"></p>'
@@ -1577,12 +1577,12 @@ function bindMore(){
   b('#sbnow',async()=>{await Sync.now();render();toast(Sync.err||'Gesynchroniseerd')});
   b('#sbout',async()=>{await Sync.signOut();render()});
   b('#bkdown',()=>doBackup());b('#bklite',()=>doBackup(true));b('#bkxls',openExport);
-  b('#bkundo',()=>{try{const x=JSON.parse(localStorage.getItem(LPRE));restoreSnap(x.S);localStorage.removeItem(LPRE)}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
+  b('#bkundo',async()=>{try{const x=await Voor.get();restoreSnap(x.S);await allesBewaard();await Voor.clear();render()}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
   const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
 }
 
 /* ---------- Back-up en export ---------- */
-const LBK='mijnvoeding:lastbk',LPRE='mijnvoeding:voorimport';
+const LBK='mijnvoeding:lastbk';
 const lastBk=()=>+(localStorage.getItem(LBK)||0);
 const agoTxt=ms=>{const d=Math.floor((Date.now()-ms)/864e5);return d<=0?'vandaag':d===1?'gisteren':d+' dagen geleden'};
 function bkDue(){
@@ -1657,8 +1657,11 @@ function openImport(j){
   $('#sh').onclick=e=>{const b=e.target.closest('[data-imp]');if(b)applyImport(j,b.dataset.imp)};
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-function applyImport(j,mode){
-  const snap=JSON.parse(JSON.stringify(S));try{localStorage.setItem(LPRE,JSON.stringify({datum:new Date().toISOString(),S:snap}))}catch(e){}
+let impBezig=false;
+async function applyImport(j,mode){
+  if(impBezig)return;impBezig=true;const snap=JSON.parse(JSON.stringify(S));
+  /* zonder kopie van nu zetten we niets terug */
+  try{await Voor.save(snap)}catch(e){toast('Er is geen plaats voor een kopie van wat er nu staat. Er is niets veranderd.');return}finally{impBezig=false}
   let n=0;
   KINDS.forEach(k=>{const src=j.S[k]||{},bm=(j.M&&j.M[k])||{};
     if(mode==='replace')Object.keys(S[k]).forEach(id=>{if(!(id in src)){del(k,id);n++}});
@@ -3319,7 +3322,13 @@ document.addEventListener('submit',e=>{if(e.target.id==='wform'){e.preventDefaul
   if(e.target.id==='shopf'){e.preventDefault();const v=$('#shopin').value;if(v.trim()){const p=prods().find(x=>x.name.toLowerCase()===v.trim().toLowerCase());shopAdd({text:v,pid:p?p.id:''});setTimeout(()=>{const i=$('#shopin');if(i)i.focus()},60)}}});
 
 /* ---------- Opstarten ---------- */
-loadStore();
+/* Pas starten als alles geladen is: tot dan doet een tik niets, anders schrijf je over je gegevens heen */
+document.body.inert=true;
+loadStore().then(start,e=>{console.error(e);document.body.inert=false;document.querySelector('nav.tabs').hidden=true;
+  $('#btnCal').hidden=$('#btnMore').hidden=true;
+  $('#view').innerHTML='<main class="wrap"><div class="empty"><b>Je gegevens gaan nu niet open</b><p>Er is niets gewist. Sluit de app helemaal en open ze opnieuw. Lukt het niet, start dan je toestel opnieuw op.</p><button class="btn pri" id="opnieuw">Opnieuw proberen</button></div></main>';
+  $('#opnieuw').onclick=()=>location.reload()});
+function start(){document.body.inert=false;
 try{st.macOpen=!!localStorage.getItem('mijnvoeding:macopen')}catch(e){}
 // oude metingen: één arm/dij → links
 Object.entries(S.body).forEach(([d,b])=>{if((b.arm!=null&&b.armL==null)||(b.dij!=null&&b.dijL==null)){const n={...b};if(b.arm!=null){n.armL=b.arm;delete n.arm}if(b.dij!=null){n.dijL=b.dij;delete n.dij}put('body',d,n)}});
@@ -3331,6 +3340,8 @@ render();setStatus();
 /* vraag de browser om je gegevens niet zelf op te ruimen */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
 Sync.init().then(()=>{if(st.tab==='meer')render()});
+setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>fotoOnderhoud())},4000);
+}
 /* ---------- Vangnet: een onverwachte fout laat nooit een knop hangen ---------- */
 function freeBusy(){document.querySelectorAll('button[data-busy]').forEach(b=>{b.innerHTML=b.dataset.busy;delete b.dataset.busy;b.disabled=false});document.querySelectorAll('.imp p.note,.skelrec').forEach(n=>n.remove())}
 let crashT=0;
@@ -3360,10 +3371,19 @@ async function fotoOnderhoud(){
       if(!ok){const x=S.recipes[id];if(x)put('recipes',id,{...x,img:''})}}catch(e){}}
   for(const k in tries)if(!S.recipes[k])delete tries[k];try{localStorage.setItem('mijnvoeding:imgtry',JSON.stringify(tries))}catch(e){}
 }
-setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>fotoOnderhoud())},4000);
 let lastDay=today();
-function dayRoll(){const td=today();if(td===lastDay)return;if(st.date===lastDay)st.date=td;if(st.week===monday(lastDay))st.week=monday(td);lastDay=td;if(!dlg.open)render()}
+function dayRoll(){if(!geladen)return;const td=today();if(td===lastDay)return;if(st.date===lastDay)st.date=td;if(st.week===monday(lastDay))st.week=monday(td);lastDay=td;if(!dlg.open)render()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayRoll()});
 setInterval(()=>{if(document.visibilityState==='visible')dayRoll()},60000);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* nieuwe versie: de app opent meteen vanaf je toestel, en vraagt het als er een nieuwe klaarstaat */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  let herlaad=false,gevraagd=null;const sw=navigator.serviceWorker;
+  sw.addEventListener('controllerchange',()=>{if(herlaad)location.reload()});
+  const vraag=w=>{if(!sw.controller||gevraagd===w||w.state!=='installed')return;
+    if(!geladen||dlg.open||!$('#toast').classList.contains('hid')){setTimeout(()=>vraag(w),4000);return}
+    gevraagd=w;toast('Er is een nieuwe versie','Vernieuwen',async()=>{try{await allesBewaard()}catch(e){gevraagd=null;setTimeout(()=>{toast('Nog niet alles is opgeslagen. Ik vraag het zo opnieuw.');setTimeout(()=>vraag(w),6000)},50);return}if(w.state!=='installed')return location.reload();herlaad=true;w.postMessage('vernieuw')},20000)};
+  sw.register('sw.js').then(r=>{if(r.waiting)vraag(r.waiting);
+    r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(()=>vraag(w),1000)})});
+    let laatst=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-laatst>36e5){laatst=Date.now();r.update().catch(()=>{})}});
+  }).catch(()=>{})}
 }

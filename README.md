@@ -84,7 +84,10 @@ De eerste keer dat je scant, vraagt de app of hij de camera mag gebruiken: kies 
 
 ## Een nieuwe versie
 
-Verhoog in `sw.js` het versienummer (bijvoorbeeld `mijn-voeding-v2` → `mijn-voeding-v3`). Daarna krijgt iedereen de nieuwe versie de volgende keer dat de app opent.
+1. Voer de controles uit: `node --test tests/*.test.mjs` (de browsercontroles hebben Playwright nodig).
+2. Verhoog `VERSIE` in `sw.js` én `APPV` in `app.js`.
+
+De app opent vanaf je toestel en haalt een nieuwe versie op de achtergrond op. Daarna toont ze "Er is een nieuwe versie" met de knop Vernieuwen.
 
 ## Bestanden
 
