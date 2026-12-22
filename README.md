@@ -12,7 +12,7 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Snel toevoegen op het eerste scherm: je vaste ontbijt (of lunch, diner, tussendoortje) herkent de app vanzelf, en je favorieten staan klaar als knopjes. Neem in één tik gisteren of dezelfde dag vorige week over.
 - Typ gewoon wat je at, bijvoorbeeld "2 sneden brood met kaas" of "150 g kip": de app zoekt de producten en hoeveelheden erbij.
 - Favorieten met een ster, en vaste items die elke dag of elke weekdag vanzelf op je dag komen (beheer ze bij Instellingen).
-- − en + naast elk item, een menu ⋯ per dagdeel (bewaren als maaltijd, kopiëren, verplaatsen, leegmaken) en vegen over het scherm om naar een andere dag te gaan.
+- − en + naast elk item, een menu ⋯ per dagdeel (opslaan als maaltijd, kopiëren, verplaatsen, leegmaken) en vegen over het scherm om naar een andere dag te gaan.
 - Realistische hoeveelheden: hele sneden en stuks, anders afgerond op grammen.
 - Doelen: afvallen, op gewicht blijven, aankomen of body recompositie.
 - Kleuren die vertellen hoe het gaat: groen met ✓ als je eiwit of vezels haalt, een koraal stuk als je te veel vet of koolhydraten at, en een groene ring als je bijna op je caloriedoel zit. Bolletjes per dag en een overzicht "Doelen per dag" in Week.
