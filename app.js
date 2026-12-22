@@ -380,8 +380,7 @@ function viewDay(){
   const wb=weekBudget(mon),wo=eat+plan>wb;
   const label=k===td?'Vandaag':k===addD(td,1)?'Morgen':k===addD(td,-1)?'Gisteren':DAYL[pk(k).getDay()];
   const mo=st.macOpen,mst=x=>MINK[x]?(hitG(x,t[x],g[x])?' ok':''):(t[x]>g[x]*1.05?' ov':'');
-  const mac=macroRow('Eiwit','p',t.p,g.p)+(mo?[['Koolhydraten','c'],['Vet','f'],['Vezels','vz']].map(([n,x])=>macroRow(n,x,t[x],g[x])).join(''):'')+
-    '<button class="macmore'+(mo?' open':'')+'" data-macmore aria-expanded="'+!!mo+'">'+(mo?'<span>Minder tonen</span>':[['c','Koolh.'],['f','Vet'],['vz','Vezels']].map(([x,n])=>'<span class="mpill'+mst(x)+'" style="--w:'+Math.min(100,t[x]/(g[x]||1)*100).toFixed(1)+'%;--mc:'+MC[x]+'"><i></i>'+n+'<b data-cu="x'+x+'" data-v="'+t[x]+'">'+n0(t[x])+'</b><em>/'+n0(g[x])+(mst(x)===' ok'?' ✓':'')+'</em></span>').join(''))+'<i class="chev">'+I.down+'</i></button>';
+  const mac=[['Eiwit','p'],['Koolhydraten','c'],['Vet','f'],['Vezels','vz']].map(([n,x])=>macroRow(n,x,t[x],g[x])).join('');
   checkCheer(k,t,g);const coach=coachHTML(coachLine(k,t,g)),rh=rhythm(k);
   const selOn=st.sel&&st.sel.date===k;
   const empty=SLOTS.map(x=>x[0]).filter(s=>!items.some(i=>i.slot===s));
@@ -728,20 +727,33 @@ function openAmount(pid,entry){
   };
   draw();
 }
-function openMealAmount(mid,entry){
-  const m=S.meals[mid]||(entry&&{name:entry.name,items:entry.parts||[]});if(!m)return;
-  const t=tot(m.items),ctx=entry?{slot:entry.slot,date:st.date}:{slot:addCtx?addCtx.slot:defSlot(),date:addCtx?addCtx.date:st.date};
-  sheet(m.name,'<ul class="note" style="padding-left:18px">'+m.items.map(i=>'<li>'+esc(i.name)+(i.brand?' ('+esc(i.brand)+')':'')+' – '+esc(i.amt)+'</li>').join('')+'</ul>'+
-   '<label class="f" for="mx">Aantal porties</label><input type="text" id="mx" inputmode="decimal" min="0.5" step="0.5" value="'+(entry?entry.x||1:1)+'">'+
-   '<div class="atools">'+(S.meals[mid]?'<button class="pillb'+(isFav('m:'+mid)?' on':'')+'" id="favb">'+(isFav('m:'+mid)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>':'')+recSel((recOf(entry)||{}).days||'')+'</div>'+
-   momentSel('slotSel',ctx.slot)+
-   '<div class="preview" id="pv"></div><div class="actions"><button class="btn pri" id="ok">'+(entry?'Opslaan':'Toevoegen')+'</button>'+(entry?'<button class="btn" id="cpy">Kopiëren</button><button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>','Maaltijd');
-  const upd=()=>{const x=num($('#mx').value);$('#pv').innerHTML=pvHTML({kcal:t.kcal*x,p:t.p*x,c:t.c*x,f:t.f*x,vz:t.vz*x})};
-  upd();$('#mx').addEventListener('input',upd);
-  $('#ok').onclick=()=>{const x=num($('#mx').value);if(!(x>0))return;
-    let it=entryM(m,mid,x,$('#slotSel').value,entry&&entry.id);if(entry&&entry.rec)it.rec=entry.rec;const rv=$('#recsel').value;
-    if(rv||it.rec)it=saveRecur(it,rv,ctx.date);
-    upsertEntry(ctx.date,it);buzz();closeSheet();if(!entry)toast(m.name+' toegevoegd'+recMsg(rv))};
+/* maaltijd of suggestie op je dag: porties, en elk ingrediënt aanpassen, weglaten of erbij doen */
+function partStep(p,P){const g=+p.g||0;if(P&&P.uw)return P.uw/2;return g<=20?5:g<=100?10:g<=300?25:50}
+function scalePart(p,g){const P=p.pid&&prod(p.pid);g=Math.max(0,Math.round(g*10)/10);if(P)return {...p,g,u:'g',q:g,amt:amtText(P,g),...forG(P,g)};
+  const f=g/(+p.g||g||1),o={...p,g};['kcal','p','c','f','vz'].forEach(k=>{o[k]=(+p[k]||0)*f});o.amt=n0(g)+' g';return o}
+function openMealAmount(mid,entry,pre,D0){
+  const m=S.meals[mid]||(entry&&{name:entry.name,items:entry.parts||[]})||(pre&&{name:pre.name,items:pre.items});if(!m)return;
+  const ctx=entry?{slot:entry.slot,date:st.date}:pre?{slot:pre.slot||defSlot(),date:pre.date||st.date}:{slot:addCtx?addCtx.slot:defSlot(),date:addCtx?addCtx.date:st.date};
+  const D=D0||{parts:m.items.map(x=>({...x})),x:entry?entry.x||1:1,slot:ctx.slot,ch:!!pre&&!mid,rec:(recOf(entry)||{}).days||''};
+  const t=tot(D.parts);
+  sheet(m.name,'<p class="lead" style="margin:0 0 8px">Pas aan wat je echt eet: meer of minder van iets, iets weglaten of iets toevoegen.</p>'+
+   '<ul class="medit">'+D.parts.map((x,i)=>{const P=x.pid&&prod(x.pid),can=!!(+x.g);return '<li><span class="t"><b>'+esc(x.name)+'</b><small>'+esc(x.amt||'')+' · '+n0(x.kcal)+' kcal · '+n0(x.p)+' g eiwit</small></span>'+(can?'<span class="stepper"><button data-mpm="'+i+'" data-d="-1" aria-label="Minder '+esc(x.name)+'">−</button><button data-mpm="'+i+'" data-d="1" aria-label="Meer '+esc(x.name)+'">+</button></span>':'')+'<button class="icon-btn mrm" data-mprm="'+i+'" aria-label="'+esc(x.name)+' weglaten">'+I.x+'</button></li>'}).join('')+'</ul>'+
+   (D.parts.length?'':'<p class="note">Er staat niets meer in. Voeg iets toe of verwijder deze maaltijd.</p>')+
+   '<button class="btn sm" id="padd" style="margin:4px 0 6px">'+I.plus+'Iets toevoegen</button>'+
+   '<label class="f">Aantal porties</label><div class="rpor" style="margin:0"><span><b>'+fmtQ(D.x)+(D.x<=1?' portie':' porties')+'</b><small>'+n0(t.kcal*D.x)+' kcal</small></span><span class="stepper"><button data-mx="-1" aria-label="Halve portie minder">−</button><b>'+fmtQ(D.x)+'</b><button data-mx="1" aria-label="Halve portie meer">+</button></span></div>'+
+   '<div class="atools">'+(S.meals[mid]&&!D.ch?'<button class="pillb'+(isFav('m:'+mid)?' on':'')+'" id="favb">'+(isFav('m:'+mid)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>':'')+recSel(D.rec)+'</div>'+
+   momentSel('slotSel',D.slot)+
+   '<div class="preview" id="pv">'+pvHTML({kcal:t.kcal*D.x,p:t.p*D.x,c:t.c*D.x,f:t.f*D.x,vz:t.vz*D.x})+'</div><div class="actions"><button class="btn pri" id="ok"'+(D.parts.length?'':' disabled')+'>'+(entry?'Opslaan':'Toevoegen')+'</button>'+(D.ch&&!pre?'<button class="btn" id="asmeal2">Bewaar als nieuwe maaltijd</button>':'')+(entry?'<button class="btn" id="cpy">Kopiëren</button><button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>','Maaltijd');
+  const keep=()=>{D.slot=$('#slotSel').value;D.rec=$('#recsel').value},redraw=()=>{const y=$('#sh').scrollTop;keep();openMealAmount(mid,entry,pre,D);$('#sh').scrollTop=y};
+  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+    if(q.mpm!=null){const i=+q.mpm,x=D.parts[i],P=x.pid&&prod(x.pid),st2=partStep(x,P),g=Math.max(st2,(+x.g)+(+q.d)*st2);D.parts[i]=scalePart(x,g);D.ch=true;buzz();redraw();return}
+    if(q.mprm!=null){D.parts.splice(+q.mprm,1);D.ch=true;buzz();redraw();return}
+    if(q.mx){D.x=Math.max(.5,Math.min(10,D.x+(+q.mx)*.5));redraw();return}};
+  $('#padd').onclick=()=>{keep();openPicker('Wat doe je erbij?',pid=>{const P=prod(pid);if(!P)return;const a=defAmt(P);const g=a.g||100;D.parts.push({name:P.name,brand:P.brand||'',pid,g,u:'g',q:g,amt:amtText(P,g),...forG(P,g)});D.ch=true;setTimeout(()=>openMealAmount(mid,entry,pre,D),0)})};
+  const build=()=>{keep();const nm=m.name;let it;if(D.ch){it=entryM({name:nm,items:D.parts},null,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}else{it=entryM(m,mid,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}
+    if(entry&&entry.rec)it.rec=entry.rec;if(D.rec||it.rec)it=saveRecur(it,D.rec,ctx.date);return it};
+  $('#ok').onclick=()=>{if(!D.parts.length)return;const it=build();upsertEntry(ctx.date,it);buzz();closeSheet();if(!entry)toast(m.name+' toegevoegd'+recMsg(D.rec))};
+  if($('#asmeal2'))$('#asmeal2').onclick=()=>{const mid2='m'+uid();put('meals',mid2,{name:m.name,items:D.parts.map(({tags,...y})=>y)});const it=build();it.mid=mid2;upsertEntry(ctx.date,it);closeSheet();toast('Opgeslagen bij Mijn maaltijden')};
   $('#recsel').onchange=e=>e.target.parentNode.classList.toggle('on',!!e.target.value);
   if($('#favb'))$('#favb').onclick=()=>{const on=togFav('m:'+mid);$('#favb').classList.toggle('on',on);$('#favb').innerHTML=on?I.starF+'Favoriet':I.star+'Favoriet maken';toast(on?m.name+' staat bij je favorieten':m.name+' uit je favorieten')};
   if(entry){$('#rm').onclick=()=>removeEntry(entry.id);$('#cpy').onclick=()=>openCopyTo([entry],m.name,false)}
@@ -1412,7 +1424,8 @@ function viewIdeas(){
 }
 function addSug(ix){
   const s=sugCache[ix];if(!s)return;
-  sheet('Toevoegen','<p style="margin-top:0"><b>'+esc(s.name)+'</b></p><ul class="note">'+s.parts.map(p=>'<li>'+esc(p.name)+' – '+esc(p.amt)+'</li>').join('')+'</ul>'+momentSel('slotSel',st.want==='snack'?'t':st.ks)+'<div class="actions"><button class="btn pri" id="ok">Zet op '+esc(nice(st.date))+'</button><button class="btn" id="asmeal">En bewaar als maaltijd</button></div>');
+  sheet('Toevoegen','<p style="margin-top:0"><b>'+esc(s.name)+'</b></p><ul class="note">'+s.parts.map(p=>'<li>'+esc(p.name)+' – '+esc(p.amt)+'</li>').join('')+'</ul>'+momentSel('slotSel',st.want==='snack'?'t':st.ks)+'<div class="actions"><button class="btn pri" id="ok">Zet op '+esc(nice(st.date))+'</button><button class="btn" id="sedit">Eerst aanpassen</button><button class="btn" id="asmeal">En bewaar als maaltijd</button></div>');
+  $('#sedit').onclick=()=>{const slot=$('#slotSel').value;st.ks=slot;openMealAmount(null,null,{name:s.name,items:s.parts.map(({tags,...x})=>x),slot,date:st.date})};
   const go=asMeal=>{const slot=$('#slotSel').value;st.ks=slot;const parts=s.parts.map(({tags,...x})=>x);const it={id:uid(),name:s.name,amt:s.parts.length+' producten',x:1,parts,slot,kcal:s.m.kcal,p:s.m.p,c:s.m.c,f:s.m.f,vz:s.m.vz};
     if(asMeal){const mid='m'+uid();put('meals',mid,{name:s.name,items:parts});it.mid=mid}
     setDay(st.date,[...dayItems(st.date),it]);buzz();closeSheet();toast('Toegevoegd aan '+nice(st.date),'Bekijk dag',()=>{st.tab='dag';render()})};
@@ -1477,7 +1490,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=19;
+const APPV=20;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
