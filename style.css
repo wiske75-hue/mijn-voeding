@@ -1249,3 +1249,18 @@ li.skel i+i{width:38%;height:9px}
 .medit li{display:flex;align-items:center;gap:8px;padding:9px 6px 9px 12px;border-radius:16px;background:var(--surf);box-shadow:var(--sh1)}
 .medit .t{flex:1;min-width:0;display:flex;flex-direction:column}.medit .t b{font-size:14px;line-height:1.25}.medit .t small{font-size:12px;color:var(--mut);font-weight:600}
 .medit .stepper{flex:none}.medit .mrm{width:34px;height:34px;color:var(--mut)}.medit .mrm svg{width:16px;height:16px}
+/* v21: rustiger ring en strakkere cijfers */
+.rsvg .rdot,.rsvg .rtk{display:none}
+.rsvg .rp,.ring2.near .rsvg .rp{filter:none!important}
+.rsvg .rt,.rsvg .rp{stroke-width:7}
+.rsvg .crt,.rsvg .crp{stroke-width:2.6}.rsvg .crp.done{filter:none}
+.sumcard .ring2{filter:none}
+.rin strong{font-family:inherit!important;font-weight:700!important;font-size:clamp(26px,7vw,31px)!important;letter-spacing:-.035em!important;font-variant-numeric:tabular-nums}
+.rin span{font-size:12px;font-weight:600;margin-top:3px;letter-spacing:.01em}
+.rin small{font-size:11px;font-weight:500;opacity:.85}
+.macros .mrow{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.macros .mrow .v{font-size:11.5px;font-weight:500}
+.macros .mrow .v b{font-weight:700;font-variant-numeric:tabular-nums}
+.macros .mrow .bar,.mrow .bar{height:6px;border-radius:6px}
+.mrow .bar i{border-radius:6px;background-image:none!important;box-shadow:none!important}
+.rin small{font-size:10.5px;letter-spacing:0}

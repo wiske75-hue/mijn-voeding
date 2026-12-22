@@ -357,7 +357,7 @@ function ringHTML(t,g,rem,over){
   return '<button class="ring2'+(over?' over':near?' near':'')+(glow?' glow':'')+'" data-goals data-pct="'+pct+'" data-rem="'+ar+'" aria-label="'+n0(ar)+' kcal '+(over?'te veel':'over')+'. Doelen openen">'+
    '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebddc2"/><stop offset="1" stop-color="#c8693f"/></linearGradient><linearGradient id="rgok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebddc2"/><stop offset="1" stop-color="#a9c79a"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="44"/><circle class="rtk" cx="60" cy="60" r="44" pathLength="360"/>'+crownHTML(t,g)+'<circle class="rp" cx="60" cy="60" r="44" stroke="'+(over?'#c27c55':near?'url(#rgok)':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/>'+
    (pct>0?'<g class="rdot" style="transform:rotate('+(from*360).toFixed(1)+'deg)"><circle cx="104" cy="60" r="7" class="rdg"/><circle cx="104" cy="60" r="2.8" class="rdc"/></g>':'')+'</svg>'+
-   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+' van '+n0(g.kcal)+'</small></span></button>';
+   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+' / '+n0(g.kcal)+'</small></span></button>';
 }
 function animRing(){
   const b=document.querySelector('.ring2');if(!b){ringPrev=null;return}
@@ -1490,7 +1490,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=20;
+const APPV=21;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
