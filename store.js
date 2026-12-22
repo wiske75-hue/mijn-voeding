@@ -24,9 +24,10 @@ function dataDB(){return dbP||(dbP=new Promise((res,rej)=>{
   q.onsuccess=()=>{clearTimeout(t);const db=q.result;db.onversionchange=()=>{db.close();dbP=null};db.onclose=()=>{dbP=null};res(db)};
   q.onerror=()=>{clearTimeout(t);rej(q.error)}}).catch(e=>{dbP=null;throw e}))}
 /* geeft pas antwoord als alles echt is weggeschreven */
-function dbTx(stores,mode,fn){return dataDB().then(db=>new Promise((res,rej)=>{
-  const t=db.transaction(stores,mode);let q;t.oncomplete=()=>res(q&&'result' in q?q.result:undefined);
-  t.onabort=t.onerror=()=>rej(t.error||new Error('opslaan mislukt'));q=fn(t);if(mode==='readwrite'&&t.commit)try{t.commit()}catch(e){}}))}
+function dbTx(stores,mode,fn,opnieuw){return dataDB().then(db=>{let t;
+  try{t=db.transaction(stores,mode)}catch(e){if(opnieuw||e.name!=='InvalidStateError')throw e;dbP=null;return dbTx(stores,mode,fn,true)}
+  return new Promise((res,rej)=>{let q;t.oncomplete=()=>res(q&&'result' in q?q.result:undefined);
+  t.onabort=t.onerror=()=>rej(t.error||new Error('opslaan mislukt'));q=fn(t);if(mode==='readwrite'&&t.commit)try{t.commit()}catch(e){}})})}
 const metaGet=k=>dbTx(['meta'],'readonly',t=>t.objectStore('meta').get(k));
 const metaPut=(k,v)=>dbTx(['meta'],'readwrite',t=>t.objectStore('meta').put(v,k));
 const metaDel=k=>dbTx(['meta'],'readwrite',t=>t.objectStore('meta').delete(k));
@@ -35,10 +36,11 @@ function neemOver(k,id,data,m,t){if(t){delete S[k][id];delete M[k][id];T[k][id]=
 const tijdVan=(k,id)=>Math.max(M[k][id]||0,T[k][id]||0);
 function markeer(k,id){id=String(id);vuil.set(qKey(k,id),[k,id])}
 /* wat in de oude tekst nieuwer is dan wat er al staat, erbij nemen */
-function voegOudeToe(x){let n=0;KINDS.forEach(k=>{
+/* inRij: enkel na de verhuis. Bij de verhuis zelf niet, anders duwt een oud toestel zijn oude gegevens over nieuwere online heen. */
+function voegOudeToe(x,inRij){let n=0;KINDS.forEach(k=>{
   const sx=x.S&&x.S[k]||{},mx=x.M&&x.M[k]||{},tx=x.T&&x.T[k]||{};
-  Object.keys(sx).forEach(id=>{const m=mx[id]||1;if(m>tijdVan(k,id)){neemOver(k,id,sx[id],m,0);markeer(k,id);qAdd(k,id);n++}});
-  Object.keys(tx).forEach(id=>{if(!(id in sx)&&tx[id]>tijdVan(k,id)){neemOver(k,id,null,0,tx[id]);markeer(k,id);qAdd(k,id);n++}})});return n}
+  Object.keys(sx).forEach(id=>{const m=mx[id]||1;if(m>tijdVan(k,id)){neemOver(k,id,sx[id],m,0);markeer(k,id);if(inRij)qAdd(k,id);n++}});
+  Object.keys(tx).forEach(id=>{if(!(id in sx)&&tx[id]>tijdVan(k,id)){neemOver(k,id,null,0,tx[id]);markeer(k,id);if(inRij)qAdd(k,id);n++}})});return n}
 const leesOude=()=>{const r=localStorage.getItem(LS);return r?JSON.parse(r):null};
 async function loadStore(){
   let verhuisd=0;try{verhuisd=+localStorage.getItem(LM)||0}catch(e){}
@@ -49,7 +51,8 @@ async function loadStore(){
     if(q)queue=q;else if(sync)try{queue=JSON.parse(localStorage.getItem(LQ)||'[]')}catch(e){queue=[]}
     if(!sync)queue=[];qReindex();
     let oud=null,leesbaar=true;try{oud=leesOude()}catch(e){leesbaar=false}
-    if(oud)voegOudeToe(oud);
+    if(!leesbaar&&!verhuisd)throw new Error('oude gegevens onleesbaar');
+    if(oud)voegOudeToe(oud,!!verhuisd);
     if(vuil.size||!verhuisd){wachtrijVuil=true;await saveNow(true);
       /* pas "verhuisd" zeggen als alles echt terug te lezen is */
       const n=await dbTx(['docs'],'readonly',t=>t.objectStore('docs').count()),m=KINDS.reduce((a,k)=>a+Object.keys(S[k]).length+Object.keys(T[k]).length,0);
@@ -67,22 +70,24 @@ async function loadStore(){
   await Voor.load();geladen=true;
 }
 function saveStore(){if(!saveT)saveT=setTimeout(()=>{saveNow().catch(()=>{})},0)}
-/* enkel wat veranderde wordt weggeschreven; lukt het niet, dan blijft het klaarstaan en probeert de app opnieuw */
-function saveNow(streng){clearTimeout(saveT);saveT=null;
-  if(opslag==='ls'){try{localStorage.setItem(LS,JSON.stringify({S,M,T}));localStorage.setItem(LQ,JSON.stringify(queue));return Promise.resolve()}catch(e){saveMis();return Promise.resolve()}}
+/* Enkel wat veranderde wordt weggeschreven. De belofte faalt als het opslaan mislukt; het blijft dan klaarstaan
+   en de app probeert opnieuw. stil: geen melding en geen nieuwe poging (bij het opstarten). */
+function saveNow(stil){clearTimeout(saveT);saveT=null;
+  if(opslag==='ls'){try{localStorage.setItem(LS,JSON.stringify({S,M,T}));localStorage.setItem(LQ,JSON.stringify(queue));vuil.clear();wachtrijVuil=false;return Promise.resolve()}catch(e){saveMis();return Promise.reject(e)}}
   if(!vuil.size&&!wachtrijVuil)return bezig||Promise.resolve();
   const lijst=[...vuil.values()],docs=lijst.map(([k,id])=>docVan(k,id)),q=queue.slice();vuil.clear();wachtrijVuil=false;
   const p=dbTx(['docs','meta'],'readwrite',t=>{const o=t.objectStore('docs');docs.forEach(d=>o.put(d));t.objectStore('meta').put(q,'queue')})
-    .then(()=>{saveFout=0;if(kanaal&&lijst.length)kanaal.postMessage(lijst)},e=>{lijst.forEach(([k,id])=>markeer(k,id));wachtrijVuil=true;if(streng)throw e;saveMis();
-      clearTimeout(saveT);saveT=setTimeout(()=>{saveNow().catch(()=>{})},Math.min(60000,3000*2**saveFout++))});
-  bezig=p;p.catch(()=>{}).then(()=>{if(bezig===p)bezig=null});return p}
+    .then(()=>{saveFout=0;if(kanaal&&lijst.length)kanaal.postMessage(lijst)},e=>{lijst.forEach(([k,id])=>markeer(k,id));wachtrijVuil=true;
+      if(!stil){saveMis();clearTimeout(saveT);saveT=setTimeout(()=>{saveNow().catch(()=>{})},Math.min(60000,3000*2**saveFout++))}throw e});
+  const alles=bezig=Promise.all([bezig,p]);alles.catch(()=>{}).then(()=>{if(bezig===alles)bezig=null});return alles}
+async function allesBewaard(){await saveNow();if(vuil.size)throw new Error('niet alles is opgeslagen')}
 function saveMis(){if(saveFout<2)toast('Opslaan op dit toestel lukte niet. Maak plaats vrij en laat de app open: ik probeer het opnieuw.')}
 addEventListener('pagehide',()=>{if(geladen)saveNow().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(geladen&&document.visibilityState==='hidden')saveNow().catch(()=>{})});
 /* de app staat twee keer open: wijzigingen van het andere venster overnemen */
 const kanaal='BroadcastChannel' in window?new BroadcastChannel('mijnvoeding'):null;
 if(kanaal)kanaal.onmessage=async e=>{if(!geladen||opslag!=='idb'||!Array.isArray(e.data))return;
-  try{const rij=await Promise.all(e.data.filter(([k])=>S[k]).map(([k,id])=>dbTx(['docs'],'readonly',t=>t.objectStore('docs').get([k,id]))));let n=0;
+  try{const rij=await Promise.all(e.data.filter(([k])=>S[k]).map(([k,id])=>dbTx(['docs'],'readonly',t=>t.objectStore('docs').get([k,id]))));let n=0;e.data.forEach(([k,id])=>{if(S[k])qAdd(k,id)});
     rij.forEach(d=>{if(d&&(d.m||d.t)>tijdVan(d.kind,d.id)){neemOver(d.kind,d.id,d.data,d.m,d.t);n++}});if(n)onChange()}catch(x){}};
 /* kopie van vóór het terugzetten van een back-up */
 const LPRE='mijnvoeding:voorimport';
@@ -92,8 +97,8 @@ const Voor={er:false,
   async save(S0){const x={datum:new Date().toISOString(),S:S0};if(opslag==='ls')localStorage.setItem(LPRE,JSON.stringify(x));else await metaPut('voorimport',x);this.er=true},
   async get(){return opslag==='ls'?JSON.parse(localStorage.getItem(LPRE)):metaGet('voorimport')},
   async clear(){this.er=false;if(opslag==='ls')localStorage.removeItem(LPRE);else await metaDel('voorimport')}};
-function put(kind,id,data){S[kind][id]=data;M[kind][id]=Date.now();delete T[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
-function del(kind,id){if(!(id in S[kind]))return true;delete S[kind][id];T[kind][id]=Date.now();delete M[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
+function put(kind,id,data){S[kind][id]=data;M[kind][id]=Math.max(Date.now(),tijdVan(kind,id)+1);delete T[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
+function del(kind,id){if(!(id in S[kind]))return true;const t=Math.max(Date.now(),tijdVan(kind,id)+1);delete S[kind][id];T[kind][id]=t;delete M[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
 
 /* ---------- Synchronisatie met Supabase (optioneel) ---------- */
 const SQL=`create table if not exists public.docs (
@@ -132,13 +137,13 @@ const Sync={
     this.busy=true;setStatus();
     try{
       // 1. eigen wijzigingen versturen
-      const seen=new Set(),rows=[];
+      const seen=new Set(),rows=[],verstuurd=new Map();
       for(const [k,id] of queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);
         const deleted=!(id in S[k]);const t=deleted?(T[k][id]||Date.now()):(M[k][id]||Date.now());
-        rows.push({user_id:this.user.id,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
-      const sent=queue.length;
+        verstuurd.set(key,tijdVan(k,id));rows.push({user_id:this.user.id,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
       for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
-      queue.splice(0,sent);qReindex();wachtrijVuil=true;
+      /* wat intussen opnieuw gewijzigd is, blijft in de rij */
+      queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;
       // 2. wijzigingen van andere toestellen ophalen
       const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
       for(;;){
@@ -148,7 +153,7 @@ const Sync={
           if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=r.data;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
           if(r.updated_at>max)max=r.updated_at}
         if(data.length<1000)break;from+=1000}
-      await saveNow(true);this.cfg.pulled=max;this.save();this.err='';this.last=new Date();
+      await allesBewaard();this.cfg.pulled=max;this.save();this.err='';this.last=new Date();
       if(changed)onChange();
     }catch(e){this.err='Synchroniseren mislukt: '+nlErr(e)}
     this.busy=false;setStatus();
@@ -158,8 +163,8 @@ const Sync={
   async signOut(){await this.sb.auth.signOut();this.user=null;setStatus()},
   async connect(url,key){this.cfg={url:url.trim().replace(/\/$/,''),key:key.trim(),pulled:null};this.save();
     /* alles wat al op dit toestel staat, gaat mee bij de eerste synchronisatie */
-    queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});wachtrijVuil=true;await saveNow();this.sb=null;this.user=null;await this.init()},
-  forget(){this.cfg=null;queue=[];qIdx=new Set();wachtrijVuil=true;saveNow();try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
+    queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});wachtrijVuil=true;await saveNow().catch(()=>{});this.sb=null;this.user=null;await this.init()},
+  forget(){this.cfg=null;queue=[];qIdx=new Set();wachtrijVuil=true;saveNow().catch(()=>{});try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
 };
 function setStatus(){
   const el=document.getElementById('status');if(!el)return;

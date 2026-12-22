@@ -1577,7 +1577,7 @@ function bindMore(){
   b('#sbnow',async()=>{await Sync.now();render();toast(Sync.err||'Gesynchroniseerd')});
   b('#sbout',async()=>{await Sync.signOut();render()});
   b('#bkdown',()=>doBackup());b('#bklite',()=>doBackup(true));b('#bkxls',openExport);
-  b('#bkundo',async()=>{try{const x=await Voor.get();restoreSnap(x.S);await Voor.clear();render()}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
+  b('#bkundo',async()=>{try{const x=await Voor.get();restoreSnap(x.S);await allesBewaard();await Voor.clear();render()}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
   const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
 }
 
@@ -3381,7 +3381,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   sw.addEventListener('controllerchange',()=>{if(herlaad)location.reload()});
   const vraag=w=>{if(!sw.controller||gevraagd===w||w.state!=='installed')return;
     if(!geladen||dlg.open||!$('#toast').classList.contains('hid')){setTimeout(()=>vraag(w),4000);return}
-    gevraagd=w;toast('Er is een nieuwe versie','Vernieuwen',async()=>{await saveNow().catch(()=>{});if(w.state!=='installed')return location.reload();herlaad=true;w.postMessage('vernieuw')},20000)};
+    gevraagd=w;toast('Er is een nieuwe versie','Vernieuwen',async()=>{try{await allesBewaard()}catch(e){gevraagd=null;setTimeout(()=>{toast('Nog niet alles is opgeslagen. Ik vraag het zo opnieuw.');setTimeout(()=>vraag(w),6000)},50);return}if(w.state!=='installed')return location.reload();herlaad=true;w.postMessage('vernieuw')},20000)};
   sw.register('sw.js').then(r=>{if(r.waiting)vraag(r.waiting);
     r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(()=>vraag(w),1000)})});
     let laatst=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-laatst>36e5){laatst=Date.now();r.update().catch(()=>{})}});
