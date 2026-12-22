@@ -1264,3 +1264,9 @@ li.skel i+i{width:38%;height:9px}
 .macros .mrow .bar,.mrow .bar{height:6px;border-radius:6px}
 .mrow .bar i{border-radius:6px;background-image:none!important;box-shadow:none!important}
 .rin small{font-size:10.5px;letter-spacing:0}
+/* v22: kleurpaneel direct onder het gekozen vakje */
+.mtgrid .mtcol{grid-column:1/-1;margin:0;animation:colIn .25s ease-out}
+@keyframes colIn{0%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mtgrid .mtcol{animation:none}}
+.mtprev{position:sticky;top:0;z-index:3}
+.mttabs{flex-wrap:nowrap}

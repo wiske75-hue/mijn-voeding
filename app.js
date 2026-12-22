@@ -1490,7 +1490,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=21;
+const APPV=22;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2610,19 +2610,20 @@ function kliekHTML(k){const y=addD(k,-1),its=dayItems(y).filter(i=>i.slot==='d'|
 const MT={
  out:[['trui','Gebreide trui',0],['overall','Tuinoverall',12],['jurk','Linnen jurk',14],['regenjas','Regenjas',16],['winterjas','Winterjas',18]],
  acc:[['sjaal','Sjaal',5],['bril','Ronde bril',5],['strik','Haarstrik',5],['bloem','Bloem in je haar',6],['muts','Wollen muts',6],['schort','Schort',8],['kerstmuts','Kerstmuts',6,{mo:[10,11,0]}],['krans','Bloemenkrans',6,{mo:[2,3,4]}],['strohoed','Strohoed',7,{mo:[5,6,7]}]],
+ pacc:[['halsband','Halsbandje',4],['bel','Belletje',4],['pstrik','Strikje',5],['pbloem','Bloemetje',5],['psjaal','Sjaaltje',6],['feest','Feestmutsje',6],['pkroon','Kroontje',8]],
  pet:[['kat','Katje',0],['egel','Egeltje',20],['eend','Eendje',22],['konijn','Konijntje',24],['hond','Hondje',26],['vos','Vosje',30]],
  room:[['plant','Potplant',0],['boeken','Boekjes',6],['slinger','Lichtslinger',7],['fruit','Fruitschaal',7],['hangplant','Hangplant',8],['lamp','Hanglampje',8],['kruiden','Kruidenpotjes',9],['tapijt','Gevlochten tapijt',10],['schilderij','Schilderijtje',12],['pompoen','Pompoentjes',6,{mo:[8,9,10]}],['vaas','Vaas met bloemen',-1,{ms:'d7'}],['kaars','Kaarsjes',-1,{ms:'p10'}],['vlag','Vlaggetjes',-1,{ms:'r5'}],['wkrans','Wandkrans',-1,{ms:'w25'}],['klok','Wandklok',-1,{ms:'d30'}]]
 };
-const MTCAT=[['out','Kleren'],['acc','Accessoires'],['pet','Huisdiertjes'],['room','Kamertje'],['look','Uiterlijk']];
+const MTCAT=[['out','Kleren'],['acc','Accessoires'],['pet','Huisdiertjes'],['pacc','Voor je diertje'],['room','Kamertje'],['look','Uiterlijk']];
 const SKIN=['#f8e1cf','#f3d6bd','#e8c2a0','#c99a72','#8d5f3f'],HAIRC=['#c8642e','#e08a4a','#6b4a33','#3a2a22','#b07a45','#d9b07a','#8a8178'],HSTYLE=[['knot','Knotje'],['kort','Kort'],['lang','Lang'],['krul','Krullen']];
 const CLOTH=['#9daf84','#4f5b40','#7d9cb8','#3f5a78','#c27c55','#c8574a','#d4a557','#e9b89a','#b89ac8','#f3e8d6','#5a4a3c','#3a3a44'],HOME=['#c27c55','#9daf84','#7d9cb8','#d4a557','#e9b89a','#b89ac8','#f3e8d6','#5a4a3c'];
 const PATC=[['','Effen'],['streep','Streepjes'],['stip','Stippen'],['ruit','Ruitjes']],PATP=[['','Effen'],['gestreept','Gestreept'],['gevlekt','Gevlekt']];
 const MTVAR={kat:{pal:['#e3a86b','#a5a3a0','#4a4440','#efe2cc','#a0714a','#d9c2a0'],pat:PATP},egel:{pal:['#9a7b5c','#7a604a','#c4a27e','#5e4a3a'],pat:PATP},eend:{pal:['#f6efe2','#ecc35a','#a0714a','#8aa86a'],pat:PATP},
  konijn:{pal:['#e9e1d3','#a5a3a0','#a0714a','#4a4440','#d9b48a'],pat:PATP},hond:{pal:['#c99a6a','#8a6440','#efe2cc','#4a4440','#d9a86b'],pat:PATP},vos:{pal:['#d9773d','#a5a3a0','#f3ede4','#b5552b'],pat:PATP},
- bril:{pal:['#5a4636','#3a3a44','#c27c55','#d4a557','#7d9cb8']},bloem:{pal:['#d4a557','#e9b89a','#c8574a','#b89ac8','#f3e8d6']},krans:{pal:['#e9b89a','#b89ac8','#f2c4c4','#f3e8d6']},
+ bel:{pal:['#d4a557','#e3e3e0','#c27c55','#7d9cb8']},pkroon:{pal:['#d4a557','#e3e3e0','#e9b89a']},pbloem:{pal:['#d4a557','#e9b89a','#c8574a','#b89ac8','#f3e8d6']},bril:{pal:['#5a4636','#3a3a44','#c27c55','#d4a557','#7d9cb8']},bloem:{pal:['#d4a557','#e9b89a','#c8574a','#b89ac8','#f3e8d6']},krans:{pal:['#e9b89a','#b89ac8','#f2c4c4','#f3e8d6']},
  boeken:{pal:HOME},slinger:{pal:['#d4a557','#f3e8d6','#e9b89a','#9daf84','#7d9cb8']},lamp:{pal:HOME},kaars:{pal:['#f3e3c3','#e9b89a','#b89ac8','#9daf84','#c8574a']},schilderij:{pal:['#a97c55','#d4a557','#5a4a3c','#f3e8d6','#9daf84']},klok:{pal:['#a97c55','#d4a557','#5a4a3c','#3a3a44']},
  tapijt:{pal:HOME,pat:[['','Effen'],['streep','Streepjes'],['ruit','Ruitjes']]},vaas:{pal:HOME,pat:PATC},plant:{pal:HOME},hangplant:{pal:HOME},kruiden:{pal:HOME},fruit:{pal:HOME},pompoen:{pal:['#e39a4f','#d4a557','#f3e8d6','#9daf84']},vlag:{pal:HOME},wkrans:{pal:['#c27c55','#c8574a','#d4a557','#b89ac8']},strohoed:{pal:CLOTH}};
-const mtVar=(cat,id)=>MTVAR[id]||(cat==='out'||cat==='acc'?{pal:CLOTH,pat:PATC}:{pal:HOME});
+const mtVar=(cat,id)=>MTVAR[id]||(cat==='out'||cat==='acc'||cat==='pacc'?{pal:CLOTH,pat:PATC}:{pal:HOME});
 function shade(h,a){const n=parseInt(String(h).slice(1),16);if(isNaN(n))return h;let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,k=Math.abs(a);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function patDef(pid,c,pt){const lt=shade(c,.38),dk=shade(c,-.22);let g='<rect width="8" height="8" fill="'+c+'"/>';
   if(pt==='streep')g+='<path d="M0 2h8M0 6h8" stroke="'+lt+'" stroke-width="1.6"/>';else if(pt==='stip')g+='<circle cx="2" cy="2" r="1.1" fill="'+lt+'"/><circle cx="6" cy="6" r="1.1" fill="'+lt+'"/>';
@@ -2630,7 +2631,7 @@ function patDef(pid,c,pt){const lt=shade(c,.38),dk=shade(c,-.22);let g='<rect wi
   else if(pt==='gestreept')g+='<path d="M1 0l2 8M5 0l2 8" stroke="'+dk+'" stroke-width="1.5" opacity=".8"/>';else if(pt==='gevlekt'){g='<rect width="16" height="16" fill="'+c+'"/><ellipse cx="4" cy="5" rx="3.4" ry="2.6" fill="'+(shade(c,0)==='#f6efe2'?'#a0714a':dk)+'"/><ellipse cx="12" cy="12" rx="2.6" ry="2" fill="'+(c>'#c'?shade(c,-.45):shade(c,.6))+'"/>';return '<pattern id="'+pid+'" width="16" height="16" patternUnits="userSpaceOnUse">'+g+'</pattern>'}
   return '<pattern id="'+pid+'" width="8" height="8" patternUnits="userSpaceOnUse">'+g+'</pattern>'}
 const mtItem=id=>{for(const c in MT){const x=MT[c].find(y=>y[0]===id);if(x)return {cat:c,id,n:x[1],p:x[2],m:x[3]||{}}}return null};
-function mtState(){const m=goals().maatje||{};return {col:m.col||{},own:m.own||[],on:{out:'trui',acc:[],pet:'kat',room:['plant'],...(m.on||{})},look:{skin:SKIN[1],hair:HAIRC[0],style:'knot',...(m.look||{})},petName:m.petName||'',hide:!!m.hide}}
+function mtState(){const m=goals().maatje||{};return {col:m.col||{},own:m.own||[],on:{out:'trui',acc:[],pet:'kat',room:['plant'],pacc:[],...(m.on||{})},look:{skin:SKIN[1],hair:HAIRC[0],style:'knot',...(m.look||{})},petName:m.petName||'',hide:!!m.hide}}
 const mtSave=o=>{const m=goals().maatje||{};saveSet({maatje:{...m,...o}})};
 const mtOwned=(st0,id)=>{const it=mtItem(id);return !!it&&(it.p===0||st0.own.includes(id)||(!!it.m.ms&&msReached().includes(it.m.ms)))};
 const mtShow=(st0,it)=>!it.m.mo||it.m.mo.includes(new Date().getMonth())||st0.own.includes(it.id);
@@ -2726,6 +2727,16 @@ function sceneParts(o){
   if(pet==='konijn'){const fur=furC;p+='<ellipse cx="'+px+'" cy="'+(py-8)+'" rx="16" ry="11" fill="'+fur0+'" stroke="'+L+'" stroke-width="'+sw+'"/><circle cx="'+(px+15)+'" cy="'+(py-10)+'" r="4" fill="#fff" stroke="'+L+'" stroke-width="1"/><path d="M'+(px-16)+' '+(py-28)+'c-3-10-1-18 2-18s4 8 2 18M'+(px-9)+' '+(py-28)+'c0-10 3-17 6-16s2 9-2 17" fill="'+fur+'" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+(px-12)+'" cy="'+(py-20)+'" r="9" fill="'+fur0+'" stroke="'+L+'" stroke-width="'+sw+'"/>'+eye(px-15,py-21)+eye(px-8,py-21)+'<circle cx="'+(px-11.5)+'" cy="'+(py-17)+'" r="1" fill="#e99c86"/>'}
   if(pet==='eend'){p+='<path d="M'+(px-14)+' '+py+'c-6-12 2-22 14-22 10 0 18 6 20 16-10 8-24 10-34 6z" fill="'+fur0+'" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px+2)+' '+(py-12)+'q8 0 10 6" stroke="'+L+'" stroke-width="1.1" fill="none"/><circle cx="'+(px-12)+'" cy="'+(py-24)+'" r="8" fill="'+fur0+'" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px-20)+' '+(py-23)+'l-7 2 7 2z" fill="'+honey+'" stroke="'+L+'" stroke-width="1"/>'+eye(px-13,py-26)+'<path d="M'+(px-6)+' '+py+'l-3 3h6zM'+(px+4)+' '+py+'l-3 3h6z" fill="'+honey+'"/>'}
   if(pet==='egel')p+='<path d="M'+(px-20)+' '+py+'c0-14 10-22 22-22s20 8 20 22z" fill="'+fur0+'" stroke="'+L+'" stroke-width="'+sw+'"/><path d="M'+(px-14)+' '+(py-12)+'l-4-6M'+(px-6)+' '+(py-18)+'l-2-7M'+(px+4)+' '+(py-19)+'l1-7M'+(px+12)+' '+(py-14)+'l4-6" stroke="'+L+'" stroke-width="1.2"/><path d="M'+(px-20)+' '+py+'c-6 0-10-4-10-8 4-2 8-2 12 0" fill="#e8d2b4" stroke="'+L+'" stroke-width="1.2"/><circle cx="'+(px-28)+'" cy="'+(py-8)+'" r="1.3" fill="'+L+'"/>'+eye(px-21,py-9);
+  const PH=pet==='kat'||pet==='vos'?{x:ev?px-14:px-12,y:ev?py-12:py-22,r:10}:pet==='eend'?{x:px-12,y:py-24,r:8}:pet==='egel'?{x:px-22,y:py-8,r:7}:{x:px-12,y:py-20,r:pet==='konijn'?9:10},pa=o.pacc||[];
+  if(pa.length){const hx=PH.x,hy=PH.y,r=PH.r;let q='';
+    if(pa.includes('psjaal'))q+='<path d="M'+(hx-r*.9)+' '+(hy+r*.75)+'q'+(r*.9)+' '+(r*.6)+' '+(r*1.8)+' 0l.5 3.4q-'+(r*.95)+' '+(r*.6)+' -'+(r*1.9)+' 0z" fill="'+F('psjaal',terra)+'" stroke="'+L+'" stroke-width="1"/><path d="M'+(hx+r*.5)+' '+(hy+r*1.05)+'l1.5 6 3-1-1-5.5" fill="'+F('psjaal',terra)+'" stroke="'+L+'" stroke-width=".9"/>';
+    if(pa.includes('halsband'))q+='<path d="M'+(hx-r*.8)+' '+(hy+r*.75)+'q'+(r*.8)+' '+(r*.5)+' '+(r*1.6)+' 0" stroke="'+cOf('halsband','#c8574a')+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    if(pa.includes('bel'))q+='<circle cx="'+hx+'" cy="'+(hy+r*1.22)+'" r="2.3" fill="'+cOf('bel','#d4a557')+'" stroke="'+L+'" stroke-width=".8"/><path d="M'+(hx-1)+' '+(hy+r*1.3)+'h2" stroke="'+L+'" stroke-width=".6"/>';
+    if(pa.includes('pstrik'))q+='<g transform="translate('+(hx+r*.7)+' '+(hy-r*.7)+')"><path d="M0 0l-4.5-3v6zM0 0l4.5-3v6z" fill="'+F('pstrik','#e9b89a')+'" stroke="'+L+'" stroke-width=".8"/><circle r="1.3" fill="'+cOf('pstrik','#e9b89a')+'" stroke="'+L+'" stroke-width=".7"/></g>';
+    if(pa.includes('pbloem'))q+='<g transform="translate('+(hx-r*.75)+' '+(hy-r*.6)+')"><g fill="'+cOf('pbloem',honey)+'" stroke="'+L+'" stroke-width=".6"><circle cy="-2.2" r="1.8"/><circle cx="2.2" r="1.8"/><circle cy="2.2" r="1.8"/><circle cx="-2.2" r="1.8"/></g><circle r="1.2" fill="'+terra+'"/></g>';
+    if(pa.includes('feest'))q+='<path d="M'+(hx-r*.55)+' '+(hy-r*.75)+'l'+(r*.55)+' -'+(r*1.3)+' '+(r*.55)+' '+(r*1.3)+'z" fill="'+F('feest','#7d9cb8')+'" stroke="'+L+'" stroke-width=".9"/><circle cx="'+hx+'" cy="'+(hy-r*2.1)+'" r="1.6" fill="'+honey+'" stroke="'+L+'" stroke-width=".6"/>';
+    if(pa.includes('pkroon'))q+='<path d="M'+(hx-r*.6)+' '+(hy-r*.8)+'v-'+(r*.6)+'l'+(r*.3)+' '+(r*.3)+' '+(r*.3)+' -'+(r*.45)+' '+(r*.3)+' '+(r*.45)+' '+(r*.3)+' -'+(r*.3)+'v'+(r*.6)+'z" fill="'+cOf('pkroon','#d4a557')+'" stroke="'+L+'" stroke-width=".8"/>';
+    p+=q}
   if(a==='water')p='<ellipse cx="'+(px-36)+'" cy="'+(py-1)+'" rx="8" ry="3" fill="#7fb4ec" stroke="'+L+'" stroke-width="1"/>'+p;
   if(ev&&o.scene)p+='<text x="'+(px+6)+'" y="'+(py-30)+'" font-size="10" fill="'+(dk?'#cfd6c8':L)+'" font-family="Fraunces,serif" class="zz">z</text>';
   P.pet='<g class="pet">'+p+'</g>';
@@ -2738,8 +2749,8 @@ function sceneSVG(o){const P=sceneParts({...o,scene:true}),room=o.room||[];
   return '<svg class="scene" viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+P.defs+P.wall+back+(room.includes('fruit')?P.room.fruit:'')+P.table+P.me+P.pet+P.night+'</svg>'}
 const THUMB={out:'62 14 88 100',acc:'80 18 48 50',pet:'228 72 80 52',plant:'64 12 34 36',boeken:'44 20 32 28',slinger:'4 2 94 22',fruit:'192 70 30 22',hangplant:'142 0 36 50',lamp:'170 0 52 60',kruiden:'238 62 56 24',tapijt:'214 110 112 26',schilderij:'22 50 52 40',pompoen:'12 94 40 24',vaas:'296 46 32 40',kaars:'284 60 30 28',vlag:'220 0 112 22',wkrans:'326 58 30 32',klok:'326 26 30 30'};
 function mtThumb(cat,id,st0){
-  const o={id:'t'+id,time:'middag',col:st0.col,look:st0.look,out:cat==='out'?id:'trui',acc:cat==='acc'?[id]:[],pet:cat==='pet'?id:'kat',room:[],act:'lezen'},P=sceneParts(o);
-  const vb=cat==='room'?THUMB[id]:THUMB[cat],body=cat==='room'?P.defs+P.room[id]:cat==='pet'?P.pet:P.me;
+  const o={id:'t'+id,time:'middag',col:st0.col,look:st0.look,out:cat==='out'?id:'trui',acc:cat==='acc'?[id]:[],pet:cat==='pet'?id:cat==='pacc'?st0.on.pet:'kat',pacc:cat==='pacc'?[id]:[],room:[],act:'lezen'},P=sceneParts(o);
+  const vb=cat==='room'?THUMB[id]:cat==='pacc'?THUMB.pet:THUMB[cat],body=cat==='room'?P.defs+P.room[id]:cat==='pet'||cat==='pacc'?P.defs+P.pet:P.defs+P.me;
   return '<svg viewBox="'+vb+'" aria-hidden="true">'+body+'</svg>';
 }
 /* wat je maatje nu doet: altijd vriendelijk */
@@ -2764,7 +2775,7 @@ function maatjeCard(k){
   const first=!(goals().maatje);if(k===today())checkMilestones();
   const its=dayItems(k),now={k,n:its.length,w:wSum(k),ph:its.length&&hitG('p',tot(its).p,gDay(k).p)},pv=mtPrev&&mtPrev.k===k?mtPrev:null;mtPrev=now;
   const react=pv&&!REDUCED()?(now.ph&&!pv.ph?' stars':now.w>pv.w?' sip':now.n>pv.n?' hop':''):'';
-  return '<button class="mscene'+react+'" data-maatje aria-label="Mijn Maatje openen. '+esc(n.txt)+' Je hebt '+sd.bal+' zaadjes.">'+sceneSVG({id:'v',dark:isDark(),...n,col:st0.col,look:st0.look,out:st0.on.out,acc:st0.on.acc,pet:st0.on.pet,room:st0.on.room})+
+  return '<button class="mscene'+react+'" data-maatje aria-label="Mijn Maatje openen. '+esc(n.txt)+' Je hebt '+sd.bal+' zaadjes.">'+sceneSVG({id:'v',dark:isDark(),...n,col:st0.col,look:st0.look,out:st0.on.out,acc:st0.on.acc,pet:st0.on.pet,room:st0.on.room,pacc:st0.on.pacc})+
    '<span class="bub">'+esc(first?'Hoi! Tik om kennis te maken.':n.txt)+'</span><span class="pts">🌱 '+sd.bal+'</span>'+(gain?'<span class="gain">+'+gain+'</span>':'')+(react===' stars'?'<span class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</button>';
 }
 let mtPrev=null;
@@ -2772,28 +2783,28 @@ let mtUI={tab:'acc',try:null};
 function openMaatje(tab){
   if(tab)mtUI={tab,try:null};
   if(!goals().maatje)mtSave({own:[],on:{out:'trui',acc:[],pet:'kat',room:['plant']}});
-  const st0=mtState(),sd=seeds(),T=mtUI.tab,tr=mtUI.try,on={...st0.on,acc:[...st0.on.acc],room:[...st0.on.room]};
-  if(tr){const it=mtItem(tr);if(it.cat==='acc'||it.cat==='room'){if(!on[it.cat].includes(tr))on[it.cat].push(tr)}else on[it.cat]=tr}
+  const st0=mtState(),sd=seeds(),T=mtUI.tab,tr=mtUI.try,on={...st0.on,acc:[...st0.on.acc],room:[...st0.on.room],pacc:[...(st0.on.pacc||[])]};
+  if(tr){const it=mtItem(tr);if(['acc','room','pacc'].includes(it.cat)){if(!on[it.cat].includes(tr))on[it.cat].push(tr)}else on[it.cat]=tr}
   const n=sceneNow(st.date),y=dlg.open?$('#sh').scrollTop:0;
   const pn=st0.petName;
   let body='';
+  const fid=T!=='look'&&mtUI.focus&&mtItem(mtUI.focus)&&mtItem(mtUI.focus).cat===T?mtUI.focus:null,colP=fid?(()=>{const it=mtItem(fid),V=mtVar(it.cat,fid),cur=st0.col[fid]||{};
+    return '<section class="mtcol"><b>Kleur van '+(it.cat==='pet'?'je ':'je ')+esc(it.n.toLowerCase())+'</b><div class="mtsw">'+V.pal.map((c,i)=>'<button data-mtc="'+c+'" class="'+((cur.c||'')===c||(!cur.c&&i===0&&false)?'sel':'')+'" style="background:'+c+'" aria-label="Kleur '+(i+1)+'"></button>').join('')+(cur.c?'<button class="mtreset" data-mtc="" aria-label="Standaardkleur">↺</button>':'')+'</div>'+
+     (V.pat?'<div class="mtpat">'+V.pat.map(([k,l])=>'<button data-mtp="'+k+'" class="'+((cur.p||'')===k?'sel':'')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><defs>'+(k?patDef('pv'+k,cur.c||V.pal[0],k):'')+'</defs><rect width="16" height="16" rx="5" fill="'+(k?'url(#pv'+k+')':(cur.c||V.pal[0]))+'"/></svg>'+l+'</button>').join('')+'</div>':'')+'<small>Kleuren wisselen is altijd gratis.</small></section>'})():'';
   if(T==='look')body='<label class="f">Huidskleur</label><div class="mtsw">'+SKIN.map(c=>'<button data-mtskin="'+c+'" class="'+(st0.look.skin===c?'sel':'')+'" style="background:'+c+'" aria-label="Huidskleur"></button>').join('')+'</div>'+
     '<label class="f">Haarkleur</label><div class="mtsw">'+HAIRC.map(c=>'<button data-mthair="'+c+'" class="'+(st0.look.hair===c?'sel':'')+'" style="background:'+c+'" aria-label="Haarkleur"></button>').join('')+'</div>'+
     '<label class="swl" style="margin:10px 0 4px"><input type="checkbox" id="mtspr"'+(st0.look.spr?' checked':'')+'><span>Sproetjes</span></label>'+
     '<label class="f">Kapsel</label><div class="seg">'+HSTYLE.map(([s,l])=>'<button data-mtstyle="'+s+'" class="'+(st0.look.style===s?'sel':'')+'">'+l+'</button>').join('')+'</div>'+
     '<label class="f" for="mtpn">Naam van je diertje</label><input type="text" id="mtpn" maxlength="20" value="'+esc(pn)+'" placeholder="bv. Mosje">'+
     '<label class="swl" style="margin-top:14px"><input type="checkbox" id="mtshow"'+(st0.hide?'':' checked')+'><span>Toon op Vandaag<small>Uit: dan zie je enkel een klein knopje met je zaadjes.</small></span></label>';
-  else body='<div class="mtgrid">'+MT[T].filter(x=>mtShow(st0,mtItem(x[0]))).map(([id,nm,pr,meta])=>{const own=mtOwned(st0,id),wear=T==='acc'||T==='room'?st0.on[T].includes(id):st0.on[T]===id,M=meta&&meta.ms&&MS.find(x=>x[0]===meta.ms),lock=pr<0&&!own;
-    return '<button class="mtit'+(own?' own':'')+(wear?' on':'')+(tr===id?' try':'')+(mtUI.focus===id?' foc':'')+(lock?' lock':'')+(!own&&pr>sd.bal?' far':'')+'" data-mtit="'+id+'"><span class="th">'+mtThumb(T,id,st0)+(meta&&meta.mo?'<em class="szn">seizoen</em>':'')+(M?'<em class="szn ms">mijlpaal</em>':'')+'</span><b>'+esc(nm)+'</b><small>'+(own?(wear?(mtUI.focus===id&&(T==='acc'||T==='room')?'Tik om uit te doen':'Aan'):pr>0?'In bezit':pr<0?'Verdiend':'Gratis'):lock?esc(M[1]):'🌱 '+pr)+'</small></button>'}).join('')+'</div>';
-  const fid=T!=='look'&&mtUI.focus&&mtItem(mtUI.focus)&&mtItem(mtUI.focus).cat===T?mtUI.focus:null,colP=fid?(()=>{const it=mtItem(fid),V=mtVar(it.cat,fid),cur=st0.col[fid]||{};
-    return '<section class="mtcol"><b>Kleur van '+(it.cat==='pet'?'je ':'je ')+esc(it.n.toLowerCase())+'</b><div class="mtsw">'+V.pal.map((c,i)=>'<button data-mtc="'+c+'" class="'+((cur.c||'')===c||(!cur.c&&i===0&&false)?'sel':'')+'" style="background:'+c+'" aria-label="Kleur '+(i+1)+'"></button>').join('')+(cur.c?'<button class="mtreset" data-mtc="" aria-label="Standaardkleur">↺</button>':'')+'</div>'+
-     (V.pat?'<div class="mtpat">'+V.pat.map(([k,l])=>'<button data-mtp="'+k+'" class="'+((cur.p||'')===k?'sel':'')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><defs>'+(k?patDef('pv'+k,cur.c||V.pal[0],k):'')+'</defs><rect width="16" height="16" rx="5" fill="'+(k?'url(#pv'+k+')':(cur.c||V.pal[0]))+'"/></svg>'+l+'</button>').join('')+'</div>':'')+'<small>Kleuren wisselen is altijd gratis.</small></section>'})():'';
+  else {const LST=MT[T].filter(x=>mtShow(st0,mtItem(x[0])));body='<div class="mtgrid">'+LST.map(([id,nm,pr,meta],ix)=>{const own=mtOwned(st0,id),wear=['acc','room','pacc'].includes(T)?st0.on[T].includes(id):st0.on[T]===id,M=meta&&meta.ms&&MS.find(x=>x[0]===meta.ms),lock=pr<0&&!own;
+    return '<button class="mtit'+(own?' own':'')+(wear?' on':'')+(tr===id?' try':'')+(mtUI.focus===id?' foc':'')+(lock?' lock':'')+(!own&&pr>sd.bal?' far':'')+'" data-mtit="'+id+'"><span class="th">'+mtThumb(T,id,st0)+(meta&&meta.mo?'<em class="szn">seizoen</em>':'')+(M?'<em class="szn ms">mijlpaal</em>':'')+'</span><b>'+esc(nm)+'</b><small>'+(own?(wear?(mtUI.focus===id&&['acc','room','pacc'].includes(T)?'Tik om uit te doen':'Aan'):pr>0?'In bezit':pr<0?'Verdiend':'Gratis'):lock?esc(M[1]):'🌱 '+pr)+'</small></button>'+((ix%3===2||ix===LST.length-1)&&fid&&LST.slice(ix-ix%3,ix+1).some(x=>x[0]===fid)?colP:'')}).join('')+'</div>'}
   const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)&&tit.p<0?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>Dit kan je niet kopen: je verdient het met de mijlpaal "'+esc(MS.find(x=>x[0]===tit.m.ms)[1])+'".</small></span></div>':tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes nodig. Dat lukt meestal in een dag.')+'</small></span><button class="btn pri" data-mtbuy="'+tr+'"'+(sd.bal>=tit.p?'':' disabled')+'>🌱 '+tit.p+' · Vrijspelen</button></div>':'';
-  sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room})+'<span class="pts">🌱 '+sd.bal+' zaadjes</span></div>'+
-   '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+colP+buy+
+  sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room,pacc:on.pacc})+'<span class="pts">🌱 '+sd.bal+' zaadjes</span></div>'+
+   '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+buy+
    '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note"><li>Elke ingevulde maaltijd: 1 (tot 3 per dag)</li><li>Dag ingevuld (2 of meer momenten): 3</li><li>Eiwitdoel gehaald: 2 · waterdoel gehaald: 2</li><li>Elke 7 ingevulde dagen, ook niet na elkaar: 10 extra (nog '+sd.toBonus+' dagen)</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
    (pn?pn+' en jij':'Je maatje en je diertje')+' · '+n.txt);
-  $('#sh').scrollTop=y;
+  $('#sh').scrollTop=y;const cp=$('#sh .mtcol');if(cp&&mtUI.scroll){mtUI.scroll=false;cp.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})}
   const pi=$('#mtpn');if(pi)pi.addEventListener('change',e=>{mtSave({petName:e.target.value.trim().slice(0,20)});toast('Naam bewaard');openMaatje()});
   const sp=$('#mtspr');if(sp)sp.addEventListener('change',e=>{mtSave({look:{...mtState().look,spr:e.target.checked}});openMaatje()});
   const sh=$('#mtshow');if(sh)sh.addEventListener('change',e=>{mtSave({hide:!e.target.checked});openMaatje()});
@@ -2801,13 +2812,13 @@ function openMaatje(tab){
     if(d.mttab){mtUI={tab:d.mttab,try:null,focus:null};openMaatje();return}
     if(d.mtskin||d.mthair||d.mtstyle){mtSave({look:{...st1.look,...(d.mtskin?{skin:d.mtskin}:d.mthair?{hair:d.mthair}:{style:d.mtstyle})}});openMaatje();return}
     if(d.mtc!=null||d.mtp!=null){const f=mtUI.focus;if(!f)return;const c0={...(st1.col[f]||{})};if(d.mtc!=null){if(d.mtc)c0.c=d.mtc;else{delete c0.c;delete c0.p}}if(d.mtp!=null)c0.p=d.mtp;const col={...st1.col,[f]:c0};mtSave({col});buzzP(6);openMaatje();return}
-    if(d.mtit){const it=mtItem(d.mtit),wasF=mtUI.focus===d.mtit;mtUI.focus=d.mtit;
+    if(d.mtit){const it=mtItem(d.mtit),wasF=mtUI.focus===d.mtit;mtUI.focus=d.mtit;mtUI.scroll=!wasF;
       if(!mtOwned(st1,d.mtit)){mtUI.try=wasF&&mtUI.try===d.mtit?null:d.mtit;if(!mtUI.try)mtUI.focus=null;openMaatje();return}
       mtUI.try=null;const o2={...st1.on};
-      if(it.cat==='acc'||it.cat==='room'){const L2=[...o2[it.cat]];const i=L2.indexOf(d.mtit);if(i>=0){if(!wasF){openMaatje();return}L2.splice(i,1);mtUI.focus=null}else L2.push(d.mtit);o2[it.cat]=L2}else o2[it.cat]=d.mtit;
+      if(['acc','room','pacc'].includes(it.cat)){const L2=[...o2[it.cat]];const i=L2.indexOf(d.mtit);if(i>=0){if(!wasF){openMaatje();return}L2.splice(i,1);mtUI.focus=null}else L2.push(d.mtit);o2[it.cat]=L2}else o2[it.cat]=d.mtit;
       mtSave({on:o2});openMaatje();return}
     if(d.mtbuy){const it=mtItem(d.mtbuy),s2=seeds();if(!it||it.p<0||s2.bal<it.p)return;const o2={...st1.on};
-      if(it.cat==='acc'||it.cat==='room')o2[it.cat]=[...o2[it.cat],it.id];else o2[it.cat]=it.id;
+      if(['acc','room','pacc'].includes(it.cat))o2[it.cat]=[...(o2[it.cat]||[]),it.id];else o2[it.cat]=it.id;
       mtSave({own:[...st1.own,it.id],on:o2});mtUI.try=null;buzzP([10,50,16]);celebrate();toast(it.n+' vrijgespeeld!');openMaatje();
       const pv=$('.mtprev');if(pv&&!REDUCED())pv.classList.add('yay');return}};
 }
