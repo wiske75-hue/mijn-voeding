@@ -1260,7 +1260,7 @@ function weightAdvice(){
 }
 const pvEff=()=>st.pv==='lichaam'?st.pm:st.pv;
 function viewProgress(){
-  const v=pvEff(),head='<section class="hero"><div class="wrap"><div class="datebar"><h2>Voortgang<small>Inzichten, gewicht en afmetingen</small></h2><button class="btn sm pri" data-bodyadd>'+I.plus+'Meting</button></div><div class="seg">'+[['inzicht','Inzichten'],['lichaam','Lichaam'],['overzicht','Weken']].map(([k,n])=>'<button data-pv="'+k+'" class="'+(st.pv===k?'sel':'')+'">'+n+'</button>').join('')+'</div><button class="aibtn" data-coachrep>'+I.spark+'<span>Genereer coach-rapport voor AI<small>Je laatste 14 of 30 dagen, anoniem, meteen gekopieerd</small></span>'+I.copy+'</button>'+
+  const v=pvEff(),head='<section class="hero"><div class="wrap"><div class="datebar"><h2>Voortgang<small>Inzichten, gewicht en afmetingen</small></h2><button class="btn sm pri" data-bodyadd>'+I.plus+'Meting</button></div><div class="seg">'+[['inzicht','Inzichten'],['lichaam','Lichaam'],['overzicht','Weken']].map(([k,n])=>'<button data-pv="'+k+'" class="'+(st.pv===k?'sel':'')+'">'+n+'</button>').join('')+'</div>'+(Object.keys(S.days).filter(k=>(S.days[k].items||[]).length).length>=3?'<button class="aibtn" data-coachrep>'+I.spark+'<span>Genereer coach-rapport voor AI<small>Je laatste 14 of 30 dagen, anoniem, meteen gekopieerd</small></span>'+I.copy+'</button>':'')+
    (st.pv==='lichaam'?(()=>{const cy=goals().cyc.on,main=[['w','Gewicht'],['taille','Taille'],...(cy?[['cyclus','Cyclus']]:[])],rest=VIEWS.filter(([k])=>!['overzicht','w','taille','cyclus'].includes(k)),showRest=st.pmore||rest.some(([k])=>k===st.pm);
      return '<div class="chips">'+main.concat(showRest?rest:[]).map(([k,n])=>'<button data-pm="'+k+'" class="'+(st.pm===k?'sel':'')+'">'+n+'</button>').join('')+(showRest&&!rest.some(([k])=>k===st.pm)?'<button data-pmore class="ghost">Minder</button>':showRest?'':'<button data-pmore class="ghost">Alle maten ▾</button>')+'</div>'})():'');
   if(v==='inzicht')return head+'</div></section><main class="wrap">'+viewInsights()+bloomHTML()+scrapHTML()+'</main>';
@@ -1475,7 +1475,7 @@ function viewShop(){
     return rows?'<h2 class="sec" style="margin-top:0">Ingepland</h2><div class="card" style="padding:4px 12px;margin-bottom:14px"><ul class="list plan">'+rows+'</ul></div>':''})()+(its.length?'<p class="note" style="margin-top:0">Tik op '+I.rep.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-3px"')+' om een product elke week automatisch op je lijst te zetten. Op maandag start een nieuwe lijst: afgevinkte items verdwijnen, herhalingen komen terug.</p>'+
    (open.length?'<div class="card" style="padding:4px 10px"><ul class="list">'+CATS.filter(([c])=>groups[c]).map(([c,n])=>'<li class="sub">'+n+'</li>'+groups[c].sort((a,b)=>a[1].text.localeCompare(b[1].text)).map(row).join('')).join('')+'</ul></div>':'<div class="card empty" style="padding:16px">'+ILL.bag+'<b>Alles gehaald!</b></div>')+
    (done.length?'<h2 class="sec" style="font-size:17px;color:var(--mut)">In je kar ('+done.length+')</h2><div class="card" style="padding:4px 10px"><ul class="list">'+done.map(row).join('')+'</ul></div><div class="actions"><button class="btn" data-shopclear>Afgevinkte weghalen</button>'+(!shopFr()&&done.some(([,x])=>x.pid)?'<button class="btn" data-shopfridge>Afgevinkte in koelkast zetten</button>':'')+'</div>':''):
-   '<div class="card empty">'+ILL.bag+'<b>Je lijst voor deze week is leeg</b><p>Typ wat je nodig hebt, scan een barcode, of zet een gerecht dat je wilt proberen erop: dan komen alle ingrediënten op je lijst.</p></div>')+'</main>';
+   '<div class="card empty">'+ILL.bag+'<b>Je lijst voor deze week is leeg</b><p>Typ wat je nodig hebt, scan een barcode, of zet een gerecht dat je wilt proberen erop: dan komen alle ingrediënten op je lijst.</p><div class="eacts"><button class="btn pri" data-gotab="ideeen">'+I.book+'Kies een recept</button></div></div>')+'</main>';
 }
 function openShopMeal(){
   const ms=Object.entries(S.meals);
@@ -1491,7 +1491,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=27;
+const APPV=28;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1785,7 +1785,7 @@ function insConclusions(D){
 }
 function viewInsights(){
   const D=insData(),{g,wk,f7,avg,dd}=D;
-  if(!D.f14.length)return '<div class="card empty">'+ILL.chart+'<b>Nog niets om te tonen</b><p>Vul een paar dagen in. Dan zie je hier je weekgemiddelde, waar je calorieën vandaan komen en hoe eten, water en gewicht samenhangen.</p></div>';
+  if(!D.f14.length)return '<div class="card empty">'+ILL.chart+'<b>Nog niets om te tonen</b><p>Vul een paar dagen in. Dan zie je hier je weekgemiddelde, waar je calorieën vandaan komen en hoe eten, water en gewicht samenhangen.</p><div class="eacts"><button class="btn pri" data-gotab="dag">'+I.plus+'Vul vandaag in</button></div></div>';
   const m=marg(),cls=x=>!x.n?'':kcalOk(x.t.kcal,x.gk)?'ok':x.t.kcal>x.gk?'hi':'lo';
   let h='<h2 class="sec" style="margin-top:0">Je week in één zin</h2><p class="lead">De laatste 7 dagen, tot en met gisteren.</p>';
   h+='<div class="card ins1">'+(avg?'<div class="kpis flat k2" style="margin:0 0 12px"><div class="kpi"><b>'+n0(avg.kcal)+' kcal</b><span>per dag · doel '+n0(g.kcal)+'</span></div><div class="kpi"><b>'+n0(avg.p)+' g eiwit</b><span>per dag · doel '+n0(g.p)+' g</span></div></div>':'')+

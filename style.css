@@ -1315,3 +1315,16 @@ p,.lead,.note,small{text-wrap:pretty}
 .vb .col i{height:100%;flex:none;transform:translateY(calc(100% - var(--fill,0) * 1%));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.mrow .bar i.fill,.prog i,.vb .col i{transition:none}}
 @media (prefers-reduced-motion:no-preference){@starting-style{.mrow .bar i.fill{transform:translateX(-100%)}.vb .col i{transform:translateY(100%)}}}
+/* v28: inzichten uit toonaangevend webdesign */
+/* inhoud eerst: compacte kop, status enkel als er iets te melden is */
+.status[hidden]{display:none}
+header.top .wrap{padding-bottom:2px}
+/* lege schermen wijzen de volgende stap aan */
+.card.empty .eacts{display:flex;justify-content:center;gap:8px;margin-top:14px}
+/* verende beweging (spring) voor vensters en knoppen */
+:root{--spring:linear(0,.009,.035 2.1%,.141 4.4%,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+@media (prefers-reduced-motion:no-preference){
+ dialog[open]{animation:sheetIn .6s var(--spring)}
+ :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add){transition:transform .45s var(--spring),filter .12s}
+ :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add):active{transform:scale(.96);transition-duration:.08s}
+}

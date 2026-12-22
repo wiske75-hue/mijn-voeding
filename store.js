@@ -92,6 +92,8 @@ const Sync={
 function setStatus(){
   const el=document.getElementById('status');if(!el)return;
   el.textContent=!Sync.cfg?'Bewaard op dit toestel':!Sync.user?'Niet ingelogd: alleen op dit toestel':Sync.busy?'Synchroniseren…':Sync.err?Sync.err:'Gesynchroniseerd';
+  /* rustig als alles gewoon lokaal staat; enkel tonen als er iets te melden valt */
+  el.hidden=!Sync.cfg;
 }
 addEventListener('online',()=>Sync.now());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Sync.now()});

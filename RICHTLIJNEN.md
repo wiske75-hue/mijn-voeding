@@ -18,3 +18,30 @@ Bij elke aanpassing controleren we minstens:
 - **Kleur:** licht en donker thema, kleur van de browserbalk past bij de achtergrond, status nooit enkel met kleur.
 - **Titel:** de titel van het venster toont het huidige scherm.
 - **Veilige zones:** rekening houden met de inkeping en de balk onderaan het scherm.
+
+## Inzichten uit toonaangevend webdesign (dec 2026)
+
+**Platformrichtlijnen (Apple HIG, Material 3 Expressive)**
+- Duidelijkheid en terughoudendheid: de inhoud staat centraal, de bediening valt niet op.
+- Tikzones minstens 44 pt; 3 tot 5 hoofdbestemmingen onderaan.
+- Verende, natuurlijke beweging; grotere, krachtigere titels om de structuur te tonen.
+- Toegankelijkheid en donker thema zijn een basisvereiste.
+
+**Vakmanschap (Linear, Stripe, Vercel)**
+- Kwaliteit zit in details; elk contactpunt krijgt dezelfde zorg.
+- Een rustige, vlakke opmaak met perfecte witruimte en typografie oogt verzorgder dan veel schaduw.
+- Scheiding met fijne randjes en zachte, gelaagde schaduwen.
+
+**Gezondheids- en voedingsapps**
+- Lege schermen leggen uit wat er komt én bieden de volgende stap aan.
+- Geleidelijk tonen: geavanceerde functies pas als er genoeg gegevens zijn.
+- Vertrouwen: duidelijk waar je gegevens staan, maar niet opdringerig.
+- Rustig tempo bij het begin: niet alles tegelijk vragen of tonen.
+
+**Toegepast in de app**
+- Lege schermen (Boodschappen, Voortgang) hebben een knop voor de volgende stap.
+- Het coach-rapport verschijnt pas vanaf 3 ingevulde dagen.
+- De kop is compacter; de synchronisatiestatus verschijnt enkel als synchronisatie aanstaat.
+- Vensters en knoppen veren mee (spring-beweging), behalve bij "minder beweging".
+
+Bronnen: developer.apple.com/design/human-interface-guidelines · stripe.com/sessions/2024/craft-and-beauty-the-business-value-of-form-in-function · figma.com/blog/stripe-sessions-linear-figma · toptal.com/designers/ux/empty-state-ux-design · blog.logrocket.com/ux-design/empty-states-ux-examples · uxpin.com/studio/blog/what-is-mobile-ui
