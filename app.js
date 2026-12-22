@@ -152,8 +152,17 @@ const st={tab:'dag',date:today(),week:monday(today()),mseg:'instellingen',iseg:'
 
 /* ---------- Melding ---------- */
 let tt;
-function toast(msg,label,fn){const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid');clearTimeout(tt);tt=setTimeout(hideT,5000)}
-function hideT(){$('#toast').classList.add('hid')}
+function toast(msg,label,fn){const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid','out');clearTimeout(tt);tt=setTimeout(hideT,5000)}
+function hideT(){const el=$('#toast');if(el.classList.contains('hid'))return;el.classList.add('out');clearTimeout(tt);tt=setTimeout(()=>{el.classList.add('hid');el.classList.remove('out');el.style.transform='';el.style.opacity=''},320)}
+/* melding wegvegen (Sonner): opzij of naar beneden, een snelle veeg volstaat */
+{const el=$('#toast');let g=null;
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;g={x:e.clientX,y:e.clientY,t:performance.now(),dx:0,dy:0,id:e.pointerId,on:false}});
+ el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;g.dx=e.clientX-g.x;g.dy=Math.max(0,e.clientY-g.y);if(!g.on&&Math.hypot(g.dx,g.dy)<5)return;if(!g.on){g.on=true;el.setPointerCapture(g.id);el.style.transition='none';clearTimeout(tt)}
+   const ax=Math.abs(g.dx)>g.dy;el.style.transform=ax?'translateX('+g.dx+'px)':'translateY('+g.dy+'px)';el.style.opacity=String(1-Math.min(.6,Math.max(Math.abs(g.dx),g.dy)/300))});
+ const up=e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;const dist=Math.max(Math.abs(q.dx),q.dy),v=dist/Math.max(1,performance.now()-q.t);el.style.transition='';
+   if(dist>80||v>.11){const ax=Math.abs(q.dx)>q.dy;el.style.transform=ax?'translateX('+(q.dx>0?'':'-')+'110%)':'translateY(120%)';el.style.opacity='0';setTimeout(()=>{el.classList.add('hid');el.style.transform='';el.style.opacity=''},300)}
+   else{el.style.transform='';el.style.opacity='';tt=setTimeout(hideT,4000)}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 window.toast=toast;
 
 /* ---------- Venster ---------- */
@@ -162,22 +171,34 @@ function sheet(title,html,sub){
   if(onClose){const f=onClose;onClose=null;f()}
   $('#sh').onclick=null;
   $('#sh').innerHTML='<button class="handle" data-close aria-label="Venster sluiten"></button><div class="sh-h"><h3>'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h3><button class="icon-btn" data-close aria-label="Sluiten">'+I.x+'</button></div>'+html;
+  if(closingA){closingA.onfinish=null;closingA.cancel();closingA=null;dlg.style.transform=''}
   if(!dlg.open)dlg.showModal();$('#sh').scrollTop=0;
 }
-function closeSheet(){if(dlg.open)dlg.close()}
+/* sluiten schuift het venster snel naar beneden weg (ease-out, 200ms), zoals Vaul */
+let closingA=null;
+function closeSheet(){if(!dlg.open||closingA)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){dlg.close();return}
+  const tr=getComputedStyle(dlg).transform;dlg.style.transition='';
+  closingA=dlg.animate([{transform:tr==='none'?'translateY(0)':tr},{transform:'translateY(100%)'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
+  closingA.onfinish=()=>{const a=closingA;closingA=null;dlg.style.transform='';dlg.close();a.cancel()}}
 const REDUCED=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* venster groeit vloeiend uit de kaart waarop je tikte */
 function growFrom(r0){try{const r1=dlg.getBoundingClientRect();if(!r1.width)return;const sc=Math.max(.2,r0.width/r1.width),dx=(r0.left+r0.width/2)-(r1.left+r1.width/2),dy=r0.top-r1.top;
   dlg.style.animation='none';dlg.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:.35,borderRadius:'40px'},{transform:'none',opacity:1,borderRadius:'28px'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'}).onfinish=()=>{dlg.style.animation=''};dlg.style.transformOrigin='50% 0'}catch(e){}}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))closeSheet()});
 dlg.addEventListener('close',()=>{const el=$('#toast');if(el.parentNode===dlg)document.body.appendChild(el);if(onClose){const f=onClose;onClose=null;f()}});
-/* venster naar beneden vegen om te sluiten */
-let dr=null;
-dlg.addEventListener('pointerdown',e=>{if(!e.target.closest('.handle,.sh-h')||e.target.closest('.sh-h button'))return;dr={y:e.clientY,dy:0};dlg.style.transition='none'});
-dlg.addEventListener('pointermove',e=>{if(!dr)return;dr.dy=Math.max(0,e.clientY-dr.y);dlg.style.transform='translateY('+dr.dy+'px)'});
-const drEnd=()=>{if(!dr)return;const far=dr.dy>90;dr=null;dlg.style.transition='transform .2s';dlg.style.transform='';if(far){dlg.style.transition='';closeSheet()}};
+/* venster naar beneden vegen om te sluiten (Emil Kowalski / Vaul):
+   een snelle veeg volstaat, naar boven trekken geeft weerstand, loslaten veert terug met de iOS-curve */
+let dr=null,drJust=false;
+dlg.addEventListener('click',e=>{if(drJust){drJust=false;e.stopPropagation();e.preventDefault()}},true);
+dlg.addEventListener('pointerdown',e=>{if(e.button>0||dr||closingA||!e.target.closest('.handle,.sh-h')||e.target.closest('.sh-h button'))return;dr={y:e.clientY,t:performance.now(),dy:0,id:e.pointerId,moved:false}});
+dlg.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const d=e.clientY-dr.y;
+  if(!dr.moved){if(Math.abs(d)<4)return;dr.moved=true;dlg.style.transition='none';try{dlg.setPointerCapture(dr.id)}catch(x){}}
+  dr.dy=d>0?d:-Math.sqrt(-d)*2;dlg.style.transform='translateY('+dr.dy+'px)'});
+const drEnd=e=>{if(!dr||(e&&e.pointerId!==dr.id))return;const d=dr;dr=null;if(!d.moved)return;
+  drJust=true;setTimeout(()=>drJust=false,60);const v=Math.abs(d.dy)/Math.max(1,performance.now()-d.t),go=d.dy>0&&(d.dy>dlg.offsetHeight*.3||v>.11);
+  dlg.style.transition='transform .5s cubic-bezier(.32,.72,0,1)';
+  if(go){closeSheet()}else{dlg.style.transform='';setTimeout(()=>{if(!dr)dlg.style.transition=''},520)}};
 dlg.addEventListener('pointerup',drEnd);dlg.addEventListener('pointercancel',drEnd);
-dlg.addEventListener('click',e=>{if(e.target.closest('.handle')&&dlg.style.transform)e.stopPropagation()},true);
 const slotSel=(id,v)=>'<select id="'+id+'">'+SLOTS.map(([s,n])=>'<option value="'+s+'"'+(s===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
 const momentSel=(id,v)=>'<details class="more"><summary><span>Moment: <b>'+slotName(v)+'</b></span><small>wijzigen</small><i class="chev">'+I.down+'</i></summary>'+slotSel(id,v).replace('<select','<select onchange="this.closest(\'details\').querySelector(\'b\').textContent=this.selectedOptions[0].text"')+'</details>';
 const catSel=(id,v)=>'<select id="'+id+'">'+CATS.map(([c,n])=>'<option value="'+c+'"'+(c===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
@@ -1491,7 +1512,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=28;
+const APPV=29;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));

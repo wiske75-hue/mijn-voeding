@@ -20,13 +20,13 @@ header.top h1{font-size:17px;margin:0;font-weight:800;flex:1}
 .status{display:block;font-size:12px;font-weight:600;color:var(--onplum2);letter-spacing:0}
 .hbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;min-width:58px;height:48px;border-radius:14px;font-size:11px;font-weight:700;color:var(--onplum2)}
 .hbtn svg{width:22px;height:22px;color:var(--onplum)}
-.hbtn:hover{background:rgb(var(--hl) / .08)}
+@media (hover:hover){.hbtn:hover{background:rgb(var(--hl) / .08)}}
 .hbtn.sel{color:var(--onplum)}.hbtn.sel svg{color:var(--acc)}
 .hero{color:var(--onplum);padding:2px 0 24px;border-radius:0 0 32px 32px;
  background:radial-gradient(90% 70% at 105% 15%,rgba(194,124,85,.24),transparent 60%),radial-gradient(70% 60% at -10% 100%,rgba(235,221,194,.10),transparent 60%),linear-gradient(180deg,var(--plumtop),var(--plum) 55%,#2f3527)}
 .icon-btn{background:transparent;border:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:inherit;flex:none}
-.icon-btn:hover{background:var(--soft)}
-.hero .icon-btn:hover{background:rgb(var(--hl) / .1)}
+@media (hover:hover){.icon-btn:hover{background:var(--soft)}}
+@media (hover:hover){.hero .icon-btn:hover{background:rgb(var(--hl) / .1)}}
 .icon-btn svg{width:22px;height:22px}
 .datebar{display:flex;align-items:center;gap:6px;padding:4px 0 12px}
 .datebar h2{flex:1;margin:0;font-size:var(--t-l);font-weight:800}
@@ -129,7 +129,7 @@ main{padding-top:18px}
 .slot-m span,.md{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .slot-m i,.md i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
 .mbtn{grid-column:3;grid-row:1;width:38px;height:38px;border:0;background:none;border-radius:12px;color:var(--mut);display:grid;place-items:center}
-.mbtn:hover{background:var(--soft)}
+@media (hover:hover){.mbtn:hover{background:var(--soft)}}
 .mbtn svg{width:20px;height:20px}
 .add{grid-column:4;grid-row:1;background:var(--accsoft);color:var(--acct);border:0;border-radius:14px;width:42px;height:42px;display:grid;place-items:center;flex:none}
 .add svg{width:21px;height:21px}
@@ -141,14 +141,14 @@ main{padding-top:18px}
 .items li.drag .ir{transition:none}
 .items li+li .ir{box-shadow:0 -1px 0 var(--line)}
 .ir>button.e{flex:1;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:8px 6px 8px 8px;min-height:52px;border-radius:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:var(--ink)}
-.ir>button.e:hover{background:var(--soft2)}
+@media (hover:hover){.ir>button.e:hover{background:var(--soft2)}}
 .ir .n{flex:1;display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ir .n svg{width:13px;height:13px;color:var(--acct);vertical-align:-1px;margin-left:3px}
 .ir .n small{display:block;font-weight:600;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 .ir .kc{font-weight:700;font-size:14px;color:var(--mut);text-align:right}
 .ist{display:flex;background:var(--soft);border-radius:12px;flex:none}
 .ist button{width:32px;height:34px;border:0;background:none;font-size:18px;font-weight:800;color:var(--ink);border-radius:12px;padding:0}
-.ist button:hover{background:var(--line)}
+@media (hover:hover){.ist button:hover{background:var(--line)}}
 .items li.on .ir,.items li.on .ir>button.e{background:var(--accsoft)}
 .items li.fresh{animation:inn .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes inn{from{transform:translateY(-6px);opacity:0}}
@@ -186,7 +186,7 @@ main{padding-top:18px}
 /* ---------- knoppen ---------- */
 .actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 6px}
 .btn{border:0;background:var(--sec);border-radius:999px;min-height:46px;padding:0 18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--onsec);transition:transform .12s,filter .12s}
-.btn:hover{filter:brightness(.97)}
+@media (hover:hover){.btn:hover{filter:brightness(.97)}}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--pri);color:var(--onpri)}
 .btn.acc{background:var(--acc);color:#ffffff}
@@ -246,7 +246,7 @@ p.lead{color:var(--mut);margin:0 0 12px;font-size:14.5px}
 .list li .t{flex:1}
 .list small{display:block;color:var(--mut);font-size:13px}
 .list li > button.row{flex:1;text-align:left;background:none;border:0;padding:6px 4px;border-radius:12px;min-height:46px;color:var(--ink)}
-.list li > button.row:hover{background:var(--soft2)}
+@media (hover:hover){.list li > button.row:hover{background:var(--soft2)}}
 .list li.done .t{text-decoration:line-through;color:var(--mut)}
 .list li.sub{min-height:0;padding:16px 4px 4px;border:0;font-size:12px;font-weight:800;color:var(--acct);text-transform:uppercase;letter-spacing:.05em}
 .list li.sub:first-child{padding-top:8px}
@@ -306,7 +306,7 @@ dialog[open]::backdrop{animation:fade .2s ease-out}
 .res{list-style:none;margin:6px 0 0;padding:0}
 .res li{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:2px}
 .res li>button.r{flex:1;text-align:left;background:none;border:0;padding:8px 4px;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;border-radius:12px;color:var(--ink)}
-.res li>button.r:hover{background:var(--soft2)}
+@media (hover:hover){.res li>button.r:hover{background:var(--soft2)}}
 .res .nm{font-weight:700}
 .res small{color:var(--mut);font-size:13px;display:block}
 .res .kc{grid-column:2;grid-row:1/span 3;color:var(--mut);font-size:13.5px;font-weight:600}
@@ -352,7 +352,7 @@ dialog[open]::backdrop{animation:fade .2s ease-out}
 .prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .mlist{display:grid;gap:4px}
 .mlist button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:16px;min-height:56px;padding:0 10px;font-weight:700;font-size:15.5px;text-align:left;color:var(--ink)}
-.mlist button:hover{background:var(--soft)}
+@media (hover:hover){.mlist button:hover{background:var(--soft)}}
 .mlist button .ico{background:var(--sec)}
 .mlist button.dng{color:var(--bad)}
 .mlist button.dng .ico{color:var(--bad);background:light-dark(#fdeaea,#3a1d20)}
@@ -374,7 +374,7 @@ body.selecting{padding-bottom:calc(var(--nav) + 170px + env(safe-area-inset-bott
 .vbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);padding:14px 10px 10px;margin:8px 0}
 .vbars.flat{box-shadow:none;background:var(--soft)}
 .vb{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--ink);border-radius:14px}
-button.vb:hover{background:var(--soft2)}
+@media (hover:hover){button.vb:hover{background:var(--soft2)}}
 .vb .v{font-size:11px;font-weight:700;color:var(--mut);height:16px;white-space:nowrap}
 .vb .col{position:relative;width:100%;max-width:30px;height:140px;background:var(--track);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
 .vb .col i{display:block;width:100%;border-radius:10px;background:linear-gradient(180deg,#6b4b80,var(--plum2));transition:height .7s cubic-bezier(.2,.8,.2,1)}
@@ -419,7 +419,7 @@ button.vb:hover{background:var(--soft2)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal .wd{font-size:12px;color:var(--mut);font-weight:700;padding:4px 0}
 .cal button{background:none;border:0;border-radius:14px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;position:relative;color:var(--ink)}
-.cal button:hover{background:var(--soft)}
+@media (hover:hover){.cal button:hover{background:var(--soft)}}
 .cal button.td{box-shadow:inset 0 0 0 2px var(--acc)}
 .cal button.sel{background:var(--sec)}
 .cal i{width:10px;height:10px;border-radius:50%;display:block}
@@ -497,7 +497,7 @@ body.dag #view{touch-action:pan-y}
 .drow.hd{padding:0 0 4px;font-size:11.5px;color:var(--mut)}
 .dd em{font-style:normal;font-weight:700}
 .mlist label.mlb{display:flex;align-items:center;gap:12px;width:100%;border-radius:16px;min-height:56px;padding:0 10px;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer}
-.mlist label.mlb:hover{background:var(--soft)}
+@media (hover:hover){.mlist label.mlb:hover{background:var(--soft)}}
 .mlist .tx small{font-weight:600}
 .qz button .ck{flex:none}
 /* ---------- Water ---------- */
@@ -532,7 +532,7 @@ body.dag #view{touch-action:pan-y}
 .bgline small{color:var(--mut);font-weight:600;font-size:12.5px}
 /* ---------- Toevoegen ---------- */
 .res li.topsug{background:var(--accsoft);border-radius:16px;border:0;margin:4px 0;padding:0 2px}
-.res li.topsug .r:hover{background:transparent}
+@media (hover:hover){.res li.topsug .r:hover{background:transparent}}
 .tsg{margin-bottom:4px}
 .favs button.done{background:var(--goodsoft);border-color:transparent}
 .favs button.done svg{color:var(--goodt)}
@@ -1328,3 +1328,25 @@ header.top .wrap{padding-bottom:2px}
  :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add){transition:transform .45s var(--spring),filter .12s}
  :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add):active{transform:scale(.96);transition-duration:.08s}
 }
+/* v29: bewegingen volgens Emil Kowalski
+   - in/uit: sterke ease-out · verschuiven op het scherm: ease-in-out · vensters: iOS-curve
+   - knopdruk 160ms naar 0.97 · gewone bewegingen onder 300ms · vaak gezien = minder beweging */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+@media (prefers-reduced-motion:no-preference){
+ dialog[open]{animation:sheetIn .5s var(--ease-drawer)}
+ @keyframes sheetIn{from{transform:translateY(100%)}}
+ :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add,.chips button,.seg button,nav.tabs button,.strip button){transition:transform 160ms var(--ease-out),filter .12s}
+ :is(.btn,.pill-on,.icon-btn,.rcard,.mtit,.chrow,.coach,.wq,.add,.chips button,.seg button,nav.tabs button,.strip button):active{transform:scale(.97);transition-duration:100ms}
+ /* tab wisselen doe je tientallen keren per dag: kort en rustig */
+ #view.vin{animation:vin .18s var(--ease-out)}
+ @keyframes vin{from{opacity:0;transform:translateY(4px)}}
+ nav.tabs button.sel svg{animation:none}
+ /* balkjes en ring zie je vaak: korter */
+ .mrow .bar i.fill,.vb .col i{transition-duration:.45s;transition-timing-function:var(--ease-out)}
+ /* afvinken: weg-animatie met ease-out, nooit ease-in */
+ .list li.tick{animation:tickout .22s var(--ease-out) .3s forwards}
+
+}
+.toast{touch-action:none;transition:transform .4s ease,opacity .4s ease}
+@media (prefers-reduced-motion:no-preference){.toast{animation:toastIn .4s ease}@keyframes toastIn{from{transform:translateY(calc(100% + 24px));opacity:0}}}
+.toast.out{transform:translateY(calc(100% + 24px));opacity:0;transition-duration:.3s}

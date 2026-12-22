@@ -45,3 +45,16 @@ Bij elke aanpassing controleren we minstens:
 - Vensters en knoppen veren mee (spring-beweging), behalve bij "minder beweging".
 
 Bronnen: developer.apple.com/design/human-interface-guidelines · stripe.com/sessions/2024/craft-and-beauty-the-business-value-of-form-in-function · figma.com/blog/stripe-sessions-linear-figma · toptal.com/designers/ux/empty-state-ux-design · blog.logrocket.com/ux-design/empty-states-ux-examples · uxpin.com/studio/blog/what-is-mobile-ui
+
+## Beweging volgens Emil Kowalski
+
+- **Moet het bewegen?** Wat je tientallen keren per dag ziet (tabs wisselen, balkjes), beweegt kort of niet. Vensters en meldingen krijgen een normale animatie. Enkel zeldzame momenten (mijlpalen, feestjes) mogen speels zijn.
+- **Curves:** in en uit beeld met een sterke ease-out `cubic-bezier(.23,1,.32,1)`; verschuiven op het scherm met ease-in-out `cubic-bezier(.77,0,.175,1)`; vensters met de iOS-curve `cubic-bezier(.32,.72,0,1)`. Nooit ease-in.
+- **Duur:** knopdruk 100–160 ms; gewone bewegingen onder 300 ms; vensters 500 ms; meldingen 400 ms `ease`.
+- **Knopdruk:** schaal 0.97, nooit vanaf scale(0).
+- **Vensters (zoals Vaul):** naar beneden vegen sluit; een snelle veeg (sneller dan 0,11 px/ms) volstaat; naar boven trekken geeft weerstand; loslaten veert terug; sluiten schuift snel weg.
+- **Meldingen (zoals Sonner):** binnenkomen en weggaan langs dezelfde kant; opzij of naar beneden wegvegen.
+- **Muis-effecten** (hover) enkel op toestellen met een muis, zodat er op een gsm niets blijft "hangen".
+- **Minder beweging:** staat dat aan op het toestel, dan valt alle verplaatsing weg.
+
+Bronnen: emilkowal.ski/ui/great-animations · emilkowal.ski/ui/good-vs-great-animations · emilkowal.ski/ui/building-a-drawer-component · github.com/emilkowalski/skills
