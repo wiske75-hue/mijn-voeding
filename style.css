@@ -1218,3 +1218,24 @@ li.skel i+i{width:38%;height:9px}
 @keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-color-scheme:light){.confe.sn i{background:#c9d6e3;width:10px;height:10px;box-shadow:0 0 6px rgba(150,170,195,.6)}}
 .carousel.dkrow>.dk.mini{flex:0 0 132px;width:132px;max-width:132px}
+/* v18b: rustiger Vandaag */
+.wkp{gap:8px}.wkr2{display:inline-block;width:34px;height:5px;border-radius:5px;background:rgb(var(--hl) / .16);overflow:hidden}
+.wkr2 i{display:block;height:100%;background:var(--blush);border-radius:5px}.wkp.over .wkr2 i{background:var(--acc)}
+.chrow{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:9px 12px;border:0;border-radius:18px;background:var(--surf);box-shadow:var(--sh1);color:var(--ink);text-align:left}
+.chrow>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.chrow b{font-size:14px}.chrow small{font-size:12px;color:var(--mut);font-weight:600}
+.chrow .chi{width:30px;height:30px}.chrow .chi svg{width:15px;height:15px}
+.chrow em{font-style:normal;font-family:var(--serif);font-weight:600;font-size:16px;color:var(--gold)}
+.chrow>svg:last-child{width:16px;height:16px;color:var(--mut)}
+.chdots{display:flex;gap:4px}.chdots i{width:18px;height:5px;border-radius:5px;background:var(--track)}.chdots i.on{background:linear-gradient(90deg,#d4a557,#c27c55)}
+.chrow.done .chdots i.on{background:var(--good)}
+.chopts.v{grid-template-columns:1fr}.chopts.v button{padding:14px 16px}.chopts.v b{font-size:15px}.chopts.v small{font-size:13px}
+/* kleuren kiezen */
+.mtit.foc{box-shadow:inset 0 0 0 2px var(--gold),var(--sh2)}
+.mtcol{margin:14px 0 0;padding:14px;border-radius:20px;background:var(--surf);box-shadow:var(--sh2)}
+.mtcol>b{display:block;font-size:14px;margin-bottom:8px}.mtcol>small{display:block;margin-top:8px;font-size:12px;color:var(--mut);font-weight:600}
+.mtcol .mtsw{flex-wrap:wrap;gap:9px}.mtcol .mtsw button{width:34px;height:34px}
+.mtreset{background:var(--soft)!important;color:var(--ink);font-size:16px;font-weight:800}
+.mtpat{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mtpat button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:4px 12px 4px 4px;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px}
+.mtpat button svg{width:26px;height:26px}.mtpat button.sel{background:var(--ink);color:var(--bg)}
