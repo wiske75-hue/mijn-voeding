@@ -973,7 +973,7 @@ function openCal(m0){
     if(its.length&&d<=td){if(k<=g.kcal){c='ok';ok++;lab='binnen je doel'}else{c='bad';bad++;lab='boven je doel'}}else if(its.length){c='pl';lab='gepland'}
     const cyc=ci?'<u class="'+(ci.pred||d>td?'pred':'')+'" style="background:'+(ci.ph==='men'?'var(--men)':ci.ph==='ov'?'var(--ov)':'transparent')+'"></u>':'';
     h+='<button data-cald="'+d+'" class="'+(d===td?'td ':'')+(d===st.date?'sel':'')+'" aria-label="'+nice(d)+': '+lab+(ci?', '+ci.P.n:'')+'">'+i+'<i class="'+c+'"></i>'+cyc+'</button>'}
-  sheet('Kalender','<div class="weeknav"><button class="icon-btn" id="calP" aria-label="Vorige maand">'+I.l+'</button><h3 style="flex:1;text-align:center;margin:0;font-size:19px">'+MONL[first.getMonth()]+' '+first.getFullYear()+'</h3><button class="icon-btn" id="calN" aria-label="Volgende maand">'+I.r+'</button></div>'+
+  sheet('Kalender','<div class="weeknav"><button class="icon-btn" id="calP" aria-label="Vorige maand">'+I.l+'</button><h3 style="flex:1;text-align:center;margin:0;font-size:20px">'+MONL[first.getMonth()]+' '+first.getFullYear()+'</h3><button class="icon-btn" id="calN" aria-label="Volgende maand">'+I.r+'</button></div>'+
    '<div class="cal">'+h+'</div><p class="note" style="display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px"><span><span class="dot" style="background:var(--ok)"></span>Op of onder je doel ('+ok+')</span><span><span class="dot" style="background:var(--bad)"></span>Boven je doel ('+bad+')</span><span><span class="dot" style="box-shadow:inset 0 0 0 2px var(--mut)"></span>Gepland</span>'+(goals().cyc.on?'<span><span class="dot" style="background:var(--men)"></span>Menstruatie</span><span><span class="dot" style="background:var(--ov)"></span>Eisprong (lichter = verwacht)</span>':'')+'</p>');
   const mv=n=>openCal(key(new Date(first.getFullYear(),first.getMonth()+n,1)));
   $('#calP').onclick=()=>mv(-1);$('#calN').onclick=()=>mv(1);
@@ -1136,7 +1136,7 @@ function openCycle(){
    '<div class="frow"><div><label class="f" for="clen">Gemiddelde cyclus (dagen)</label><input type="text" id="clen" inputmode="numeric" value="'+c.len+'"></div><div><label class="f" for="cpl">Menstruatie duurt (dagen)</label><input type="text" id="cpl" inputmode="numeric" value="'+c.plen+'"></div></div>'+
    '<label class="f" for="cst">Eerste dag van je menstruatie</label><div style="display:flex;gap:8px"><input type="date" id="cst" value="'+today()+'"><button class="btn pri" id="cadd">Toevoegen</button></div>'+
    (ci?'<p class="calc">Vandaag: dag '+ci.day+', '+ci.P.n.toLowerCase()+(np?'. Volgende menstruatie verwacht rond '+nice(np):'')+'. Op basis van '+(s.length>1?'je laatste '+Math.min(6,s.length-1)+' cycli: gemiddeld '+cycLen()+' dagen.':'je ingestelde lengte.')+'</p>':'')+
-   (s.length?'<h3 style="margin:16px 0 4px;font-size:17px">Vorige startdagen</h3><ul class="list">'+s.slice(0,12).map(d=>'<li><span class="t">'+nice(d)+' '+pk(d).getFullYear()+'</span><button class="icon-btn" data-cdel="'+d+'" aria-label="Verwijder">'+I.x+'</button></li>').join('')+'</ul>':'')+
+   (s.length?'<h3 style="margin:16px 0 4px;font-size:18px">Vorige startdagen</h3><ul class="list">'+s.slice(0,12).map(d=>'<li><span class="t">'+nice(d)+' '+pk(d).getFullYear()+'</span><button class="icon-btn" data-cdel="'+d+'" aria-label="Verwijder">'+I.x+'</button></li>').join('')+'</ul>':'')+
    '<div class="actions"><button class="btn pri" id="cok">Opslaan</button></div><p class="note">De fases zijn een schatting op basis van je cyclus. Tips zijn algemene voedingsinformatie, geen medisch advies.</p>');
   const save=()=>saveSet({cyc:{on:$('#con').checked,len:num($('#clen').value)||28,plen:num($('#cpl').value)||5}});
   $('#cadd').onclick=()=>{const d=$('#cst').value;if(!d)return;save();put('cycle',d,{start:d});toast('Toegevoegd');openCycle()};
@@ -1502,16 +1502,16 @@ function viewShop(){
     const rows=Object.entries(g).map(([src,o])=>{const inf=srcInfo(src);return inf?'<li><span class="t"><b>'+esc(inf.name)+'</b><small>'+o.d+' van '+o.n+' in je kar'+(o.pl?' · gepland voor '+esc(o.pl===today()?'vandaag':o.pl===addD(today(),1)?'morgen':nice(o.pl)):'')+'</small></span><button class="fr'+(o.pl?' on':'')+'" data-shopday="'+esc(src)+'">'+(o.pl?I.ok+'Gepland':'Op mijn dag')+'</button></li>':''}).join('');
     return rows?'<h2 class="sec" style="margin-top:0">Ingepland</h2><div class="card" style="padding:4px 12px;margin-bottom:14px"><ul class="list plan">'+rows+'</ul></div>':''})()+(its.length?'<p class="note" style="margin-top:0">Tik op '+I.rep.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-3px"')+' om een product elke week automatisch op je lijst te zetten. Op maandag start een nieuwe lijst: afgevinkte items verdwijnen, herhalingen komen terug.</p>'+
    (open.length?'<div class="card" style="padding:4px 10px"><ul class="list">'+CATS.filter(([c])=>groups[c]).map(([c,n])=>'<li class="sub">'+n+'</li>'+groups[c].sort((a,b)=>a[1].text.localeCompare(b[1].text)).map(row).join('')).join('')+'</ul></div>':'<div class="card empty" style="padding:16px">'+ILL.bag+'<b>Alles gehaald!</b><p>Je bent klaar voor de week. Fijn gedaan.</p></div>')+
-   (done.length?'<h2 class="sec" style="font-size:17px;color:var(--mut)">In je kar ('+done.length+')</h2><div class="card" style="padding:4px 10px"><ul class="list">'+done.map(row).join('')+'</ul></div><div class="actions"><button class="btn" data-shopclear>Afgevinkte weghalen</button>'+(!shopFr()&&done.some(([,x])=>x.pid)?'<button class="btn" data-shopfridge>Afgevinkte in koelkast zetten</button>':'')+'</div>':''):
+   (done.length?'<h2 class="sec" style="font-size:18px;color:var(--mut)">In je kar ('+done.length+')</h2><div class="card" style="padding:4px 10px"><ul class="list">'+done.map(row).join('')+'</ul></div><div class="actions"><button class="btn" data-shopclear>Afgevinkte weghalen</button>'+(!shopFr()&&done.some(([,x])=>x.pid)?'<button class="btn" data-shopfridge>Afgevinkte in koelkast zetten</button>':'')+'</div>':''):
    '<div class="card empty">'+ILL.bag+'<b>Je lijst voor deze week is leeg</b><p>Typ wat je nodig hebt, scan een barcode, of zet een gerecht dat je wilt proberen erop: dan komen alle ingrediënten op je lijst.</p><div class="eacts"><button class="btn pri" data-gotab="ideeen">'+I.book+'Kies een recept</button></div></div>')+'</main>';
 }
 function openShopMeal(){
   const ms=Object.entries(S.meals);
   const rs=Object.entries(S.recipes).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   sheet('Gerecht op je lijst','<p class="note" style="margin-top:0">Kies een recept of eigen maaltijd. Alle ingrediënten komen op je lijst; wat al in je koelkast staat, laat ik weg.</p>'+
-   (rs.length?'<h3 style="margin:10px 0 0;font-size:17px">Mijn receptenboek</h3><ul class="list">'+rs.map(([id,r])=>'<li><span class="t">'+esc(r.name)+'<small>'+(+r.por||1)+((+r.por||1)===1?' portie':' porties')+'</small></span><button class="fr" data-shrr="'+esc(id)+'">Op lijst</button></li>').join('')+'</ul>':'')+
-   '<h3 style="margin:10px 0 0;font-size:17px">Recepten om te proberen</h3><ul class="list">'+RECIPES.filter(r=>r.ing.every(([id])=>allowed(prod(id)))).map(r=>'<li><span class="t">'+esc(r.name)+'<small>'+r.ing.map(([id])=>prod(id).name).join(', ')+'</small></span><button class="fr" data-shr="'+esc(r.name)+'">Op lijst</button></li>').join('')+'</ul>'+
-   (ms.length?'<h3 style="margin:16px 0 0;font-size:17px">Mijn maaltijden</h3><ul class="list">'+ms.map(([id,m])=>'<li><span class="t">'+esc(m.name)+'<small>'+m.items.map(i=>esc(i.name)).join(', ')+'</small></span><button class="fr" data-shm="'+esc(id)+'">Op lijst</button></li>').join('')+'</ul>':''));
+   (rs.length?'<h3 style="margin:10px 0 0;font-size:18px">Mijn receptenboek</h3><ul class="list">'+rs.map(([id,r])=>'<li><span class="t">'+esc(r.name)+'<small>'+(+r.por||1)+((+r.por||1)===1?' portie':' porties')+'</small></span><button class="fr" data-shrr="'+esc(id)+'">Op lijst</button></li>').join('')+'</ul>':'')+
+   '<h3 style="margin:10px 0 0;font-size:18px">Recepten om te proberen</h3><ul class="list">'+RECIPES.filter(r=>r.ing.every(([id])=>allowed(prod(id)))).map(r=>'<li><span class="t">'+esc(r.name)+'<small>'+r.ing.map(([id])=>prod(id).name).join(', ')+'</small></span><button class="fr" data-shr="'+esc(r.name)+'">Op lijst</button></li>').join('')+'</ul>'+
+   (ms.length?'<h3 style="margin:16px 0 0;font-size:18px">Mijn maaltijden</h3><ul class="list">'+ms.map(([id,m])=>'<li><span class="t">'+esc(m.name)+'<small>'+m.items.map(i=>esc(i.name)).join(', ')+'</small></span><button class="fr" data-shm="'+esc(id)+'">Op lijst</button></li>').join('')+'</ul>':''));
   $('#sh').onclick=e=>{const a=e.target.closest('[data-shr]'),b=e.target.closest('[data-shm]'),c=e.target.closest('[data-shrr]');
     if(c){shopRecipe(c.dataset.shrr,+S.recipes[c.dataset.shrr].por||1);c.textContent='Toegevoegd';c.classList.add('on');return}
     if(a){const r=RECIPES.find(x=>x.name===a.dataset.shr);let n=0;r.ing.forEach(([id])=>{if(!S.fridge[id]){shopAdd({text:prod(id).name,pid:id,note:r.name,src:'b:'+r.name});n++}});a.textContent=n?'Toegevoegd':'Alles in huis';a.classList.add('on')}
@@ -1519,7 +1519,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=33;
+const APPV=34;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1531,7 +1531,7 @@ function viewMore(){
      '<ul class="list" style="margin-top:4px">'+byCat(ps,p=>'<li><button class="row" data-editprod="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(brandOf(p))+(p.edited?' · aangepast':'')+'</small><small>Per 100 g: '+n0(p.kcal)+' kcal · '+macLine(p)+'</small></button><button class="fr'+(S.fridge[p.id]?' on':'')+'" data-tf2="'+esc(p.id)+'">'+(S.fridge[p.id]?'In koelkast':'Koelkast +')+'</button></li>')+'</ul>';
   }else{
     const c=Sync.cfg,q=goals().quiz;
-    body='<div class="revlist"><button data-goals><span><b>Mijn doelen</b><small>'+esc((DOELEN.find(d=>d[0]===goals().doel)||[])[1])+' · '+n0(goals().kcal)+' kcal · '+goals().pp+'/'+goals().pc+'/'+goals().pf+'%</small></span>'+I.r+'</button>'+
+    body='<div class="revlist setgrp"><button data-goals><span><b>Mijn doelen</b><small>'+esc((DOELEN.find(d=>d[0]===goals().doel)||[])[1])+' · '+n0(goals().kcal)+' kcal · '+goals().pp+'/'+goals().pc+'/'+goals().pf+'%</small></span>'+I.r+'</button>'+
      '<button data-quiz><span><b>Quiz: mijn eetgewoontes</b><small>'+(q?'Ingevuld · tik om te bekijken of opnieuw te doen':'Nog niet ingevuld · 2 minuten')+'</small></span>'+I.r+'</button>'+
      '<button data-haptic><span><b>Zacht trillen</b><small>'+(goals().haptic===false?'Uit':'Aan')+' · een klein tikje bij afvinken en vieringen</small></span>'+I.r+'</button>'+
      '<button data-cycset><span><b>Mijn cyclus</b><small>'+(goals().cyc.on?'Aan':'Uit')+'</small></span>'+I.r+'</button>'+

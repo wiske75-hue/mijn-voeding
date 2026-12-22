@@ -109,3 +109,20 @@ Bron: [Laws of UX van Jon Yablonski](https://lawsofux.com/), via een TikTok met 
 - **Paradox of the active user:** uitleg in context in plaats van een handleiding, plus lege schermen met een knop.
 - **Serial position effect:** Vandaag staat eerst en Voortgang laatst in de tabbalk.
 - **Aesthetic-usability, Proximity, Common region, Similarity, Von Restorff:** gedekt door de eerdere ronden (uitlijnen, kaarten, één opvallende hoofdknop).
+
+## Refactoring UI (v34)
+
+Bron: [Refactoring UI](https://www.refactoringui.com/) van Adam Wathan en Steve Schoger.
+
+- **Vaste typeschaal:** 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 23 · 28 · 34 px. Er waren 25 losse maten (12,5 / 13,5 / 17 / 19 / …), die zijn allemaal naar de dichtstbijzijnde stap gezet. Geen meeschalende maten (`clamp`, `vw`) in de app: het getal in de ring is altijd 28 px (23 px op een heel klein scherm).
+- **Minder kaders:** bij elkaar horende instellingen staan in één groep met dunne scheidingslijnen, niet in vijf aparte kaarten.
+- **Al in orde:**
+  - schaduwen in twee lagen met licht van boven;
+  - een beperkt kleurenpalet (8 tekstkleuren) met warme grijzen;
+  - hiërarchie via kleur en dikte in plaats van enkel grootte;
+  - labels gecombineerd met de waarde ("84 g eiwit");
+  - getallen rechts uitgelijnd;
+  - genummerde bereidingsstappen;
+  - lege schermen met een actie;
+  - labels in formulieren dichter bij hun eigen invulvak dan bij het vorige.
+- **Bewust niet:** gekleurde accentranden aan één kant van een kaart. Dat raadt het boek wel aan, maar Impeccable verbiedt het, en die regel volgen we.
