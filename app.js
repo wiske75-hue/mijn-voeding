@@ -380,7 +380,7 @@ function ringHTML(t,g,rem,over){
   return '<button class="ring2'+(over?' over':near?' near':'')+(glow?' glow':'')+'" data-goals data-pct="'+pct+'" data-rem="'+ar+'" aria-label="'+n0(ar)+' kcal '+(over?'te veel':'over')+'. Doelen openen">'+
    '<svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebddc2"/><stop offset="1" stop-color="#c8693f"/></linearGradient><linearGradient id="rgok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebddc2"/><stop offset="1" stop-color="#a9c79a"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="44"/><circle class="rtk" cx="60" cy="60" r="44" pathLength="360"/>'+crownHTML(t,g)+'<circle class="rp" cx="60" cy="60" r="44" stroke="'+(over?'#c27c55':near?'url(#rgok)':'url(#rg)')+'" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-from)).toFixed(1)+'"'+(pct<=0?' style="opacity:0"':'')+'/>'+
    (pct>0?'<g class="rdot" style="transform:rotate('+(from*360).toFixed(1)+'deg)"><circle cx="104" cy="60" r="7" class="rdg"/><circle cx="104" cy="60" r="2.8" class="rdc"/></g>':'')+'</svg>'+
-   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+' / '+n0(g.kcal)+'</small></span></button>';
+   '<span class="rin"><strong id="rnum">'+n0(ringPrev?ringPrev.rem:ar)+'</strong><span>kcal '+(over?'te veel':'over')+(near?' ✓':'')+'</span><small>'+n0(t.kcal)+'\u2009/\u2009'+n0(g.kcal)+'</small></span></button>';
 }
 function animRing(){
   const b=document.querySelector('.ring2');if(!b){ringPrev=null;return}
@@ -1513,7 +1513,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=30;
+const APPV=31;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2656,7 +2656,7 @@ function openSwipe(){
       const x=L[i];setTimeout(()=>{if(dir>0){closeSheet();useCard(x,k)}else{const T=taste();saveSet({taste:{...T,[x.name]:Math.max(-3,(T[x.name]||0)-1)}});i++;draw()}},REDUCED()?0:300)};
     top.addEventListener('pointerdown',e=>{sx=e.clientX;dx=0;top.setPointerCapture(e.pointerId);top.style.transition='none'});
     top.addEventListener('pointermove',e=>{if(sx==null)return;dx=e.clientX-sx;top.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)';$('#sh .pstack').style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));$('#sh .pstack').style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
-    const end=()=>{if(sx==null)return;sx=null;$('#sh .pstack').style.setProperty('--yes',0);$('#sh .pstack').style.setProperty('--no',0);if(Math.abs(dx)>90)fly(dx>0?1:-1);else{top.style.transition='transform .3s cubic-bezier(.3,1.4,.5,1)';top.style.transform=''}};
+    const end=()=>{if(sx==null)return;sx=null;$('#sh .pstack').style.setProperty('--yes',0);$('#sh .pstack').style.setProperty('--no',0);if(Math.abs(dx)>90)fly(dx>0?1:-1);else{top.style.transition='transform .3s cubic-bezier(.16,1,.3,1)';top.style.transform=''}};
     top.addEventListener('pointerup',end);top.addEventListener('pointercancel',end);
     $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('pyes' in b.dataset)fly(1);if('pno' in b.dataset)fly(-1)};
   };
@@ -2848,7 +2848,7 @@ function sceneParts(o){
     if(pa.includes('pkroon'))q+='<path d="M'+(hx-r*.6)+' '+(hy-r*.8)+'v-'+(r*.6)+'l'+(r*.3)+' '+(r*.3)+' '+(r*.3)+' -'+(r*.45)+' '+(r*.3)+' '+(r*.45)+' '+(r*.3)+' -'+(r*.3)+'v'+(r*.6)+'z" fill="'+cOf('pkroon','#d4a557')+'" stroke="'+L+'" stroke-width=".8"/>';
     p+=q}
   if(a==='water')p='<ellipse cx="'+(px-36)+'" cy="'+(py-1)+'" rx="8" ry="3" fill="#7fb4ec" stroke="'+L+'" stroke-width="1"/>'+p;
-  if(ev&&o.scene)p+='<text x="'+(px+6)+'" y="'+(py-30)+'" font-size="10" fill="'+(dk?'#cfd6c8':L)+'" font-family="Fraunces,serif" class="zz">z</text>';
+  if(ev&&o.scene)p+='<text x="'+(px+6)+'" y="'+(py-30)+'" font-size="10" fill="'+(dk?'#cfd6c8':L)+'" font-family="Young Serif,serif" class="zz">z</text>';
   P.pet='<g class="pet">'+p+'</g>';
   P.defs+=pd+'</defs>';
   P.night=ev?'<rect width="360" height="140" fill="'+(dk?'#0b1020':'#2b2350')+'" opacity="'+(dk?.22:.13)+'"/>':'';

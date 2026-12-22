@@ -72,3 +72,15 @@ Bron: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), 
 - **Tikvlakken:** minstens 44 × 44 px (sinds v25).
 - **Indrukfeedback:** binnen 80–150 ms (sinds v29).
 - **Minder beweging:** wordt gerespecteerd.
+
+## Impeccable – polish (v31)
+
+Bron: [Impeccable](https://github.com/pbakaus/impeccable) van Paul Bakaus, het deel "craft floor", "polish" en "Operate mode", en de lijst met ontwerpfouten waarop het controleert. Deze app valt onder **Operate**: je komt hier om iets te doen, dus herkenbaarheid en rust gaan voor verrassing.
+
+- **Lettertype:** titels in *Young Serif*, niet in Fraunces. Fraunces staat op hun lijst van overgebruikte lettertypes. De tekst blijft in Manrope en beide lettertypes staan in de app zelf. Het browser maakt geen nep-vet: `font-synthesis-weight:none`.
+- **Geen verende curves:** bewegingen stoppen met exponentieel uitlopen, `cubic-bezier(.16,1,.3,1)`, zonder door te schieten of na te wippen.
+- **Geen balkje aan één kant van een afgeronde kaart.** Gebruik een volledige rand, een tint of een icoon.
+- **Geen weeswoordjes:** `text-wrap:pretty` op lopende tekst. Titels die over meerdere regels lopen, krijgen minstens 1,3 regelafstand.
+- **Browseroppervlakken in eigen kleuren:** selectie, tekstcursor, scrollbalk en focusrand.
+- **Bewust behouden, op uitdrukkelijke vraag:** de crèmekleurige achtergrond en de getekende maatje- en receptscènes. Impeccable zou die normaal afraden, maar volgens hun eigen regel "the brief wins" gaat de vraag van de gebruiker voor.
+- **Tabbalk:** de kolom van "Boodschappen" is iets breder, zodat het woord niet wordt afgeknipt.
