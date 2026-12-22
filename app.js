@@ -149,6 +149,7 @@ function nextPeriod(k){const s=cycStarts();if(!s.length)return null;const L=cycL
 
 /* ---------- Toestand ---------- */
 function defSlot(){const h=new Date().getHours();return h<10?'o':h<14?'l':h<17?'t':h<21?'d':'t'}
+const tabY={};
 const st={tab:'dag',date:today(),week:monday(today()),mseg:'instellingen',iseg:'recepten',rq:'',rcat:'',rfOpen:false,pv:'inzicht',insm:'kcal',pmore:false,perOpen:false,pm:'w',per:'30',ks:defSlot(),sel:null,want:null,mood:'',pq:'',qs:null};
 
 /* ---------- Melding ---------- */
@@ -861,7 +862,7 @@ async function lookCode(c,onFound){
   c=String(c||'').trim();if(!c)return;
   const p=prods().find(x=>x.code&&x.code===c);
   if(p){toast('Gevonden: '+p.name);onFound(p.id);return}
-  sheet('Product opzoeken','<p>Barcode <b>'+esc(c)+'</b> wordt opgezocht in Open Food Facts…</p>');
+  sheet('Product opzoeken','<p role="status">Barcode <b>'+esc(c)+'</b> wordt opgezocht in Open Food Facts…</p><ul class="skelcard" aria-hidden="true">'+[1,2,3].map(i=>'<li class="skel" style="--i:'+i+'"><i></i><i></i></li>').join('')+'</ul>');
   try{
     const r=await fetchT('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?lc=nl&fields='+OFF_FIELDS,12000);
     const j=r.ok?await r.json():null,np=j&&j.status===1?offToProd(j.product,c):null;
@@ -1513,7 +1514,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=31;
+const APPV=32;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2399,7 +2400,7 @@ function viewRecipes(){
   const f=recF(),nf=recFN(),n=Object.keys(S.recipes).length;
   return '<section class="hero"><div class="wrap">'+isegHTML()+
    '<div class="datebar"><h2>Recepten<small>'+n+(n===1?' recept':' recepten')+' in je boek</small></h2>'+(()=>{const T=Object.keys(tasted()).filter(id=>S.recipes[id]).length;return n?'<span class="proef" title="Proefboekje" aria-label="'+T+' van '+n+' recepten geproefd"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="pt"/><circle cx="18" cy="18" r="15" class="pp" pathLength="100" stroke-dasharray="'+(T/n*100).toFixed(1)+' 100"/></svg><b>'+T+'</b><small>geproefd</small></span>':''})()+'<button class="btn sm pri" data-rnew>'+I.plus+'Nieuw</button></div>'+
-   '<div class="sbox rs">'+I.search+'<input type="search" id="rq" placeholder="Zoek recept of ingrediënt…" value="'+esc(st.rq||'')+'" autocomplete="off" aria-label="Zoek recept of ingrediënt"><button class="sbtn'+(nf||st.rfOpen?' on':'')+'" data-rfopen aria-expanded="'+!!st.rfOpen+'" aria-label="Filters">'+I.filter+(nf?'<i class="nb2">'+nf+'</i>':'')+'</button></div>'+
+   '<div class="sbox rs">'+I.search+'<input type="search" id="rq" enterkeyhint="search" placeholder="Zoek recept of ingrediënt…" value="'+esc(st.rq||'')+'" autocomplete="off" aria-label="Zoek recept of ingrediënt"><button class="sbtn'+(nf||st.rfOpen?' on':'')+'" data-rfopen aria-expanded="'+!!st.rfOpen+'" aria-label="Filters">'+I.filter+(nf?'<i class="nb2">'+nf+'</i>':'')+'</button></div>'+
    '<div class="chips scroll" style="margin:10px 0 0">'+[['','Alles'],...SLOTS].map(([c,nm])=>'<button data-rcat="'+c+'" class="'+((st.rcat||'')===c?'sel':'')+'">'+nm+'</button>').join('')+(haveCtx().any||st.rcan?'<button data-rcan class="can'+(st.rcan?' sel':'')+'" aria-pressed="'+!!st.rcan+'">'+I.ok+'Kan ik nu maken</button>':'')+'</div>'+
   '</div></section><main class="wrap">'+
    (st.rfOpen?'<section class="card rfil"><div class="frow"><div><label class="f" for="rfi">Met ingrediënt</label><input type="text" id="rfi" value="'+esc(f.inc)+'" placeholder="bv. kip, spinazie"></div><div><label class="f" for="rfe">Zonder ingrediënt</label><input type="text" id="rfe" value="'+esc(f.exc)+'" placeholder="bv. noten, room"></div></div>'+
@@ -3329,7 +3330,12 @@ document.addEventListener('click',e=>{
   if('budget' in d){openBudget();return}
   if('goins' in d){st.tab='voortgang';st.pv='inzicht';render();scrollTo(0,0);return}
   if(d.insm){st.insm=d.insm;render();return}
-  if(d.tab||d.gotab){if(d.date)st.date=d.date;if(d.gotab==='ideeen')st.iseg='ideeen';st.tab=d.tab||d.gotab;st.sel=null;if(st.tab==='week')st.week=monday(st.date);render();scrollTo(0,0);return}
+  if(d.tab||d.gotab){const from=st.tab,to=d.tab||d.gotab;
+    /* elke tab onthoudt waar je was; nog eens op de actieve tab tikken brengt je naar boven */
+    if(d.tab&&!d.date&&to===from){scrollTo({top:0,behavior:REDUCED()?'auto':'smooth'});return}
+    tabY[from]=scrollY;
+    if(d.date)st.date=d.date;if(d.gotab==='ideeen')st.iseg='ideeen';st.tab=to;st.sel=null;if(st.tab==='week')st.week=monday(st.date);render();
+    scrollTo(0,d.tab&&!d.date?(tabY[to]||0):0);return}
   if(t.id==='btnMore'){st.tab='meer';st.sel=null;render();scrollTo(0,0);return}
   if(d.again){const src=dayItems(addD(st.date,-1)).filter(i=>i.slot===d.again);addWithUndo(st.date,src.map(i=>copyIt(i)),slotName(d.again)+' zoals gisteren ('+n0(tot(src).kcal)+' kcal)');return}
   if(d.pm){st.pm=d.pm;render();return}

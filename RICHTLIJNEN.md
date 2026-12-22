@@ -84,3 +84,13 @@ Bron: [Impeccable](https://github.com/pbakaus/impeccable) van Paul Bakaus, het d
 - **Browseroppervlakken in eigen kleuren:** selectie, tekstcursor, scrollbalk en focusrand.
 - **Bewust behouden, op uitdrukkelijke vraag:** de crèmekleurige achtergrond en de getekende maatje- en receptscènes. Impeccable zou die normaal afraden, maar volgens hun eigen regel "the brief wins" gaat de vraag van de gebruiker voor.
 - **Tabbalk:** de kolom van "Boodschappen" is iets breder, zodat het woord niet wordt afgeknipt.
+
+## Kleine details van goede apps (v32)
+
+Aanleiding: een TikTok over "20 UI-details die de beste apps hebben". Enkel de beschrijving was leesbaar, het lijstje zelf staat in de video. Gekozen wat voor een gsm-app nuttig is:
+
+- **Elke tab onthoudt waar je was.** Tik je opnieuw op de tab waar je al bent, dan ga je naar boven, net zoals in de meeste Android- en iPhone-apps. Een knop in de inhoud die naar een andere tab gaat, begint wel bovenaan.
+- **Laadblokjes (skeleton)** terwijl iets van het internet komt: bij online zoeken (bestond al) en nu ook bij het opzoeken van een barcode.
+- **Toetsenbord:** de zoekvakken bij recepten tonen een vergrootglas als Enter-knop (`enterkeyhint="search"`).
+- **Al aanwezig:** korte trilling bij toevoegen, afvinken en verwijderen (uit te zetten in Instellingen), ongedaan maken in plaats van "weet je het zeker?", en het juiste cijfertoetsenbord bij hoeveelheden.
+- **Niet van toepassing:** de "safe triangle" van Amazon. Die is voor submenu's die openen als je er met een muis over beweegt, en die heeft deze app niet.
