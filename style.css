@@ -186,7 +186,7 @@ main{padding-top:18px}
 .btn svg{width:19px;height:19px}
 .btn.wide,.btn.big{width:100%}
 .btn.big{min-height:56px;font-size:18px}
-.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
 .btn.sm svg{width:16px;height:16px}
 .tag{display:inline-block;background:var(--acc);color:#ffffff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;letter-spacing:0}
 .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--ink)}
@@ -299,7 +299,7 @@ dialog[open]::backdrop{animation:fade .2s ease-out}
 .res .nm{font-weight:700}
 .res small{color:var(--mut);font-size:13px;display:block}
 .res .kc{grid-column:2;grid-row:1/span 3;color:var(--mut);font-size:14px;font-weight:600}
-.star{width:34px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:14px;flex:none;padding:0;opacity:.7}
+.star{width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:14px;flex:none;padding:0;opacity:.7}
 .star svg{width:19px;height:19px}
 .star.on{color:var(--acc);opacity:1}
 .qadd{width:44px;height:44px;border-radius:999px;border:0;background:var(--accsoft);color:var(--acct);display:grid;place-items:center;flex:none}
@@ -1467,3 +1467,11 @@ h2.sec::before{display:none}
 .rcard .rph,.carousel .sdish{content-visibility:auto}
 .list.lang>li:not(.grp){content-visibility:auto;contain-intrinsic-block-size:auto 110px}
 .list.lang>li:focus-within{content-visibility:visible}
+/* Bezig: één draaier voor de hele app */
+.draaier,.laadt::before,button[data-busy]::before{content:"";display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;animation:draai .7s linear infinite}
+.laadt::before{margin-right:8px;vertical-align:-3px}
+.openen{min-height:60dvh;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;animation:fade .2s .4s both}
+.openen .draaier{width:32px;height:32px;border-width:3px;color:var(--acc)}.openen p{max-width:32ch;animation:fade .3s 6s both}
+@keyframes draai{to{rotate:1turn}}
+.coach{min-height:44px}
+.laadt:disabled{opacity:.85}
