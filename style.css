@@ -185,7 +185,7 @@ main{padding-top:16px}
 .btn svg{width:19px;height:19px}
 .btn.wide,.btn.big{width:100%}
 .btn.big{min-height:56px;font-size:var(--t-l)}
-.btn.sm{min-height:38px;padding:0 16px;font-size:var(--t-m)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:var(--t-m)}
 .btn.sm svg{width:16px;height:16px}
 .tag{display:inline-block;background:var(--acc);color:var(--onacc);font-size:var(--t-xs);font-weight:700;border-radius:999px;padding:1px 8px;letter-spacing:0}
 .badge{display:inline-block;font-size:var(--t-xs);font-weight:700;border-radius:999px;padding:2px 12px;background:var(--soft);color:var(--ink)}
@@ -298,7 +298,7 @@ dialog[open]::backdrop{animation:fade .2s ease-out}
 .res .nm{font-weight:700}
 .res small{color:var(--mut);font-size:var(--t-s);display:block}
 .res .kc{grid-column:2;grid-row:1/span 3;color:var(--mut);font-size:var(--t-m);font-weight:600}
-.star{width:34px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:12px;flex:none;padding:0;opacity:.7}
+.star{width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:12px;flex:none;padding:0;opacity:.7}
 .star svg{width:19px;height:19px}
 .star.on{color:var(--acc);opacity:1}
 .qadd{width:44px;height:44px;border-radius:999px;border:0;background:var(--sec);color:var(--onsec);display:grid;place-items:center;flex:none}
@@ -1476,3 +1476,12 @@ nav.tabs button{border-radius:24px}
 @media (max-width:399px){.list li:has(>.ckb) .stepper button{width:28px}.list li:has(>.ckb) .rep{width:32px}.list li:has(>.ckb) .stepper b{min-width:16px}}
 @media (max-width:479px){#pres{flex-wrap:wrap;border-radius:var(--r)}}
 @media (min-width:360px) and (max-width:379px){.seg button{padding-inline:8px;letter-spacing:-.02em}.datebar .proef{display:none}.mrow{letter-spacing:-.02em}.sumcard{gap:12px}}
+/* Bezig: één draaier voor de hele app */
+.draaier,.laadt::before,button[data-busy]::before{content:"";display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;animation:draai .7s linear infinite}
+.laadt::before{margin-right:8px;vertical-align:-3px}
+.openen{min-height:60dvh;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;animation:fade .2s .4s both}
+.openen .draaier{width:32px;height:32px;border-width:3px;color:var(--acc)}.openen p{max-width:32ch;animation:fade .3s 6s both}
+@keyframes draai{to{rotate:1turn}}
+.coach{min-height:44px}
+.laadt:disabled{opacity:.85}
+@media (max-width:359px){.res .nm{hyphens:auto;overflow-wrap:anywhere}}

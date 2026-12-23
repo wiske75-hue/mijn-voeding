@@ -166,7 +166,10 @@ const st={tab:'dag',date:today(),week:monday(today()),mseg:'instellingen',iseg:'
 
 /* ---------- Melding ---------- */
 let tt;
-function toast(msg,label,fn,ms){const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid','out');clearTimeout(tt);tt=setTimeout(hideT,ms||5000)}
+function toast(msg,label,fn,ms){$('#toastMsg').classList.remove('laadt');const el=$('#toast'),host=dlg.open?dlg:document.body;if(el.parentNode!==host)host.appendChild(el);$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.classList.toggle('hid',!label);b.onclick=()=>{fn&&fn();hideT()};$('#toast').classList.remove('hid','out');clearTimeout(tt);tt=setTimeout(hideT,ms||5000)}
+/* laat zien dat er iets loopt; pas na een kwartseconde, zodat snelle dingen niet flitsen */
+async function wacht(msg,belofte){const m=$('#toastMsg');let aan=false;const k=setTimeout(()=>{toast(msg,'',null,12e4);m.classList.add('laadt');aan=true},250);
+  try{return await belofte}finally{clearTimeout(k);m.classList.remove('laadt');if(aan&&m.textContent===msg)hideT()}}
 function hideT(){const el=$('#toast');if(el.classList.contains('hid'))return;el.classList.add('out');clearTimeout(tt);tt=setTimeout(()=>{el.classList.add('hid');el.classList.remove('out');el.style.transform='';el.style.opacity=''},320)}
 /* melding wegvegen (Sonner): opzij of naar beneden, een snelle veeg volstaat */
 {const el=$('#toast');let g=null;
@@ -717,11 +720,11 @@ function addParsed(){
 const fetchT=(u,ms,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...(o||{}),signal:c.signal}).finally(()=>clearTimeout(t))};
 const OFF_FIELDS='code,product_name,product_name_nl,product_name_fr,brands,nutriments,serving_quantity,categories_tags';
 async function searchOnline(){
-  const q=addCtx.q.trim();$('#online').textContent='Zoeken…';$('#online').disabled=true;
+  const q=addCtx.q.trim();$('#online').textContent='Zoeken…';$('#online').disabled=true;$('#online').classList.add('laadt');
   const ol=$('#online').closest('li');if(ol)ol.insertAdjacentHTML('afterend',[1,2,3].map(i=>'<li class="skel" aria-hidden="true" style="--i:'+i+'"><i></i><i></i></li>').join(''));
   try{const r=await fetchT('https://be.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&lc=nl&page_size=25&fields='+OFF_FIELDS,12000);
     if(!r.ok)throw new Error('off '+r.status);const j=await r.json();addCtx.online=(j.products||[]).map(p=>offToProd(p,p.code)).filter(Boolean);addCtx.onlineQ=q.toLowerCase();fillRes()}
-  catch(e){toast(navigator.onLine===false?'Online zoeken lukt niet zonder internet.':'Open Food Facts antwoordt nu niet. Probeer het zo meteen opnieuw.');const ob=$('#online');if(ob){ob.disabled=false;ob.textContent='Opnieuw proberen'}}
+  catch(e){toast(navigator.onLine===false?'Online zoeken lukt niet zonder internet.':'Open Food Facts antwoordt nu niet. Probeer het zo meteen opnieuw.');const ob=$('#online');if(ob){ob.disabled=false;ob.classList.remove('laadt');ob.textContent='Opnieuw proberen'}}
 }
 function offCat(tags){tags=tags||[];const m=[['fruit',['en:fruits','en:fresh-fruits','en:berries']],['groente',['en:vegetables','en:fresh-vegetables','en:salads']],['zuivel',['en:dairies','en:cheeses','en:yogurts','en:milks','en:eggs','en:fermented-milk-products']],['eiwit',['en:meats','en:fishes','en:seafood','en:meat-alternatives','en:poultries','en:legumes','en:hams','en:prepared-meats']],['granen',['en:breads','en:cereals-and-potatoes','en:pastas','en:breakfast-cereals','en:rices','en:cereals-and-their-products']],['noten',['en:nuts','en:spreads','en:seeds','en:nut-butters','en:peanut-butters']],['snack',['en:snacks','en:sweet-snacks','en:chocolates','en:biscuits','en:confectioneries','en:desserts','en:salty-snacks']],['saus',['en:sauces','en:condiments','en:fats','en:vegetable-oils','en:dressings']],['drank',['en:beverages','en:waters','en:coffees','en:teas']]];
   for(const [c,l] of m)if(l.some(x=>tags.includes(x)))return c;return 'overig'}
@@ -934,9 +937,10 @@ function openScan(onFound){
   })();
   $('#find').onclick=()=>{const c=$('#code').value.trim();if(c)found(c)};
   $('#sh').querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>found(b.dataset.code));
-  $('#shot').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#scanMsg').textContent='Barcode lezen…';
+  $('#shot').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#scanMsg').textContent='Barcode lezen…';$('#scanMsg').classList.add('laadt');
     try{const c=await decodeFile(f);if(c)found(c);else $('#scanMsg').textContent='Geen barcode gevonden op de foto. Probeer dichterbij en scherper, of typ de cijfers.'}
-    catch(err){$('#scanMsg').textContent='Lezen lukte niet. Typ de cijfers onder de barcode.'}};
+    catch(err){if($('#scanMsg'))$('#scanMsg').textContent='Lezen lukte niet. Typ de cijfers onder de barcode.'}
+    if($('#scanMsg'))$('#scanMsg').classList.remove('laadt')};
 }
 async function decodeFile(file){
   const {Z,h}=await zxing(),img=await loadImg(file),reader=new Z.BrowserMultiFormatReader(h);
@@ -1690,7 +1694,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=48;
+const APPV=49;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1731,7 +1735,7 @@ function bindMore(){
   b('#sbconnect',async()=>{const u=$('#sburl').value,k=$('#sbkey').value;if(!projectURL(u)){toast('De Project URL klopt niet. Ze begint met https://');return}
     const sf=sleutelFout(k);if(sf){if(sf==='geheim')$('#sbkey').value='';toast(sf==='geheim'?'Dit is een geheime sleutel. Die mag nooit in een app. Neem de publieke sleutel (anon of publishable).':'Deze sleutel klopt niet. Kopieer de publieke sleutel (anon of publishable) helemaal.');return}await Sync.connect(u,k);render()});
   b('#copysql',async()=>{try{await navigator.clipboard.writeText(SQL);toast('Code gekopieerd')}catch(e){toast('Kopiëren lukte niet: selecteer de code zelf')}});
-  const msg=t=>{const m=$('#sbmsg');if(m)m.textContent=t};
+  const msg=t=>{const m=$('#sbmsg');if(m){m.textContent=t;m.classList.toggle('laadt',t.endsWith('…'))}};
   const mailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#sbem').value.trim());
   b('#sbin',async()=>{try{msg('Inloggen…');if(!mailOk()||!$('#sbpw').value){msg('Vul je e-mailadres en wachtwoord in.');return}await Sync.signIn($('#sbem').value.trim(),$('#sbpw').value);render()}catch(e){msg('Inloggen lukte niet: '+nlErr(e)+'.')}});
   b('#sbup',async()=>{const pw=$('#sbpw').value;if(!mailOk()){msg('Dat e-mailadres klopt niet.');return}if(pw.length<8){msg('Kies een wachtwoord van minstens 8 tekens.');return}try{msg('Account aanmaken…');const d=await Sync.signUp($('#sbem').value.trim(),pw);msg(d.session?'Account gemaakt en ingelogd.':'Account gemaakt. Open de bevestigingsmail en klik op de link; log daarna hier in.');render()}catch(e){msg('Dat lukte niet: '+nlErr(e)+'.')}});
@@ -1745,7 +1749,7 @@ function bindMore(){
     await Sync.signOut();await wisToestel(true).catch(()=>toast('Wissen lukte niet. Sluit andere vensters van de app en probeer opnieuw.'))});
   b('#bkdown',()=>doBackup());b('#bklite',()=>doBackup(true));b('#bkxls',openExport);
   b('#bkundo',async()=>{try{const x=await Voor.get();restoreSnap(x.S);await allesBewaard();await Voor.clear();render()}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
-  const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
+  const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await wacht('Back-up nakijken…',readBackup(f)))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
 }
 
 /* alles van dit toestel wissen (bv. een gedeelde computer). metKoppeling: ook je login en koppeling weg */
@@ -1785,7 +1789,7 @@ async function backupJSON(noFotos){
   return JSON.stringify(j);
 }
 async function doBackup(noFotos){noFotos=noFotos===true;
-  const r=await shareOrDownload([{name:'mijn-voeding-backup-'+today()+(noFotos?'-zonder-fotos':'')+'.json',text:await backupJSON(noFotos),type:'application/json'}],'Back-up Mijn voeding');
+  const r=await shareOrDownload([{name:'mijn-voeding-backup-'+today()+(noFotos?'-zonder-fotos':'')+'.json',text:await wacht('Back-up maken…',backupJSON(noFotos)),type:'application/json'}],'Back-up Mijn voeding');
   if(!r)return;try{localStorage.setItem(LBK,String(Date.now()))}catch(e){}
   toast('Back-up gemaakt. Kijk even of het bestand bij Downloads staat.');render();
 }

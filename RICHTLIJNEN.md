@@ -201,6 +201,13 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Beschadigde opslag:** lukt het openen niet, dan start de app opnieuw met enkel wat door `schoon` raakt. Er wordt niets gewist.
 - **Eerste keer synchroniseren:** eerst ophalen, dan versturen (v46). Vult de app zelf iets in bij de instellingen, zet die naam dan ook in `automatischIsOud`.
 
+## Laden, fouten en lege schermen (v49)
+
+- **Duurt iets mogelijk langer dan een kwartseconde?** `wacht('Back-up maken…', belofte)`, of de klasse `laadt` op de tekst die zegt wat er loopt. Haal ze weg zodra het klaar is, ook bij een fout.
+- **Fouten:** zeg wat er niet lukte en wat je kan doen. Toon nooit de tekst van de browser of van Supabase; `nlErr` vertaalt ze.
+- **Leeg scherm:** zeg wat er komt en geef één knop vooruit.
+- **Knoppen** zijn minstens 44 px. Enkel de zeven dagen naast elkaar mogen op 320 px smaller zijn.
+
 ## Snelheid (v47)
 
 - **Gegevens nooit ter plekke aanpassen.** Altijd een nieuw object via `put`. Daarop steunt al het onthouden rekenwerk (`goals`, `prod`, `dayTot`, `dagStat`, `recInfo`). Nieuw onthouden rekenwerk? Wis het in `leegCaches` en zet het in de test "snel én juist".
