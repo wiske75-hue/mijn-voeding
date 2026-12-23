@@ -813,24 +813,37 @@ function openAmount(pid,entry){
 function partStep(p,P){const g=+p.g||0;if(P&&P.uw)return P.uw/2;return g<=20?5:g<=100?10:g<=300?25:50}
 function scalePart(p,g){const P=p.pid&&prod(p.pid);g=Math.max(0,Math.round(g*10)/10);if(P)return {...p,g,u:'g',q:g,amt:amtText(P,g),...forG(P,g)};
   const f=g/(+p.g||g||1),o={...p,g};['kcal','p','c','f','vz'].forEach(k=>{o[k]=(+p[k]||0)*f});o.amt=n0(g)+' g';return o}
+const gTxt=g=>String(Math.round((+g||0)*100)/100).replace('.',',');
+const porTxt=x=>gTxt(x)+(x<=1?' portie':' porties');
+/* de grammen staan al in het vakje; toon ze hier enkel als er ook een maat bij hoort (2 stuks) */
+const partInfo=x=>{const a=String(x.amt||'');return (a&&(!(+x.g)||!/^[\d.,]+ (g|ml)$/.test(a))?esc(a)+' · ':'')+n0(x.kcal)+' kcal · '+n0(x.p)+' g eiwit'};
 function openMealAmount(mid,entry,pre,D0){
   const m=S.meals[mid]||(entry&&{name:entry.name,items:entry.parts||[]})||(pre&&{name:pre.name,items:pre.items});if(!m)return;
   const ctx=entry?{slot:entry.slot,date:st.date}:pre?{slot:pre.slot||defSlot(),date:pre.date||st.date}:{slot:addCtx?addCtx.slot:defSlot(),date:addCtx?addCtx.date:st.date};
   const D=D0||{parts:m.items.map(x=>({...x})),x:entry?entry.x||1:1,slot:ctx.slot,ch:!!pre&&!mid,rec:(recOf(entry)||{}).days||''};
   const t=tot(D.parts);
-  sheet(m.name,'<p class="lead" style="margin:0 0 8px">Pas aan wat je echt eet: meer of minder van iets, iets weglaten of iets toevoegen.</p>'+
-   '<ul class="medit">'+D.parts.map((x,i)=>{const P=x.pid&&prod(x.pid),can=!!(+x.g);return '<li><span class="t"><b>'+esc(x.name)+'</b><small>'+esc(x.amt||'')+' · '+n0(x.kcal)+' kcal · '+n0(x.p)+' g eiwit</small></span>'+(can?'<span class="stepper"><button data-mpm="'+i+'" data-d="-1" aria-label="Minder '+esc(x.name)+'">−</button><button data-mpm="'+i+'" data-d="1" aria-label="Meer '+esc(x.name)+'">+</button></span>':'')+'<button class="icon-btn mrm" data-mprm="'+i+'" aria-label="'+esc(x.name)+' weglaten">'+I.x+'</button></li>'}).join('')+'</ul>'+
+  sheet(m.name,'<p class="lead" style="margin:0 0 8px">Pas aan wat je echt eet: tik op een getal om het precies in te vullen, laat iets weg of voeg iets toe.</p>'+
+   '<ul class="medit">'+D.parts.map((x,i)=>{const P=x.pid&&prod(x.pid),can=!!(+x.g);return '<li><span class="t"><b>'+esc(x.name)+'</b><small data-mpi="'+i+'">'+partInfo(x)+'</small></span>'+(can?'<span class="stepper"><button data-mpm="'+i+'" data-d="-1" aria-label="Minder '+esc(x.name)+'">−</button><label class="mpg"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-mpg="'+i+'" value="'+gTxt(x.g)+'" aria-label="'+esc(x.name)+' in gram"><span>g</span></label><button data-mpm="'+i+'" data-d="1" aria-label="Meer '+esc(x.name)+'">+</button></span>':'')+'<button class="icon-btn mrm" data-mprm="'+i+'" aria-label="'+esc(x.name)+' weglaten">'+I.x+'</button></li>'}).join('')+'</ul>'+
    (D.parts.length?'':'<p class="note">Er staat niets meer in. Voeg iets toe of verwijder deze maaltijd.</p>')+
    '<button class="btn sm" id="padd" style="margin:4px 0 6px">'+I.plus+'Iets toevoegen</button>'+
-   '<label class="f">Aantal porties</label><div class="rpor" style="margin:0"><span><b>'+fmtQ(D.x)+(D.x<=1?' portie':' porties')+'</b><small>'+n0(t.kcal*D.x)+' kcal</small></span><span class="stepper"><button data-mx="-1" aria-label="Halve portie minder">−</button><b>'+fmtQ(D.x)+'</b><button data-mx="1" aria-label="Halve portie meer">+</button></span></div>'+
+   '<label class="f">Aantal porties</label><div class="rpor" style="margin:0"><span><b id="mxt">'+porTxt(D.x)+'</b><small id="mxk">'+n0(t.kcal*D.x)+' kcal</small></span><span class="stepper"><button data-mx="-1" aria-label="Halve portie minder">−</button><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="mxq" class="mxq" value="'+gTxt(D.x)+'" aria-label="Aantal porties"><button data-mx="1" aria-label="Halve portie meer">+</button></span></div>'+
    '<div class="atools">'+(S.meals[mid]&&!D.ch?'<button class="pillb'+(isFav('m:'+mid)?' on':'')+'" id="favb">'+(isFav('m:'+mid)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>':'')+recSel(D.rec)+'</div>'+
    momentSel('slotSel',D.slot)+
-   '<div class="preview" id="pv">'+pvHTML({kcal:t.kcal*D.x,p:t.p*D.x,c:t.c*D.x,f:t.f*D.x,vz:t.vz*D.x})+'</div><div class="actions"><button class="btn pri" id="ok"'+(D.parts.length?'':' disabled')+'>'+(entry?'Opslaan':'Toevoegen')+'</button>'+(D.ch&&!pre?'<button class="btn" id="asmeal2">Opslaan als nieuwe maaltijd</button>':'')+(entry?'<button class="btn" id="cpy">Kopiëren</button><button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>','Maaltijd');
+   '<div class="preview" id="pv">'+pvHTML({kcal:t.kcal*D.x,p:t.p*D.x,c:t.c*D.x,f:t.f*D.x,vz:t.vz*D.x})+'</div><div class="actions"><button class="btn pri" id="ok"'+(D.parts.length?'':' disabled')+'>'+(entry?'Opslaan':'Toevoegen')+'</button>'+(!pre?'<button class="btn'+(D.ch?'':' hid')+'" id="asmeal2">Opslaan als nieuwe maaltijd</button>':'')+(entry?'<button class="btn" id="cpy">Kopiëren</button><button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>','Maaltijd');
   const keep=()=>{D.slot=$('#slotSel').value;D.rec=$('#recsel').value},redraw=()=>{const y=$('#sh').scrollTop;keep();openMealAmount(mid,entry,pre,D);$('#sh').scrollTop=y};
+  /* precies intikken: alles rekent mee zonder het venster te hertekenen, zodat het toetsenbord open blijft */
+  const live=()=>{const t=tot(D.parts);$('#mxt').textContent=porTxt(D.x);$('#mxk').textContent=n0(t.kcal*D.x)+' kcal';$('#pv').innerHTML=pvHTML({kcal:t.kcal*D.x,p:t.p*D.x,c:t.c*D.x,f:t.f*D.x,vz:t.vz*D.x})};
+  $('#sh').querySelectorAll('[data-mpg],#mxq').forEach(inp=>{const i=inp.dataset.mpg;
+    inp.onfocus=()=>inp.select();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};
+    inp.oninput=()=>{const v=num(inp.value);if(!(v>0))return;
+      if(i==null)D.x=Math.min(20,v);
+      else{D.parts[i]=scalePart(D.parts[i],Math.max(.1,Math.min(5000,v)));D.ch=true;$('[data-mpi="'+i+'"]').innerHTML=partInfo(D.parts[i]);if($('#asmeal2'))$('#asmeal2').classList.remove('hid');if($('#favb'))$('#favb').classList.add('hid')}
+      live()};
+    inp.onblur=()=>{inp.value=gTxt(i==null?D.x:D.parts[i].g)}});
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
     if(q.mpm!=null){const i=+q.mpm,x=D.parts[i],P=x.pid&&prod(x.pid),st2=partStep(x,P),g=Math.max(st2,(+x.g)+(+q.d)*st2);D.parts[i]=scalePart(x,g);D.ch=true;buzz();redraw();return}
     if(q.mprm!=null){D.parts.splice(+q.mprm,1);D.ch=true;buzz();redraw();return}
-    if(q.mx){D.x=Math.max(.5,Math.min(10,D.x+(+q.mx)*.5));redraw();return}};
+    if(q.mx){D.x=Math.max(Math.min(.5,D.x),Math.min(20,D.x+(+q.mx)*.5));redraw();return}};
   $('#padd').onclick=()=>{keep();openPicker('Wat doe je erbij?',pid=>{const P=prod(pid);if(!P)return;const a=defAmt(P);const g=a.g||100;D.parts.push({name:P.name,brand:P.brand||'',pid,g,u:'g',q:g,amt:amtText(P,g),...forG(P,g)});D.ch=true;setTimeout(()=>openMealAmount(mid,entry,pre,D),0)})};
   const build=()=>{keep();const nm=m.name;let it;if(D.ch){it=entryM({name:nm,items:D.parts},null,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}else{it=entryM(m,mid,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}
     if(entry&&entry.rec)it.rec=entry.rec;if(D.rec||it.rec)it=saveRecur(it,D.rec,ctx.date);return it};
@@ -1655,7 +1668,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=40;
+const APPV=41;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));

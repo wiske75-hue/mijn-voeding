@@ -106,3 +106,12 @@ test('nieuw product: kladje overleeft sluiten en is weg na opslaan', { skip }, a
   await p.fill('#kq', 'zzkoek'); await p.click('[data-unf]'); assert.equal(await p.evaluate(() => Object.keys(S.fridge).length), 0); await p.waitForSelector('[data-inf]');
   assert.deepEqual(p.fouten, []); await c.close();
 });
+test('hoeveelheid in een maaltijd precies intikken', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  await p.evaluate(() => { put('settings', 'main', { ...(S.settings.main || {}), tourDone: true }); const i = { pid: 'chia', name: 'Chiazaad', g: 25, amt: '25 g', kcal: 1, p: 1, c: 1, f: 1, vz: 1 }, k = new Date().toLocaleDateString('sv');
+    put('days', k, { items: [{ id: 'mm', name: 'Pudding', slot: 'o', x: 1, amt: '1 portie', parts: [i, { ...i, pid: '', name: 'Los', kcal: 100 }], kcal: 101, p: 2, c: 2, f: 2, vz: 2 }] }); });
+  await p.reload(); await p.waitForFunction(() => geladen); await p.getByText('Pudding').first().click();
+  await p.fill('[data-mpg="1"]', '37,5'); await p.fill('[data-mpg="0"]', ''); await p.fill('#mxq', '1,25'); await p.click('#ok');
+  const r = await p.evaluate(() => Object.values(S.days)[0].items[0]); assert.equal(r.x, 1.25); assert.equal(r.parts[1].g, 37.5); assert.equal(Math.round(r.parts[1].kcal), 150); assert.equal(r.parts[0].g, 25);
+  assert.deepEqual(p.fouten, []); await c.close();
+});

@@ -1503,3 +1503,18 @@ h2.sec::before{display:none}
   .rnut .rm span{flex-wrap:wrap;row-gap:0}
   .rnut .rm b{white-space:nowrap}
 }
+/* ---------- v41: hoeveelheid precies intikken ---------- */
+.medit .stepper,.rpor .stepper{align-items:center}
+.mpg{display:flex;align-items:center;justify-content:center;gap:2px;width:62px;min-height:44px;font-size:14px;font-weight:700;color:var(--mut);cursor:text}
+.stepper .mpg input,.stepper input.mxq{border:0;background:transparent;box-shadow:none;min-height:44px;padding:0;margin:0;font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;border-radius:8px;border-bottom:0}
+.stepper .mpg input{width:42px;text-align:right}
+.stepper input.mxq{width:48px;text-align:center}
+.mpg:focus-within,.stepper input.mxq:focus{outline:2px solid var(--acc);outline-offset:-3px;border-radius:8px}
+.stepper .mpg input:focus{outline:0}
+.medit .stepper button{width:36px}
+@media (max-width:345px){
+  .medit li{flex-wrap:wrap;row-gap:4px}
+  .medit li .t{flex:1 1 calc(100% - 60px)}
+  .medit li .mrm{order:1}
+  .medit li .stepper{order:2}
+}
