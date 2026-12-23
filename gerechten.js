@@ -109,7 +109,7 @@ document.body.prepend(vast);Object.keys(S).forEach(k=>{S[k]='<use href="#gs-'+k+
 
 /* ---------- welk woord hoort bij welk stukje ---------- */
 const W=[ /* [sleutel, herkenning, groep] p=hoofdstuk g=groente f=fruit t=topping z=zetmeel b=peulvrucht */
- ['zalm',/zalm|salmon|forel/,'p'],['garnaal',/garna|scampi|gamba|shrimp|prawn/,'p'],['tonijn',/tonijn|tuna/,'p'],['witvis',/kabeljauw|koolvis|\bvis\b|visfilet|pangasius|tilapia|heek|zeebaars|dorade|schelvis|wijting|cod\b|pladijs|tong\b/,'p'],
+ ['zalm',/zalm|salmon|forel/,'p'],['garnaal',/garna|scampi|gamba|shrimp|prawn/,'p'],['tonijn',/tonijn|tuna/,'p'],['stick',/visstick/,'p'],['witvis',/kabeljauw|koolvis|\bvis\b|visfilet|pangasius|tilapia|heek|zeebaars|dorade|schelvis|wijting|cod\b|pladijs|tong\b/,'p'],
  ['bal',/balletje|gehaktbal|meatball|bitterbal|falafel/,'p'],['worst',/worst|chipolata|sausage/,'p'],['gehakt',/gehakt|bolognese|bolognaise|mince/,'p'],['kip',/\bkip|kalkoen|chicken|gyros|shoarma/,'p'],['rund',/rund|biefstuk|steak|stoofvlees|varken|\blam|beef|entrecote|côte/,'p'],
  ['spek',/spek|bacon|lardons|chorizo|pancetta/,'p'],['ham',/\bhesp|\bham\b|salami|prosciutto|serrano/,'p'],['tempeh',/tempeh|seitan/,'p'],['tofu',/tofu/,'p'],['ei',/\bei\b|\bei[,.]|eieren|eitje|\beggs?\b/,'p'],
  ['mozza',/mozzarella|burrata/,'t'],['feta',/feta|geitenkaas|halloumi|cottage|ricotta/,'t'],['kaasrasp',/(?<!pinda|smeer)kaas(?!ch)|parmezaan|cheese|gruy|emmental|cheddar/,'t'],
@@ -167,9 +167,10 @@ const GROOT={
 GROOT.tempeh=GROOT.tofu.split(S.tofu).join(S.tempeh);
 GROOT.ham=at(S.ham,-10,-2,1.900)+at(S.ham,9,3,1.900);GROOT.spek=at(S.spek,-6,-4,2,-8)+at(S.spek,4,5,2,4);
 GROOT.garnaal=at(S.garnaal,-15,1,1.300)+at(S.garnaal,1,-5,1.300,20)+at(S.garnaal,15,3,1.300)+at(S.garnaal,-2,9,1.300,-15);
+GROOT.stick=[[-14,-5,-12],[4,-7,8],[-6,5,4],[14,5,-10]].map(([x,y,q])=>at(p('M-17-4h30l4 3v7h-30l-4-3z','#e3a24a',B)+p('M-17-4h30l4 3h-30z','#f4c676')+l('M-10 3h2M0 4h2M9 3h2M-5 1h2','#b97530',1.600),x,y,1,q)).join('');
 GROOT.gehakt=GROOT.bal;GROOT.tonijn=GROOT.witvis;
 
-const kleurSaus=t=>/pesto|spinazieroom|groene curry/.test(t)?'#8dab58':/tomat|tomaat|bolog|arrabb|marinara|napol|tikka|massala|masala|paprikasaus|chili/.test(t)?'#d3573a':/room|carbonara|alfredo|kaassaus|champignon|vol-au-vent|bechamel/.test(t)?'#f3e2b6':/kokos|curry|korma|kerrie|kurkuma|pinda|sat[eé]/.test(t)?'#e6a742':/soja|teriyaki|hoisin|oester|ketjap/.test(t)?'#9c6238':'';
+const kleurSaus=t=>/kriek/.test(t)?'#8e2f3f':/pesto|spinazieroom|groene curry/.test(t)?'#8dab58':/tomat|tomaat|bolog|arrabb|marinara|napol|tikka|massala|masala|paprikasaus|chili/.test(t)?'#d3573a':/room|carbonara|alfredo|kaassaus|champignon|vol-au-vent|bechamel/.test(t)?'#f3e2b6':/kokos|curry|korma|kerrie|kurkuma|pinda|sat[eé]/.test(t)?'#e6a742':/soja|teriyaki|hoisin|oester|ketjap/.test(t)?'#9c6238':'';
 const zonder=(a,...x)=>a.filter(q=>!x.includes(q));
 
 /* ---------- de gerechten ---------- */
@@ -288,7 +289,12 @@ const T={
 function soort(n,t,m,cat,F){const is=re=>re.test(n);
  if(is(/overnight|chia ?pudding|bircher|trifle|in een pot/))return 'potje';
  if(is(/smoothie ?bowl|aça[iï]|acai/))return 'yoghurt';
- if(is(/smoothie|shake|latte|\bchai|limonade|lassi|\bsap\b|drankje/))return 'smoothie';
+ if(is(/^gevulde ei|^(gekookte )?eitjes/))return 'eieren';
+ if(is(/wentelteef/))return 'toast';
+ if(is(/baked oats/))return 'pap';
+ if(is(/balletjes.*\bbrood$/))return 'bordje';
+ if(is(/^(?!brood|boterham|toast|stokbrood).*salade.*\bbrood$/))return 'salade';
+ if(is(/bananenmelk|fruitmelk|chocomelk|chocolademelk|smoothie|shake|latte|\bchai|limonade|lassi|\bsap\b|drankje/))return 'smoothie';
  if(is(/glas melk/))return 'melkfruit';
  if(is(/pannenkoek|pancake|(?<!rijst|mais|maïs)wafel|cr[eê]pe/))return 'pannenkoek';
  if(is(/crumble/))return 'ovenschotel';
@@ -323,7 +329,7 @@ function soort(n,t,m,cat,F){const is=re=>re.test(n);
  if(is(/gekookte ei|eitjes|gevulde ei/))return 'eieren';
  if(is(/spiegelei|gebakken ei|uitsmijter/))return 'bordje';
  if(is(/roerbak|\bwok/))return 'roerbak';
- if(is(/reep\b|reepjes|^(pure |melk|zwarte )?chocola|^edamame|\bdip\b|crudit|snoep(groente|tomaat)/)||is(/hummus|pindakaas|notenpasta/)&&!F.p.length&&!F.z.length||F.f.length&&!F.p.length&&!F.z.length&&!F.b.length&&n.search(/appel|peer|druif|druiven|dadel|banaan|fruit|mandarijn|sinaas/)===0)return 'snack';
+ if(is(/(?<!kip|kalkoen|spek|biefstuk|vis)(reep\b|reepjes)|^(pure |melk|zwarte )?chocola|^edamame|\bdip\b|crudit|snoep(groente|tomaat)/)||is(/hummus|pindakaas|notenpasta/)&&!F.p.length&&!F.z.length||F.f.length&&!F.p.length&&!F.z.length&&!F.b.length&&n.search(/appel|peer|druif|druiven|dadel|banaan|fruit|mandarijn|sinaas/)===0)return 'snack';
  const leeg=!F.p.length&&!F.z.length&&!F.b.length;
  if(cat==='t'&&leeg&&(F.f.length||F.g.length||F.t.length))return 'snack';
  /* de naam zegt niets: kijk hoe het gemaakt wordt */

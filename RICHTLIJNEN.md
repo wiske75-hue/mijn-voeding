@@ -175,3 +175,14 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Opstarten** gebeurt in `start()`, pas na `loadStore()`.
 - **Openen:** de app start vanaf het toestel, niet vanaf het internet. Staat er een nieuwe versie klaar, dan vraagt ze om te vernieuwen.
 - **Controles:** `node --test tests/*.test.mjs` voor elke nieuwe versie. Schrijf bij een opgeloste fout een controle bij.
+
+## Eten dat je echt zou maken (v40)
+
+- **Een maaltijd heeft smaak:** pasta, rijst, frietjes, wraps en salades krijgen altijd een saus of dressing die erbij past. Nieuwe gerechten en sjablonen komen in `ideeen.js`, met stappen en in eigen woorden.
+- **Een idee opent als een recept:** zelfde venster (`openIdee` → `openRecipe('idee')`), dus wat je aan recepten verbetert, geldt ook voor ideeën.
+- **Afwisseling:** `wissel` geeft elke dag een andere volgorde, `pasGegeten` duwt recente gerechten naar onder en `spreid` voorkomt drie keer hetzelfde na elkaar.
+- **Zoeken staat bovenaan** elke lijst met producten, met de beste treffer eerst.
+- **Ingetikt werk gaat niet verloren:** een nieuw product staat als kladje op het toestel tot het opgeslagen is.
+- **Aanmoediging:** korte, warme zinnen in `ZIN` en `MAATZIN`. Geen schuldgevoel, geen "Goed bezig" op herhaling. `beurt` zorgt dat een zin pas terugkomt als de andere geweest zijn.
+- **Zaadjes** (`ZA`) enkel verhogen: het saldo wordt telkens opnieuw berekend, dus verlagen neemt iets af van wat iemand al had.
+- **Klassen niet hergebruiken:** `.rk` had twee betekenissen en maakte een reuzencirkel. Geef een nieuw onderdeel een eigen naam.

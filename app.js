@@ -341,31 +341,70 @@ function rhythm(k){
 }
 let coachC={},cheer=null,prevReach=null;
 const LCH='mijnvoeding:cheer';
-const CHEER={kcal:'Je zit op je caloriedoel. Goed bezig!',p:'Eiwitdoel gehaald! Goed bezig.',vz:'Vezeldoel gehaald. Knap!',w:'Waterdoel gehaald. Mooi zo!'};
+/* teksten die afwisselen: per dagdeel schuift de reeks één op, dus je ziet pas dezelfde zin als alle andere geweest zijn */
+const dagNr=k=>Math.floor(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8))/864e5);
+const uurBlok=()=>Math.floor(new Date().getHours()/3);
+const beurt=(L,k,x)=>L[(((dagNr(k||today())*3+uurBlok()+(x||0))%L.length)+L.length)%L.length];
+const ZIN={
+ leeg:['Eén ding invullen is genoeg om te starten.','Je hoeft vandaag niet perfect te eten. Gewoon beginnen telt.','Waar krijg je vandaag energie van? Zet het erin.','Eerst eten, dan de rest van de wereld.','Een goede dag begint met iets dat je lekker vindt.','Nieuwe dag, schone lei. Wat staat er op het menu?','Nog niets ingevuld. Vijf tikken en je bent weg.','Vandaag bouw je verder op alles wat je al deed.'],
+ bezig:['Je hebt nog {k} kcal. Ruimte voor iets waar je echt zin in hebt.','Nog {k} kcal te gaan, en je bent goed op weg.','Mooi tempo. Er is nog {k} kcal voor de rest van je dag.','Je houdt dit bij, en dat is het halve werk. Nog {k} kcal over.','Kleine keuzes tellen op. Je hebt nog {k} kcal om mee te spelen.'],
+ eiwit:['Nog {p} g eiwit. Een skyr of twee eitjes brengen je al een heel eind.','Eiwit houdt je langer verzadigd: nog {p} g te gaan.','Nog {p} g eiwit voor je spieren. Kip, vis, bonen of kwark, wat wordt het?'],
+ vezel:['Nog {v} g vezels. Een stuk fruit of wat bonen helpen meteen.','Tip voor een blije buik: nog {v} g vezels, bijvoorbeeld uit volkoren brood of groenten.'],
+ groen:['Nog geen groenten vandaag. Een handje tomaatjes telt ook.','Iets groens erbij? Je bord wordt er mooier van, en jij voelt je beter.'],
+ water:['Tijd voor een glas water? Je hebt vandaag nog niets genoteerd.','Een groot glas water doet vaak meer dan je denkt.'],
+ idee:['Zin in {i}? Dat past vandaag perfect.','Idee voor straks: {i}.','Wat dacht je van {i}? Je hebt er nog ruimte voor.','Geen inspiratie? {I} past bij wat je nog over hebt.'],
+ reeks:['Al {n} van de laatste 7 dagen ingevuld. Dat is een gewoonte aan het worden.','{n} dagen bijgehouden deze week. Daar mag je trots op zijn.','De laatste week vulde je {n} dagen in. Volhouden kan je dus.'],
+ over:['Je zit {o} kcal boven je doel. Eén dag verandert niets, je week telt.','{o} kcal extra vandaag. Heb je ervan genoten? Dan is het goed.','Iets meer dan gepland, en dat hoort erbij. Morgen gewoon verder.'],
+ raak:['Precies genoeg gegeten vandaag. Dat voelt vast goed.','Op je doel. Zo ziet een geslaagde dag eruit.','Je dag klopt helemaal. Knap gedaan.','Je hebt goed voor jezelf gezorgd vandaag.'],
+ slotleeg:['Je dag staat genoteerd, en dat is wat telt. Slaap lekker.','Niet elke dag hoeft top te zijn. Je was er vandaag bij, dat is genoeg.','Klaar voor vandaag. Morgen krijg je een nieuwe kans.'],
+ slot:['Vandaag heb je {w}. Slaap lekker.','Terugkijken mag: {w}. Knap.','Dit pakt niemand je nog af: {w}. Rust goed uit.'],
+ plan:['Alvast kiezen wat je eet, scheelt straks veel gedoe.','Een halfje plannen nu is rust voor later.','Zet er alvast één maaltijd in. De rest volgt vanzelf.']
+};
+const MAATZIN={
+ ochtend:['Goeiemorgen! De koffie staat klaar.','Rek je even uit. Vandaag wordt een fijne dag.','Zal ik vast de tafel dekken?','Ik ruik vers brood!','Raampje open, frisse lucht binnen.','Samen maken we er iets van vandaag.'],
+ bezig:['Kijk jou bezig!','Stap voor stap, jij kan dit.','Dat ziet er lekker uit. Mag ik proeven?','Ik ben je grootste supporter.','Vandaag loopt als een trein.','Je zorgt goed voor jezelf, ik zie het.'],
+ middag:['Even pauze? Je hebt het verdiend.','Vergeet jezelf niet, hé.','Ik bewaar een plekje voor jou aan tafel.','Tijd voor iets lekkers, denk ik.','Kom er even bij zitten.'],
+ avond:['Pantoffels aan. De dag zit er bijna op.','Vandaag heb je genoeg gedaan.','Het lampje brandt. Kom je erbij?','{D} ligt al te soezen.','Een warme thee en dan naar bed.','Trots op jou, ook op een gewone dag.'],
+ eiwit:['Eiwit gehaald! Voel je die spierballen?','Sterk bezig, letterlijk.','Doel binnen. Ik maak een vreugdedansje!'],
+ water:['Proost! Op jou.','Slokje voor jou, slokje voor de plantjes.','Ah, dat doet deugd.'],
+ vol:['Waterdoel gehaald. Wij bloeien!','Alles op! De plantjes klappen mee.'],
+ train:['Trainingsdag! Ik moedig je aan vanaf hier.','Eet goed vooraf, dan ga je als een raket.','Schoenen aan? Zet hem op!'],
+ weekend:['Weekend! Vandaag mag het rustig.','Uitslapen telt ook als zorgen voor jezelf.','Tijd om iets lekkers te koken?'],
+ terug:['Dit was een dag om te bewaren.','Mooie herinnering, deze dag.'],
+ straks:['Ik kijk er nu al naar uit.','Alvast plannen? Slim van jou.']
+};
+const CHEER={kcal:'Je caloriedoel is geraakt. Dat deed jij!',p:'Eiwitdoel gehaald. Sterk!',vz:'Vezeldoel gehaald. Je buik zegt dankjewel.',w:'Waterdoel gehaald. Je plantje bloeit!'};
 function checkCheer(k,t,g){
   if(k!==today()){prevReach=null;return}
   const reach={kcal:kcalOk(t.kcal,g.kcal),p:hitG('p',t.p,g.p),vz:hitG('vz',t.vz,g.vz),w:wSum(k)>0&&wSum(k)>=wGoal()};
   if(prevReach&&prevReach.date===k){let done=[];try{const x=JSON.parse(localStorage.getItem(LCH)||'{}');if(x.date===k)done=x.done||[]}catch(e){}
     const nw=['kcal','p','vz','w'].filter(x=>reach[x]&&!prevReach[x]&&!done.includes(x));
-    if(nw.length){const NM={kcal:'je caloriedoel',p:'je eiwitdoel',vz:'je vezeldoel',w:'je waterdoel'};cheer={date:k,until:Date.now()+7000,txt:nw.length>1?'Je haalde '+nw.map(x=>NM[x]).join(' én ')+'. Goed bezig!':CHEER[nw[0]],glow:true};try{localStorage.setItem(LCH,JSON.stringify({date:k,done:[...done,...nw]}))}catch(e){}
+    if(nw.length){const NM={kcal:'je caloriedoel',p:'je eiwitdoel',vz:'je vezeldoel',w:'je waterdoel'};cheer={date:k,until:Date.now()+7000,txt:nw.length>1?'Je haalde '+nw.map(x=>NM[x]).join(' én ')+'. Wat een dag!':CHEER[nw[0]],glow:true};try{localStorage.setItem(LCH,JSON.stringify({date:k,done:[...done,...nw]}))}catch(e){}
       setTimeout(function f(){if(st.tab!=='dag')return;if(sw||lp||dlg.open||st.sel){setTimeout(f,1500);return}render()},7100)}}
   prevReach={date:k,...reach};
 }
 function coachLine(k,t,g){
   const td=today();if(k<td)return null;const rem=g.kcal-t.kcal,n=dayItems(k).length;
   if(cheer&&cheer.date===k&&Date.now()<cheer.until)return {txt:cheer.txt,cls:'cheer'};
+  const vul=(t,o)=>t.replace(/\{(\w)\}/g,(_,x)=>o[x]);
   /* piek-eindregel: 's avonds sluit je de dag af met wat goed ging */
   if(k===td&&new Date().getHours()>=20&&n>=2){const w=[];
-    if(hitG('p',t.p,g.p))w.push('je eiwit gehaald');if(g.vz&&t.vz>=g.vz*.95)w.push('genoeg vezels');
-    if(wGoal()&&wSum(k)>=wGoal())w.push('genoeg gedronken');if(rem>=0&&rem<=g.kcal*.1)w.push('mooi op je doel');
-    return {txt:w.length?'Mooie dag: '+(w.length>1?w.slice(0,-1).join(', ')+' en '+w[w.length-1]:w[0])+'. Slaap lekker.':'Je hebt je dag ingevuld, en dat is het belangrijkste. Morgen is een nieuwe dag. Slaap lekker.',cls:'good'}}
-  if(!n)return {txt:k===td?'Begin met een eiwitrijk ontbijt: dat houdt je langer verzadigd.':'Plan deze dag alvast, dan hoef je straks niet na te denken.',go:'ideeen'};
-  if(rem<0)return {txt:'Je zit '+n0(-rem)+' kcal boven je doel. Geen ramp: eet de komende dagen iets lichter, je weekbudget vangt het op.',go:'week'};
-  if(rem<=g.kcal*.1)return {txt:hitG('p',t.p,g.p)?'Je zit op je doel en je eiwit is gehaald. Top!':'Je zit bijna op je doel. Mooi zo!',cls:'good'};
-  const key=k+'|'+Math.round(t.kcal)+'|'+st.want+'|'+st.mood+'|'+Object.keys(S.fridge).length;
-  if(coachC.key!==key){let best=null;try{const R=remaining(k),ci=cycInfo(k),L=[...(Object.keys(S.fridge).length?fridgeIdeas(R,ci):[]),...recipeIdeas(R,ci)].sort((a,b)=>(a.sc+(a.miss.length?.3:0))-(b.sc+(b.miss.length?.3:0)));best=L[0]||null}catch(e){}coachC={key,best}}
-  const pr=Math.max(0,g.p-t.p),b=coachC.best;
-  return {txt:'Nog '+n0(rem)+' kcal'+(pr>=5?' en '+n0(pr)+' g eiwit':'')+(b?': '+b.name.toLowerCase()+' past goed.':'.'),go:'ideeen'};
+    if(hitG('p',t.p,g.p))w.push('je eiwit gehaald');if(g.vz&&t.vz>=g.vz*.95)w.push('genoeg vezels gegeten');
+    if(wGoal()&&wSum(k)>=wGoal())w.push('genoeg gedronken');if(rem>=0&&rem<=g.kcal*.1)w.push('je caloriedoel geraakt');
+    return {txt:w.length?vul(beurt(ZIN.slot,k),{w:w.length>1?w.slice(0,-1).join(', ')+' en '+w[w.length-1]:w[0]}):beurt(ZIN.slotleeg,k),cls:'good'}}
+  if(!n)return {txt:beurt(k===td?ZIN.leeg:ZIN.plan,k),go:'ideeen'};
+  if(rem<0)return {txt:vul(beurt(ZIN.over,k),{o:n0(-rem)}),go:'week'};
+  if(rem<=g.kcal*.1)return {txt:beurt(ZIN.raak,k),cls:'good'};
+  const key=k+'|'+Math.round(t.kcal)+'|'+st.want+'|'+st.mood+'|'+sugN+'|'+Object.keys(S.fridge).length;
+  if(coachC.key!==key){let best=null;try{const R=remaining(k),ci=cycInfo(k),L=[...(Object.keys(S.fridge).length?fridgeIdeas(R,ci):[]),...recipeIdeas(R,ci)].sort((a,b)=>(a.sc+a.miss.length*.1)-(b.sc+b.miss.length*.1));best=L[0]||null}catch(e){}coachC={key,best}}
+  /* kies uit wat vandaag echt klopt; elk dagdeel en na elk item komt een ander onderwerp aan bod */
+  const b=coachC.best,pr=Math.max(0,g.p-t.p),vz=Math.max(0,(g.vz||0)-t.vz),h=new Date().getHours(),o={k:n0(rem),p:n0(pr),v:n0(vz)},K=['bezig'];
+  if(b){o.i=b.name.charAt(0).toLowerCase()+b.name.slice(1);o.I=b.name;K.push('idee')}
+  if(pr>=10)K.push('eiwit');if(vz>=6&&h>=13)K.push('vezel');
+  if(k===td&&h>=13&&!dayItems(k).some(i=>itPids(i).some(p=>(prod(p)||{}).cat==='groente')||/groent|salade|soep/.test(itNames(i))))K.push('groen');
+  if(k===td&&h>=11&&!wSum(k))K.push('water');
+  let vol=0;for(let i=0;i<7;i++)if(dayItems(addD(td,-i)).length)vol++;if(vol>=3&&k===td){o.n=vol;K.push('reeks')}
+  const s=beurt(K,k,n);return {txt:vul(beurt(ZIN[s],k,n),o),go:s==='reeks'?'week':'ideeen'};
 }
 const coachHTML=c=>!c?'':'<'+(c.go?'button data-gotab="'+c.go+'"':'div')+' class="coach'+(c.cls?' '+c.cls:'')+'">'+(c.cls?I.ok:I.spark)+'<span>'+esc(c.txt)+'</span>'+(c.go?I.r:'')+'</'+(c.go?'button':'div')+'>';
 
@@ -732,7 +771,7 @@ function openAmount(pid,entry){
     const slot=$('#slotSel')?$('#slotSel').value:ctx.slot;
     sheet(p.name,
      '<div class="amt"><strong id="ak"></strong><div class="g" id="ag"></div><div class="mac" id="am"></div></div>'+
-     '<div class="atools"><button class="pillb'+(isFav('p:'+p.id)?' on':'')+'" id="favb" aria-pressed="'+isFav('p:'+p.id)+'">'+(isFav('p:'+p.id)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>'+recSel(recV)+'</div>'+
+     '<div class="atools"><button class="pillb'+(isFav('p:'+p.id)?' on':'')+'" id="favb" aria-pressed="'+isFav('p:'+p.id)+'">'+(isFav('p:'+p.id)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>'+recSel(recV)+'<button class="pillb" id="pedit">'+I.pen+'Naam of categorie</button></div>'+
      '<div class="qchips" id="qc">'+choices().map(c=>'<button data-c=\''+JSON.stringify({u:c.u,q:c.q})+'\'>'+esc(c.l)+'</button>').join('')+'</div>'+
      '<div class="qty"><button id="qm" aria-label="Minder">−</button><input type="text" id="qty" inputmode="decimal" min="0" step="any" aria-label="Hoeveelheid"><button id="qp" aria-label="Meer">+</button></div>'+
      '<select id="unit" class="unitsel" aria-label="Eenheid"><option value="g">gram</option>'+p.por.map((x,i)=>'<option value="'+i+'">'+esc(x.n)+' ('+n0(x.g)+' g)</option>').join('')+'</select>'+
@@ -748,6 +787,7 @@ function openAmount(pid,entry){
     $('#unit').value=String(cur.u);$('#qty').value=cur.q;upd();
     $('#det').addEventListener('toggle',e=>{detOpen=e.target.open});
     $('#recsel').onchange=e=>{recV=e.target.value;e.target.parentNode.classList.toggle('on',!!recV)};
+    $('#pedit').onclick=()=>openProductForm(p.id,()=>{const e2=entry&&dayItems(ctx.date).find(x=>x.id===entry.id);openAmount(pid,e2||entry)});
     $('#favb').onclick=()=>{const on=togFav('p:'+p.id);toast(on?p.name+' staat bij je favorieten':p.name+' uit je favorieten');draw()};
     $('#slotSel').addEventListener('change',e=>{if(!entry)$('#ok').textContent='Toevoegen aan '+slotName(e.target.value).toLowerCase()});
     $('#qc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=JSON.parse(b.dataset.c);cur.u=c.u;cur.q=c.q;$('#unit').value=String(cur.u);$('#qty').value=cur.q;upd()};
@@ -925,16 +965,17 @@ function parseLabel(text){
   for(const k of ['p','c','f','vz'])if(out[k]!=null)out[k]=r1(out[k]);
   return out;
 }
-function openLabel(onDone){
+function openLabel(onDone,terug){
   sheet('Foto van het etiket','<p style="margin-top:0">Maak een foto van de tabel met voedingswaarden (per 100 g). De app leest de calorieën en macro\'s en vult ze voor je in. Je kunt alles daarna nog aanpassen.</p>'+
    '<label class="btn acc filebtn wide" style="min-height:56px">'+I.cam+'Foto maken of kiezen<input type="file" id="lbl" accept="image/*" capture="environment"></label>'+
-   '<p class="note" id="lmsg">Tip: houd de telefoon recht boven het etiket, met goed licht en zonder schittering.</p><div class="prog hid" id="lprog"><i></i></div>');
+   '<p class="note" id="lmsg">Tip: houd de telefoon recht boven het etiket, met goed licht en zonder schittering.</p><div class="prog hid" id="lprog"><i></i></div>'+(terug?'<div class="actions"><button class="btn" id="lterug">'+I.l+'Terug naar mijn product</button></div>':''));
+  if(terug)$('#lterug').onclick=()=>openProductForm(null,onDone);
   $('#lbl').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
     $('#lmsg').textContent='Etiket lezen… De eerste keer duurt dit wat langer (de tekstlezer wordt geladen).';$('#lprog').classList.remove('hid');
     try{const txt=await ocrText(f,p=>{const b=$('#lprog i');if(b)b.style.setProperty('--fill',Math.round(p*100))});const v=parseLabel(txt);
       const n=['kcal','p','c','f','vz'].filter(k=>v[k]!=null).length;
       if(!n){$('#lmsg').textContent='Ik kon geen voedingswaarden lezen. Probeer een scherpere foto, of vul ze zelf in.';$('#lprog').classList.add('hid');
-        $('#sh').insertAdjacentHTML('beforeend','<div class="actions"><button class="btn" id="lman">Zelf invullen</button></div>');$('#lman').onclick=()=>openProductForm(null,onDone);return}
+        if(!terug&&!$('#lman')){$('#sh').insertAdjacentHTML('beforeend','<div class="actions"><button class="btn" id="lman">Zelf invullen</button></div>');$('#lman').onclick=()=>openProductForm(null,onDone)}return}
       openProductForm(null,onDone,{...v,fromLabel:n});
     }catch(err){$('#lmsg').textContent=(!ocrWorker&&navigator.onLine===false?'Zonder internet kan de etiketlezer de eerste keer niet laden. ':'Lezen lukte niet. ')+'Probeer een scherpere foto, of vul de waarden zelf in.';$('#lprog').classList.add('hid')}};
 }
@@ -994,11 +1035,20 @@ function openCal(m0){
 }
 
 /* ---------- Producten ---------- */
+/* kladje: wat je intikte blijft staan als er iets misloopt (geen internet, foto mislukt, venster dicht) */
+const LPK='mijnvoeding:productklad',PKV=['pn','pb','pcat','pk','pp','pc','pf','pvz','ppl','ppg','pcode'];
+const kladLees=()=>{try{const k=JSON.parse(localStorage.getItem(LPK));return k&&k.v&&Date.now()-k.t<7*864e5?k.v:null}catch(e){return null}};
+const kladWis=()=>{try{localStorage.removeItem(LPK)}catch(e){}};
+/* nieuwe naam ook tonen op de dagen en in de maaltijden waar het product al stond */
+function hernoem(id,oud,np){if(oud.name===np.name&&(oud.brand||'')===(np.brand||''))return;const f=i=>i.pid===id&&(i.name===oud.name)?{...i,name:np.name,brand:np.brand}:i.parts&&i.parts.some(x=>x.pid===id&&x.name===oud.name)?{...i,parts:i.parts.map(f)}:i;
+  Object.keys(S.days).forEach(k=>{const its=dayItems(k),n=its.map(f);if(n.some((x,j)=>x!==its[j]))put('days',k,{...S.days[k],items:n})});
+  Object.keys(S.meals).forEach(k=>{const m=S.meals[k],n=(m.items||[]).map(f);if(n.some((x,j)=>x!==m.items[j]))put('meals',k,{...m,items:n})})}
 function openProductForm(id,onSaved,pre){
-  pre=pre||{};
-  const p=id?prod(id):{name:'',brand:'',kcal:pre.kcal??'',p:pre.p??'',c:pre.c??'',f:pre.f??'',vz:pre.vz??'',por:[{n:'1 portie',g:100}],code:pre.code||'',cat:'overig'};
+  pre=pre||{};let klad=id?null:kladLees();if(klad&&pre.code&&klad.pcode&&klad.pcode!==pre.code)klad=null;
+  const p=id?prod(id):{name:pre.name||'',brand:'',kcal:pre.kcal??'',p:pre.p??'',c:pre.c??'',f:pre.f??'',vz:pre.vz??'',por:[{n:'1 portie',g:100}],code:pre.code||'',cat:'overig'};
   const cat=id&&p.isCat;
   sheet(id?'Product bewerken':'Nieuw product',
+   (klad?'<div class="okbox kladb" style="margin-top:0"><span>Wat je eerder invulde, staat er nog.</span><button class="fr" id="kladx">Leeg beginnen</button></div>':'')+
    (pre.code&&!id&&!pre.fromLabel?'<p class="calc" style="margin-top:0">Barcode <b>'+esc(pre.code)+'</b> is niet gevonden. Vul de waarden één keer in, of maak een foto van het etiket: daarna herkent de app hem meteen.</p>':'')+
    (pre.fromLabel?'<p class="okbox" style="margin-top:0">'+pre.fromLabel+' van de 5 waarden gelezen van je foto. Controleer ze even met het etiket en vul aan wat ontbreekt.</p>':'')+
    '<label class="f" for="pn">Wat is het?</label><input type="text" id="pn" value="'+esc(p.name)+'" placeholder="bijv. Griekse yoghurt">'+
@@ -1008,28 +1058,39 @@ function openProductForm(id,onSaved,pre){
    '<div class="frow"><div><label class="f" for="ppl">Standaardportie heet</label><input type="text" id="ppl" value="'+esc(p.por[0].n)+'"></div><div><label class="f" for="ppg">Die weegt (gram)</label><input type="text" id="ppg" inputmode="decimal" value="'+esc(p.por[0].g)+'"></div></div>'+
    '<label class="f" for="pcode">Barcode (mag leeg)</label><input type="text" id="pcode" inputmode="numeric" value="'+esc(p.code||'')+'">'+
    '<div class="actions"><button class="btn pri" id="ok">Opslaan</button>'+(id&&!cat?'<button class="btn danger" id="rm">Verwijderen</button>':'')+(cat&&p.edited?'<button class="btn" id="reset">Standaardwaarden terug</button>':'')+'</div>');
-  const pl=$('#plbl');if(pl)pl.onclick=()=>{const keep={name:$('#pn').value,brand:$('#pb').value,code:$('#pcode').value};openLabel(onSaved);onLabelKeep=keep};
-  if(onLabelKeep&&!id){$('#pn').value=$('#pn').value||onLabelKeep.name;$('#pb').value=$('#pb').value||onLabelKeep.brand;$('#pcode').value=$('#pcode').value||onLabelKeep.code;onLabelKeep=null}
+  if(!id){
+    /* volgorde: verse gegevens (gescand of van de foto) winnen, de rest komt uit het kladje */
+    if(klad){const vers={pn:pre.name,pk:pre.kcal,pp:pre.p,pc:pre.c,pf:pre.f,pvz:pre.vz,pcode:pre.code};PKV.forEach(k=>{if(klad[k]&&(vers[k]==null||vers[k]===''))$('#'+k).value=klad[k]});
+      $('#kladx').onclick=()=>{kladWis();openProductForm(null,onSaved,pre)}}
+    const bewaar=()=>{const v={};PKV.forEach(k=>v[k]=$('#'+k).value);if(['pn','pb','pk','pp','pc','pf','pvz','pcode'].some(k=>v[k].trim()))try{localStorage.setItem(LPK,JSON.stringify({t:Date.now(),v}))}catch(e){}else kladWis()};
+    $('#sh').querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',bewaar);x.addEventListener('change',bewaar)});if(pre.code||pre.fromLabel||pre.name)bewaar();
+    $('#plbl').onclick=()=>{bewaar();openLabel(onSaved,true)}}
   $('#ok').onclick=()=>{const v=s=>num($(s).value),name=$('#pn').value.trim();if(!name){toast('Geef het product een naam');$('#pn').focus();return}
     if(!v('#pk')&&!$('#ok').dataset.zero){$('#ok').dataset.zero=1;$('#ok').textContent='Toch opslaan zonder calorieën';toast('Je vulde geen calorieën in. Klopt dat?');$('#pk').focus();return}
     const dup=!id&&!$('#ok').dataset.dup&&prods().find(x=>norm(x.name)===norm(name)&&norm(x.brand||'')===norm($('#pb').value));
-    if(dup){$('#ok').dataset.dup=1;$('#ok').textContent='Toch nieuw product opslaan';toast('"'+dup.name+'" bestaat al in je lijst.','Gebruik bestaande',()=>{if(onSaved)onSaved(dup.id);else closeSheet()});return}
+    if(dup){$('#ok').dataset.dup=1;$('#ok').textContent='Toch nieuw product opslaan';toast('"'+dup.name+'" bestaat al in je lijst.','Gebruik bestaande',()=>{kladWis();if(onSaved)onSaved(dup.id);else closeSheet()});return}
     const por=p.por.slice();por[0]={n:$('#ppl').value.trim()||'1 portie',g:v('#ppg')||100};
     const np={name,brand:$('#pb').value.trim(),cat:$('#pcat').value,kcal:v('#pk'),p:v('#pp'),c:v('#pc'),f:v('#pf'),vz:v('#pvz'),por,code:$('#pcode').value.trim()};if(p.side)np.side=true;if(p.tags&&p.tags.length)np.tags=p.tags;
-    const nid=id||'u'+uid();put('products',nid,np);toast(name+' opgeslagen');if(onSaved)onSaved(nid);else closeSheet()};
+    const nid=id||'u'+uid();if(id)hernoem(id,p,np);if(id&&S.products[id]&&S.products[id].src)np.src=S.products[id].src;put('products',nid,np);if(!id)kladWis();toast(name+' opgeslagen');if(onSaved)onSaved(nid);else closeSheet()};
   if(id&&!cat)$('#rm').onclick=()=>{const old=S.products[id];del('products',id);closeSheet();toast(old.name+' verwijderd','Ongedaan maken',()=>put('products',id,old))};
   if(cat&&p.edited)$('#reset').onclick=()=>{const old=S.products[id];del('products',id);closeSheet();toast('Standaardwaarden hersteld','Ongedaan maken',()=>put('products',id,old))};
 }
-let onLabelKeep=null;
 /* Product kiezen (koelkast, boodschappen): zoeken, categorieën, barcode, etiket */
-function openPicker(title,onPick,isOn){
-  sheet(title,'<input type="search" id="fq" placeholder="Zoek product of merk…" aria-label="Zoek product"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button></div><ul class="list" id="fl" style="margin-top:6px"></ul><div class="actions"><button class="btn" id="pkNew">'+I.plus+'Nieuw product</button></div>');
-  const fill=()=>{const q=$('#fq').value.toLowerCase();const ps=prods().filter(p=>!q||(p.name+' '+(p.brand||'')).toLowerCase().includes(q));
-    $('#fl').innerHTML=byCat(ps,p=>'<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr'+(isOn&&isOn(p.id)?' on':'')+'" data-tf="'+esc(p.id)+'">'+(isOn&&isOn(p.id)?'Toegevoegd':'Toevoegen')+'</button></li>')};
+/* beste treffer bovenaan in plaats van per categorie, zodra je zoekt */
+function zoekProd(q,filter){const n=norm(q);return prods().filter(p=>!filter||filter(p)).map(p=>[p,Math.max(mScore(n,norm(p.name)),mScore(n,norm(p.name+' '+(p.brand||'')))-.2)+(norm(p.name)===n?1:0)]).filter(x=>x[1]>.5).sort((a,b)=>b[1]-a[1]||a[0].name.length-b[0].name.length||a[0].name.localeCompare(b[0].name)).map(x=>x[0])}
+/* opt: {q: alvast ingevulde zoekterm, neg: actie voor "Telt niet mee", terug: actie voor Terug, eens: na één keuze klaar} */
+function openPicker(title,onPick,isOn,opt){
+  opt=opt||{};
+  sheet(title,(opt.neg?'<div class="tools pkt"><button class="btn" id="pkNeg">'+I.x+'Telt niet mee</button><button class="btn" id="pkBack">'+I.l+'Terug</button></div><p class="note" style="margin:6px 0 10px">Handig voor kruiden, zout of water. Of kies hieronder welk product het is.</p>':'')+
+   '<input type="search" id="fq" placeholder="Zoek product of merk…" aria-label="Zoek product" value="'+esc(opt.q||'')+'"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button></div><ul class="list" id="fl" style="margin-top:6px"></ul><div class="actions"><button class="btn" id="pkNew">'+I.plus+'Nieuw product</button></div>');
+  const rij=p=>{const on=isOn&&isOn(p.id);return '<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr'+(on?' on':'')+'" data-tf="'+esc(p.id)+'">'+(on?'Toegevoegd':opt.neg?'Kiezen':'Toevoegen')+'</button></li>'};
+  const fill=()=>{const q=$('#fq').value.trim(),L=q?zoekProd(q):prods();$('#fl').innerHTML=!q?byCat(L,rij):L.length?L.slice(0,60).map(rij).join(''):'<li class="leeg"><span class="t">Niets gevonden voor "'+esc(q)+'"<small>Maak het aan met Nieuw product, of zoek op een korter woord.</small></span></li>'};
+  if(opt.q&&!zoekProd(opt.q).length)$('#fq').value='';
   fill();$('#fq').addEventListener('input',fill);
-  const back=pid=>{onPick(pid);openPicker(title,onPick,isOn)};
-  $('#pkScan').onclick=()=>openScan(back);$('#pkLbl').onclick=()=>openLabel(back);$('#pkNew').onclick=()=>openProductForm(null,back);
-  $('#fl').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;onPick(b.dataset.tf);const on=isOn&&isOn(b.dataset.tf);b.classList.toggle('on',!!on);b.textContent=on?'Toegevoegd':'Toevoegen'};
+  const back=pid=>{onPick(pid);if(!opt.eens)openPicker(title,onPick,isOn,opt)};
+  $('#pkScan').onclick=()=>openScan(back);$('#pkLbl').onclick=()=>openLabel(back);$('#pkNew').onclick=()=>openProductForm(null,back,{name:$('#fq').value.trim()});
+  if(opt.neg)$('#pkNeg').onclick=opt.neg;if(opt.terug)$('#pkBack').onclick=opt.terug;
+  $('#fl').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;onPick(b.dataset.tf);if(opt.eens)return;const on=isOn&&isOn(b.dataset.tf);b.classList.toggle('on',!!on);b.textContent=on?'Toegevoegd':'Toevoegen'};
 }
 
 /* ---------- Eigen maaltijd ---------- */
@@ -1402,52 +1463,102 @@ function wantShares(rem){let a=Math.max(rem.p,0)*4,b=Math.max(rem.c,0)*4,c=Math.
 function scoreM(m,T,w,rem){const k=m.kcal||1,sh=[m.p*4/k,m.c*4/k,m.f*9/k];return Math.abs(m.kcal-T)/T*1.4+Math.abs(sh[0]-w[0])*1.6+Math.abs(sh[1]-w[1])+Math.abs(sh[2]-w[2])-(rem.vz>3?Math.min(m.vz,rem.vz)/rem.vz*.3:0)}
 /* ingrediënten schalen naar het doel, met realistische hoeveelheden */
 function scaleParts(list,T){
-  const base=list.map(([id,g])=>({p:prod(id),g})).filter(x=>x.p);
-  const fixedK=base.filter(x=>FIXED.includes(x.p.id)).reduce((a,x)=>a+x.p.kcal*x.g/100,0),flexK=base.filter(x=>!FIXED.includes(x.p.id)).reduce((a,x)=>a+x.p.kcal*x.g/100,0);
+  const base=list.map(([id,g,b])=>({p:prod(id),g,v:FIXED.includes(b||id)})).filter(x=>x.p);
+  const fixedK=base.filter(x=>x.v).reduce((a,x)=>a+x.p.kcal*x.g/100,0),flexK=base.filter(x=>!x.v).reduce((a,x)=>a+x.p.kcal*x.g/100,0);
   const s=flexK>0?Math.min(1.6,Math.max(.6,(T-fixedK)/flexK)):1;
-  const parts=base.map(x=>{const g=FIXED.includes(x.p.id)?x.g:roundReal(x.p,x.g*s);return {name:x.p.name,brand:x.p.brand||'',pid:x.p.id,g,amt:amtText(x.p,g),tags:x.p.tags||[],...forG(x.p,g)}});
+  const parts=base.map(x=>{const g=x.v?x.g:roundReal(x.p,x.g*s);return {name:x.p.name,brand:x.p.brand||'',pid:x.p.id,g,amt:amtText(x.p,g),tags:x.p.tags||[],...forG(x.p,g)}});
   return {parts,m:tot(parts)};
 }
 function cycBonus(parts,ci){if(!ci)return 0;const hit=parts.filter(x=>(x.tags||[]).some(t=>ci.P.tags.includes(t))).length;return hit>=2?Math.min(.25,hit*.08):0}
 function moodOk(moods,type){const want=st.want,mood=st.mood;if(want&&type!==want)return false;if(mood&&!['huis','15','kliek'].includes(mood)&&!moods.includes(mood))return false;return true}
 function tasteBonus(moods){const q=quiz();return q.smaak==='zoet'&&moods.includes('zoet')?.1:q.smaak==='hartig'&&moods.includes('hartig')?.1:0}
+/* wat er in huis is, vertaald naar de basisproducten van de gerechten: ook je eigen gescande kipfilet telt als kip.
+   Uitkomst: {kip:'off5400…', paprika:'paprika'} */
+const RUIL=[['pastawit','pasta'],['rijstwit','rijst'],['kookroom','room'],['passata','tomblok'],['mozza','mozzvol','burrata'],['gehakt','gehakthoh'],['kip','kalkoen'],['brood','stokbrood'],['yoghurt','griekse'],['olie','boter'],['ui','sjalot'],['aardappel','krieltjes']];
+let hisC=null;
+function inHuis(){
+  const ks=Object.keys(S.fridge),key=ks.map(k=>k+(S.products[k]?S.products[k].name+S.products[k].cat:'')).join('|')+JSON.stringify(quiz().niet||'')+quiz().dieet;if(hisC&&hisC.key===key)return hisC.m;
+  const m={},eigen=[];ks.forEach(id=>{const p=prod(id);if(!p||!allowed(p))return;if(p.isCat)m[id]=id;else eigen.push(p)});
+  const NM=CAT.map(c=>[c.id,c.cat,norm(kort(c.id)),norm(c.name.replace(/\s*\(.*?\)/g,''))]);
+  eigen.forEach(p=>{const n=' '+norm(p.name)+' ',h=NM.filter(([,c,a,b])=>c===p.cat&&(n.includes(' '+a+' ')||n.includes(' '+b+' '))).sort((x,y)=>y[3].length-x[3].length)[0];if(h&&!m[h[0]])m[h[0]]=p.id});
+  hisC={key,m};return m;
+}
+const huisId=(H,id)=>H[id]||(g=>g&&H[g.find(x=>H[x])])(RUIL.find(g=>g.includes(id)))||null;
+/* afwisseling: elke dag een andere volgorde, en wat je pas at zakt naar onder */
+const hsh=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return ((h^(h>>>15))>>>0)/4294967296};
+let sugN=0;
+let sugGezien=[];   // wat je net zag, komt bij "Andere" achteraan
+const wissel=n=>hsh(n+st.date+'|'+sugN)*.5+(sugGezien.includes(n)?.9:0);
+function pasGegeten(n){const l=norm(n);for(let i=0;i<4;i++)if(dayItems(addD(st.date,-i)).some(x=>norm(x.name)===l))return .8;return 0}
+function momentPas(mom,type){if(st.date!==today()||type==='snack')return 0;const s=defSlot();return mom.includes(s==='t'?'d':s)?0:.45}
+/* niet drie keer pasta na elkaar: per hoofdproduct en per soort gerecht telt een volgende minder */
+function spreid(L,n){const uit=[],tel={},rest=L.slice();while(uit.length<n&&rest.length){let b=0,bs=1e9;rest.forEach((x,i)=>{const v=x.sc+(x.groep||[]).reduce((a,g)=>a+(tel[g]||0)*.35,0);if(v<bs){bs=v;b=i}});const x=rest.splice(b,1)[0];(x.groep||[]).forEach(g=>tel[g]=(tel[g]||0)+1);uit.push(x)}return uit}
+const HOOFD=new Set('kip kipdij kalkoen gehakt gehakthoh zalm gerzalm tonijn garnaal kabeljauw mosselen biefstuk stoofvl varkhaas worst vissticks falafel tofu tempeh kikker linzen rodelinzen ei ham spek halloumi pasta pastawit gnocchi rijst rijstwit noedels frieten krieltjes aardappel wrap pita brood stokbrood couscous havermout kwark skyr griekse cottage rijstwafel'.split(' '));
+const groepVan=ids=>ids.filter(x=>HOOFD.has(x)).slice(0,3);
+const GMAX={sla:50,rucola:25,tomblok:200,passata:150,cremefr:20,kookroom:50,room:50,pesto:20,gerzalm:60,ham:60,spek:30,kaas:35,feta:50,geitenk:50,mozza:60,mosterd:10,mayo:10,balsamico:10,frieten:140,krieltjes:220,aardappel:230,zoeteaard:220,gnocchi:180,ei:110,falafel:90,pinda:15,honing:10,speculoos:15,chia:10,lijnzaad:10,halloumi:60,appelmoes:100,kruidenkaas:30,avocado:60,olijven:20,ui:60,ketchup:15};
+const HETW=new Set(['ei','brood','stokbrood','gehakt','gehakthoh','pita','varkhaas','boter']);
+function vulIn(t,ids){const nm=i=>ids[i]?kort(ids[i]):'';return t.replace(/\b([Dd])e \{(\d)\}/g,(_,d,i)=>(HETW.has(ids[+i])?(d==='D'?'Het ':'het '):d+'e ')+nm(+i)).replace(/\{(\d)\}/g,(_,i)=>nm(+i)).replace(/^./,x=>x.toUpperCase())}
 function fridgeIdeas(rem,ci){
-  const T=target(rem,st.want),w=wantShares(rem),have=new Set(Object.keys(S.fridge).filter(id=>allowed(prod(id)))),out=[];
-  for(const tp of TEMPLATES){const moods=tp.moods.split(' ');if(!moodOk(moods,tp.type))continue;
-    const opts=tp.slots.map(([role,ids,g,req])=>{const a=ids.filter(id=>have.has(id));return req?a:[null,...a]});
-    if(opts.some(o=>!o.length))continue;
-    let combos=[[]];for(const o of opts){const nx=[];for(const c of combos)for(const x of o){if(x&&c.some(y=>y&&NOGO.some(([a,b])=>(a===x&&b===y)||(a===y&&b===x))))continue;nx.push([...c,x])}combos=nx.slice(0,300)}
-    let best=null;
-    for(const c of combos){const list=c.map((id,i)=>id?[id,tp.slots[i][2]||prod(id).por[0].g]:null).filter(Boolean);const r=scaleParts(list,T);
-      const sc=scoreM(r.m,T,w,rem)-cycBonus(r.parts,ci)-tasteBonus(moods);if(!best||sc<best.sc){const names=c.map(id=>id?prod(id).name.toLowerCase():'');
-        const name=tp.t.replace(/\{(\d)(\?([^}]*))?\}/g,(_,i,o,pre)=>names[+i]?(o?pre:'')+(+i===0&&!tp.t.startsWith('{0}')?names[+i]:names[+i]):'').replace(/^./,x=>x.toUpperCase());
-        best={name,parts:r.parts,m:r.m,miss:[],sc,moods,type:tp.type,cyc:cycBonus(r.parts,ci)>0}}}
-    if(best)out.push(best)}
+  const T=target(rem,st.want),w=wantShares(rem),H=inHuis(),out=[];
+  for(const tp of TEMPLATES){const moods=tp.moods.split(' ');if(!moodOk(moods,tp.type)||(st.mood==='15'&&tp.min>15))continue;
+    const T1=tp.type==='snack'?Math.min(T,280):T,V=tp.vak.map(([o,g,s])=>({o:o.split(' '),g,s})),kies1=V.map((v,i)=>v.s===1?v.o.filter(id=>H[id]):null);
+    if(kies1.some((o,i)=>V[i].s===1&&!o.length))continue;
+    let C=[V.map(()=>null)];
+    V.forEach((v,i)=>{if(v.s!==1)return;const nx=[];C.forEach(c=>kies1[i].forEach(id=>{if(c.includes(id)||c.some(y=>y&&NOGO.some(([a,b])=>(a===id&&b===y)||(a===y&&b===id))))return;
+      if(tp.pas&&tp.bij&&i===tp.bij[1]&&!(tp.pas[c[tp.bij[0]]]||'').split(' ').includes(id))return;const d=c.slice();d[i]=id;nx.push(d)}));
+      C=nx.length>160?nx.map(c=>[hsh(c.join()+st.date+sugN),c]).sort((a,b)=>a[0]-b[0]).slice(0,160).map(x=>x[1]):nx});
+    const G=[];
+    for(const c0 of C){const c=c0.slice(),miss=[];let goed=true;
+      V.forEach((v,i)=>{if(v.s===1||!goed)return;let o=tp.pas&&tp.bij&&i===tp.bij[1]?(tp.pas[c[tp.bij[0]]]||'').split(' ').filter(Boolean):v.o;o=o.filter(id=>allowed(prod(id))&&!c.includes(id)&&!c.some(y=>y&&NOGO.some(([a,b])=>(a===id&&b===y)||(a===y&&b===id))));
+        const hier=o.filter(id=>H[id]);if(hier.length)c[i]=hier[Math.floor(hsh(c.join()+i)*hier.length)];
+        else if(v.s===2){if(!o.length){goed=false;return}c[i]=o[0];if(!ALWAYS_IN.has(o[0]))miss.push(o[0])}});
+      if(!goed)continue;
+      const L=c.map((id,i)=>id?[H[id]||id,GMAX[id]&&(!V[i].g||GMAX[id]<V[i].g)?GMAX[id]:V[i].g||prod(id).por[0].g,id]:null).filter(Boolean);
+      c.forEach(id=>{const x=tp.erbij&&tp.erbij[id];if(x)L.push([H[x[0]]||x[0],x[1],x[0]])});
+      const r=scaleParts(L,T1),name=vulIn(tp.t2||tp.t,c.map(id=>id)).replace(/yy/g,'y'),nn=tp.naam?Object.entries(tp.naam).reduce((a,[id,x])=>c.includes(id)?a.replace(new RegExp(kort(id),'i'),x):a,name):name;
+      const naam=nn.charAt(0).toUpperCase()+nn.slice(1);
+      G.push({name:naam,parts:r.parts,m:r.m,miss:miss.map(id=>({id,name:prod(id).name})),moods,type:tp.type,min:tp.min,mom:tp.mom,steps:tp.s.map(x=>vulIn(x,c)),extra:tp.extra?tp.extra.split('; '):[],tips:[],groep:[tp.t,...groepVan(c.filter(Boolean))],cyc:cycBonus(r.parts,ci)>0,
+        sc:scoreM(r.m,T1,w,rem)-cycBonus(r.parts,ci)-tasteBonus(moods)+miss.length*.12+wissel(naam)+pasGegeten(naam)+momentPas(tp.mom,tp.type)})}
+    out.push(...spreid(G.sort((a,b)=>a.sc-b.sc).slice(0,40),3))}
   return out.sort((a,b)=>a.sc-b.sc);
 }
 function recipeIdeas(rem,ci){
-  const T=target(rem,st.want),w=wantShares(rem),q=quiz();
+  const T=target(rem,st.want),w=wantShares(rem),q=quiz(),H=inHuis();
   return RECIPES.filter(r=>moodOk(r.moods,r.type)&&(st.mood!=='15'||r.min<=15)&&r.ing.every(([id])=>allowed(prod(id)))).map(r=>{
-    const sc0=scaleParts(r.ing,T);const miss=r.ing.filter(([id])=>!S.fridge[id]).map(([id])=>({id,name:prod(id).name}));
-    let sc=scoreM(sc0.m,T,w,rem)-cycBonus(sc0.parts,ci)-tasteBonus(r.moods)+(q.tijd==='15'&&r.min>15?.3:0)+(sc0.m.kcal>Math.max(rem.kcal,150)+80?1.5:0);
-    return {name:r.name,base:r.name,parts:sc0.parts,m:sc0.m,miss,sc,min:r.min,moods:r.moods,cyc:cycBonus(sc0.parts,ci)>0}}).sort((a,b)=>a.sc-b.sc);
+    const L=r.ing.map(([id,g])=>[huisId(H,id)||id,g,id]),T1=r.type==='snack'?Math.min(T,280):T,sc0=scaleParts(L,T1),miss=r.ing.filter(([id])=>!huisId(H,id)&&!ALWAYS_IN.has(id)).map(([id])=>({id,name:prod(id).name}));
+    let sc=scoreM(sc0.m,T1,w,rem)-cycBonus(sc0.parts,ci)-tasteBonus(r.moods)+(q.tijd==='15'&&r.min>15?.3:0)+(sc0.m.kcal>Math.max(rem.kcal,150)+80?1.5:0)+wissel(r.name)+pasGegeten(r.name)+momentPas(r.mom,r.type)+(r.min>60?.3:0);
+    return {name:r.name,base:r.name,parts:sc0.parts,m:sc0.m,miss,sc,min:r.min,moods:r.moods,mom:r.mom,type:r.type,steps:r.steps,extra:r.extra,tips:r.tips,groep:groepVan(r.ing.map(x=>x[0])),cyc:cycBonus(sc0.parts,ci)>0}}).sort((a,b)=>a.sc-b.sc);
 }
+/* een idee openen zoals een recept: ingrediënten met hoeveelheid, stappen, tips */
+let IDEE=null;
+const recB=id=>id==='idee'?IDEE:S.recipes[id];
+const NAAMEENH=/^(ei|banaan|appel|paprika|tomaat|avocado|citroen|limoen|kiwi|peer|sinaasappel|ui|rode ui|courgette|wortel|komkommer|lente-ui|sjalot|augurk|wrap|rijstwafel|biet|prei|dadel)$/;
+function ideeIng(p){const P=prod(p.pid)||{name:p.name,por:[{n:'',g:100}]},nm=P.brand?P.name:P.name.replace(/\s*\(.*?\)/g,'').replace(/^./,x=>x.toLowerCase());let t;
+  const n=P.un&&P.uw?p.g/P.uw:0,h=x=>Math.abs(x*2-Math.round(x*2))<.05&&x>=.5,lp=/^1 (eet|thee)lepel/.exec(P.por[0].n),k=lp?p.g/P.por[0].g:0;
+  if(n&&h(n))t=NAAMEENH.test(P.un[0])?frac(n)+' '+(n<=1?P.un[0]:P.un[1]):frac(n)+' '+(n<=1?P.un[0]:P.un[1])+' '+nm;
+  else if(k&&h(k)&&k<=3)t=frac(k)+' '+(lp[1]==='eet'?'el':'tl')+' '+nm;else t=n0(p.g)+' g '+nm;
+  const i=parseIng(t,{[t]:p.pid});return {...i,g:p.g,pid:p.pid}}
+function ideeRec(s){const mom=s.mom||(s.type==='snack'?'t':'d'),ds=defSlot(),cat=st.date===today()&&mom.includes(ds)?ds:mom[mom.length-1],ing=s.parts.map(ideeIng);
+  (s.extra||[]).forEach(x=>ing.push({t:x,name:x,q:null,u:'',g:null,pid:'-'}));const map={};ing.forEach(i=>map[i.t]=i.pid);
+  return {name:s.name,cat,por:1,time:s.min||'',url:'',tags:[],ing,map,tools:[],steps:(s.steps||[]).slice(),tips:(s.tips||[]).slice(),img:'',photo:false,at:Date.now(),s}}
+function openIdee(s){IDEE=ideeRec(s);openRecipe('idee')}
+const zoekWeb=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
 let sugCache=[],sugCyc=false;
 function sugCard(s,i){
   sugCache[i]=s;
   const cy=s.cyc&&!sugCyc;if(cy)sugCyc=true;
   const bd=(s.min?'<span class="badge">'+s.min+' min</span>':'')+(cy?'<span class="badge acc">Past bij je cyclus</span>':'')+(!s.miss.length?'<span class="badge">Alles in huis</span>':'');
-  return '<article class="card sug"><span class="sdish">'+dishSVG(s.name,s.moods&&/zoet/.test(s.moods)?'o':st.want==='snack'?'t':'d',s.parts.map(p=>p.name))+'</span><div class="top"><h4>'+esc(s.name)+'</h4><b>'+n0(s.m.kcal)+' kcal</b></div>'+
-  '<p class="ing">'+s.parts.map(p=>esc(p.name.toLowerCase())+' '+esc(p.amt)).join(' · ')+'</p>'+
+  return '<article class="card sug"><button class="sopen" data-sugopen="'+i+'" aria-label="'+esc(s.name)+' bekijken"><span class="sdish">'+dishSVG(s.name,s.moods&&/zoet/.test(s.moods)?'o':st.want==='snack'?'t':'d',s.parts.map(p=>p.name))+'</span><span class="top"><h4>'+esc(s.name)+'</h4><b>'+n0(s.m.kcal)+' kcal</b></span></button>'+
   '<div class="mac">'+macDots(s.m)+'</div>'+fitBars(s.m,st.date)+'<p class="pkf">'+esc(fitLine(s.m,st.date))+'</p>'+(bd?'<div class="bdg">'+bd+'</div>':'')+
   (s.miss.length?'<p class="need">Nog nodig: '+esc(s.miss.map(x=>x.name.toLowerCase()).join(', '))+'</p>':'')+
-  '<div class="actions"><button class="btn pri sm" data-sug="'+i+'">'+I.plus+'Toevoegen</button>'+(s.miss.length?'<button class="btn sm" data-sugshop="'+i+'">'+I.cart+'Op mijn lijst</button>':'')+'</div></article>';
+  '<div class="actions"><button class="btn pri sm" data-sugopen="'+i+'">Zo maak je het</button><button class="btn sm" data-sug="'+i+'">'+I.plus+'Op mijn dag</button>'+(s.miss.length?'<button class="btn sm" data-sugshop="'+i+'">'+I.cart+'Op mijn lijst</button>':'')+'</div></article>';
 }
 function viewIdeas(){
   const k=st.date,rem=remaining(k),ci=cycInfo(k),fr=Object.keys(S.fridge).filter(id=>prod(id));sugCache=[];sugCyc=false;
-  const A=fr.length?fridgeIdeas(rem,ci).slice(0,6):[],B=recipeIdeas(rem,ci),inHouse=B.filter(r=>!r.miss.length),N=6;
-  const Aall=[...A,...inHouse.filter(r=>!A.some(a=>a.name===r.name))].sort((a,b)=>a.sc-b.sc);
-  const other=st.mood==='huis'?[]:B.filter(r=>r.miss.length&&r.miss.length<=3);
+  const A=fr.length?fridgeIdeas(rem,ci):[],B=recipeIdeas(rem,ci),inHouse=B.filter(r=>r.miss.length<=1),N=8;
+  const Aall=spreid([...A.filter(a=>st.mood!=='huis'||!a.miss.length),...(fr.length?inHouse:[]).filter(r=>(st.mood!=='huis'||!r.miss.length)&&!A.some(a=>a.name===r.name))].map(x=>x.miss.length?x:{...x,sc:x.sc-.2}),N);
+  const other=st.mood==='huis'?[]:spreid(B.filter(r=>r.miss.length&&!Aall.some(a=>a.name===r.name)).map(r=>({...r,sc:r.sc+r.miss.length*.05})),N);
+  const zk=Object.keys(inHuis()).map(id=>prod(id)).filter(p=>p.cat==='eiwit'||p.cat==='groente').map(p=>kort(p.id)).sort((a,b)=>hsh(a+sugN+k)-hsh(b+sugN+k)).slice(0,2).join(' ')||'snel gezond avondeten';
   let i=0;const q=goals().quiz;
   return '<section class="hero"><div class="wrap">'+isegHTML()+'<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>Waar heb je zin in?<small>'+(rem.kcal>0?'nog '+n0(rem.kcal)+' kcal over':'je zit op je doel')+' · '+esc(nice(k))+'</small></h2><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
   '<div class="big2"><button data-want="snack" class="'+(st.want==='snack'?'sel':'')+'">Snack<small>klein tussendoortje</small></button><button data-want="maaltijd" class="'+(st.want==='maaltijd'?'sel':'')+'">Maaltijd<small>ontbijt, lunch of diner</small></button></div>'+
@@ -1458,10 +1569,11 @@ function viewIdeas(){
   (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+'</main>':'')+(st.mood==='kliek'?'':
   (()=>{const L=canMake();if(!L.length)return '';const nA=L.filter(x=>x.hv.all).length;
     return '<h2 class="sec" style="margin-top:4px">Nu te maken uit je receptenboek</h2><p class="lead">'+(nA?nA+(nA===1?' recept kan':' recepten kan')+' je meteen maken, zonder extra boodschappen.':'Hiervoor mis je nog maar één of twee dingen.')+'</p><div class="carousel rcar">'+L.map(x=>recCardHTML(x,x.hv)).join('')+'</div>'})()+
-  '<h2 class="sec">Met wat je in huis hebt</h2>'+
+  '<div class="sech"><h2 class="sec">Met wat je in huis hebt</h2>'+(fr.length?'<button class="btn sm" data-sugnew aria-label="Andere ideeën tonen">'+I.spark+'Andere</button>':'')+'</div>'+
   (fr.length?(Aall.length?'<div class="carousel">'+Aall.slice(0,N).map(s=>sugCard(s,i++)).join('')+'</div>':'<div class="card empty">'+ILL.bowl+'<p>Met wat er nu in je koelkast staat, vind ik niets dat past'+(st.want||st.mood?' bij je keuze':'')+'.</p></div>'):'<div class="card empty">'+ILL.fridge+'<b>Je koelkast is nog leeg</b><p>Zet erin wat je in huis hebt, dan stel ik er gerechten mee samen.</p><div class="actions"><button class="btn pri" data-fridgeopen>Koelkast vullen</button></div></div>')+
-  '<h2 class="sec">Met andere producten</h2><p class="lead">Wat je mist, zet je met één tik op je boodschappenlijst.</p>'+
+  '<div class="sech"><h2 class="sec">Om eens te maken</h2><button class="btn sm" data-sugnew aria-label="Andere ideeën tonen">'+I.spark+'Andere</button></div><p class="lead">Wat je mist, zet je met één tik op je boodschappenlijst.</p>'+
   (other.length?'<div class="carousel">'+other.slice(0,N).map(s=>sugCard(s,i++)).join('')+'</div>':'<div class="card">Geen extra ideeën voor deze keuze.</div>')+
+  '<h2 class="sec">Zoek op het internet</h2><p class="lead">Zie je iets lekkers? Kopieer de link en plak hem bij Recepten. Dan staat het in jouw boek.</p><div class="weblinks">'+[['Dagelijkse Kost','dagelijksekost.vrt.be'],['Libelle Lekker','libelle-lekker.be'],['Allerhande','ah.be/allerhande'],['Overal','']].map(([n,h])=>'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(zoekWeb((h?'site:'+h+' ':'')+'recept '+zk))+'">'+I.link+n+'</a>').join('')+'</div><p class="note">Zoekt nu op: '+esc(zk)+'.</p>'+
   '<p class="note">Hoeveelheden zijn afgerond op hele sneden, stuks of 5 gram. Voedingswaarden zijn gemiddelden.</p></main>');
 }
 function addSug(ix){
@@ -1473,15 +1585,26 @@ function addSug(ix){
     setDay(st.date,[...dayItems(st.date),it]);buzz();closeSheet();toast('Toegevoegd aan '+nice(st.date),'Bekijk dag',()=>{st.tab='dag';render()})};
   $('#ok').onclick=()=>go(false);$('#asmeal').onclick=()=>go(true);
 }
-function openFridge(){
-  const fr=Object.keys(S.fridge).map(prod).filter(Boolean);
-  sheet('Mijn koelkast',(fr.length?'<ul class="list">'+byCat(fr,p=>'<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="icon-btn" data-unf="'+esc(p.id)+'" aria-label="'+esc(p.name)+' uit koelkast halen">'+I.x+'</button></li>')+'</ul>':'<p class="note">Nog leeg.</p>')+
-   '<div class="tools"><button class="btn pri" id="fAdd">'+I.plus+'Toevoegen</button><button class="btn acc" id="fScan">'+I.scan+'Barcode</button></div>'+(fr.length?'':'<div class="actions"><button class="btn" id="fBasic">Vul met basisproducten</button></div>'),fr.length+' producten');
-  $('#sh').onclick=e=>{const b=e.target.closest('[data-unf]');if(b){del('fridge',b.dataset.unf);openFridge()}};
-  const back=pid=>{put('fridge',pid,{at:Date.now()});toast((prod(pid)||{}).name+' in je koelkast');openFridge()};
-  $('#fAdd').onclick=()=>openPicker('Wat heb je in huis?',pid=>{if(S.fridge[pid])del('fridge',pid);else put('fridge',pid,{at:Date.now()})},pid=>!!S.fridge[pid]);
-  $('#fScan').onclick=()=>openScan(back);
-  const fb=$('#fBasic');if(fb)fb.onclick=()=>{['kwark','ei','banaan','appel','framboos','pinda','kip','brood','tomaat','komkommer','kaas','havermout','melk','broccoli','rijst','hummus','paprika'].forEach(id=>put('fridge',id,{at:Date.now()}));openFridge()};
+function openFridge(q0){
+  const n=Object.keys(S.fridge).filter(id=>prod(id)).length;
+  sheet('Mijn koelkast','<input type="search" id="kq" placeholder="Zoek in je koelkast, of iets nieuws…" aria-label="Zoek in je koelkast" value="'+esc(q0||'')+'">'+
+   '<div class="tools"><button class="btn pri" id="fAdd">'+I.plus+'Toevoegen</button><button class="btn acc" id="fScan">'+I.scan+'Barcode</button></div>'+(n?'':'<div class="actions"><button class="btn" id="fBasic">Vul met basisproducten</button></div>')+'<ul class="list" id="kl"></ul>',n+(n===1?' product':' producten'));
+  const uit=p=>'<li><button class="row" data-ked="'+esc(p.id)+'" aria-label="'+esc(p.name)+' wijzigen">'+esc(p.name)+'<small>'+esc([brandOf(p),'tik om te wijzigen'].filter(Boolean).join(' · '))+'</small></button><button class="fr" data-unf="'+esc(p.id)+'" aria-label="'+esc(p.name)+' uit koelkast halen">Eruit</button></li>',
+    erin=p=>'<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr" data-inf="'+esc(p.id)+'" aria-label="'+esc(p.name)+' in koelkast zetten">Erin</button></li>';
+  const fill=()=>{const q=$('#kq').value.trim(),fr=Object.keys(S.fridge).map(prod).filter(Boolean),sub=$('#sh .sh-h small');if(sub)sub.textContent=fr.length+(fr.length===1?' product':' producten');
+    if(!q){$('#kl').innerHTML=fr.length?byCat(fr,uit):'<li class="leeg"><span class="t">Nog leeg<small>Zoek hierboven wat je in huis hebt.</small></span></li>';return}
+    const H=zoekProd(q,p=>S.fridge[p.id]),N=zoekProd(q,p=>!S.fridge[p.id]).slice(0,25);
+    $('#kl').innerHTML=(H.length?'<li class="grp">In je koelkast</li>'+H.map(uit).join(''):'')+(N.length?'<li class="grp">Nog niet in je koelkast</li>'+N.map(erin).join(''):'')+(H.length||N.length?'':'<li class="leeg"><span class="t">Niets gevonden voor "'+esc(q)+'"</span><button class="fr" data-knew>Zelf aanmaken</button></li>')};
+  fill();$('#kq').addEventListener('input',fill);
+  const erbij=pid=>{put('fridge',pid,{at:Date.now()});const p=prod(pid)||{};openFridge();toast(p.name+' in je koelkast','Wijzigen',()=>openProductForm(pid,()=>openFridge()))};
+  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.unf){const id=d.unf,o=S.fridge[id],p=prod(id);del('fridge',id);fill();toast(p.name+' uit je koelkast','Ongedaan maken',()=>{put('fridge',id,o);if($('#kl'))fill()});return}
+    if(d.inf){put('fridge',d.inf,{at:Date.now()});fill();toast((prod(d.inf)||{}).name+' in je koelkast');return}
+    if(d.ked){const q=$('#kq').value,y=$('#sh').scrollTop;openProductForm(d.ked,()=>{openFridge(q);$('#sh').scrollTop=y});return}
+    if('knew' in d)openProductForm(null,erbij,{name:$('#kq').value.trim()})};
+  $('#fAdd').onclick=()=>openPicker('Wat heb je in huis?',pid=>{if(S.fridge[pid])del('fridge',pid);else put('fridge',pid,{at:Date.now()})},pid=>!!S.fridge[pid],{q:$('#kq').value.trim()});
+  $('#fScan').onclick=()=>openScan(erbij);
+  const fb=$('#fBasic');if(fb)fb.onclick=()=>{['kwark','ei','banaan','appel','framboos','pinda','kip','brood','tomaat','komkommer','kaas','havermout','melk','broccoli','rijst','pastawit','tomblok','kookroom','sojasaus','hummus','paprika','champignon','ui'].forEach(id=>put('fridge',id,{at:Date.now()}));openFridge()};
 }
 
 /* ---------- Boodschappenlijst (per week) ---------- */
@@ -1532,7 +1655,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=39;
+const APPV=40;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1838,7 +1961,7 @@ function viewInsights(){
     '<p class="note" style="margin:6px 0 0">Groen = binnen '+Math.round(m*100)+'% van je doel · terracotta = erboven · grijsgroen = eronder.</p></div>';
   const mode=st.insm||'kcal',src=sources(D.from7,D.to).filter(x=>x[mode]>0),sum=src.reduce((a,x)=>a+x[mode],0),top=src.sort((a,b)=>b[mode]-a[mode]).slice(0,5),u=mode==='kcal'?' kcal':' g';
   h+='<h2 class="sec">Waar komt het vandaan?</h2><div class="seg" style="max-width:320px"><button data-insm="kcal" class="'+(mode==='kcal'?'sel':'')+'">Calorieën</button><button data-insm="p" class="'+(mode==='p'?'sel':'')+'">Eiwit</button></div>'+
-    (top.length?'<div class="card top5">'+top.map((x,i)=>{const pc=x[mode]/sum*100;return '<details><summary><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'<span class="sb"><i style="width:'+Math.max(2,pc/(top[0][mode]/sum*100)*100)+'%"></i></span></span><span class="v"><b>'+n0(x[mode])+u+'</b><small>'+n0(pc)+'%</small></span></summary><p>'+x.n+'× gegeten op '+x.days.size+(x.days.size===1?' dag':' dagen')+(x.gn?' · gemiddeld '+n0(x.g/x.gn)+' g per keer':'')+' · '+n0(x.kcal/x.n)+' kcal en '+n1(x.p/x.n)+' g eiwit per keer.</p></details>'}).join('')+
+    (top.length?'<div class="card bron">'+top.map(x=>{const pc=x[mode]/sum*100;return '<details><summary><span class="bnm">'+esc(x.name)+'</span><b>'+n0(pc)+'%</b><span class="bbar"><i style="width:'+Math.max(2,pc/(top[0][mode]/sum*100)*100).toFixed(0)+'%"></i></span><small>'+n0(x[mode])+u+' deze week · '+x.n+'× gegeten</small></summary><p>'+x.n+'× gegeten op '+x.days.size+(x.days.size===1?' dag':' dagen')+(x.gn?' · gemiddeld '+n0(x.g/x.gn)+' g per keer':'')+' · '+n0(x.kcal/x.n)+' kcal en '+n1(x.p/x.n)+' g eiwit per keer.</p></details>'}).join('')+
       (src.length>5?'<p class="note" style="margin:8px 0 0">Samen '+n0(top.reduce((a,x)=>a+x[mode],0)/sum*100)+'% van al je '+(mode==='kcal'?'calorieën':'eiwit')+' deze week. Tik op een product voor meer.</p>':'<p class="note" style="margin:8px 0 0">Tik op een product voor meer.</p>')+'</div>':'<div class="card"><p class="note" style="margin:0">Nog niets ingevuld deze week.</p></div>');
   const wg=wGoal(),ws=dd.filter(x=>x.wt!=null),wtS=ws[0],wtE=ws[ws.length-1];
   h+='<h2 class="sec">Twee weken in één oogopslag</h2><p class="lead">Eén vakje per dag, van '+esc(nice(D.from14))+' tot gisteren.</p><div class="card d14">'+
@@ -2453,17 +2576,21 @@ const recDish=r=>dishSVG(r.name,r.cat,(r.ing||[]).filter(i=>i&&!i.head).map(i=>i
 let spC=null;
 const itNames=i=>[i.name,...(i.parts||[]).map(p=>p.name)].filter(Boolean).join(' ').toLowerCase();
 const itPids=i=>i.pid?[i.pid]:(i.parts||[]).map(p=>p.pid||p.id).filter(Boolean);
+/* zaadjes verdienen gaat vlot: gewoon invullen telt het zwaarst, doelen zijn een extraatje.
+   Verlaag deze waarden nooit: het saldo wordt altijd opnieuw uit je dagen berekend. */
+const ZA={mom:2,dag:4,eBijna:2,eiwit:4,slok:1,water:3,groen:1,fruit:1,reeks:3,reeksB:10,week:25,start:25};
 function dstats(){
   if(spC&&spC.td===today())return spC;
-  const td=today(),wg=wGoal(),o={td,full:0,pHits:0,wHits:0,rids:{},per:{},tdE:0,earn:15};
-  Object.keys(S.days).sort().forEach(k=>{if(k>td)return;const d=S.days[k],its=(d&&d.items)||[],sl=new Set(its.map(i=>i.slot));let x=Math.min(3,sl.size);
-    const full=sl.size>=2;if(full){x+=3;o.full++}
-    let ph=false;if(its.length){const t=tot(its),g=gDay(k);ph=hitG('p',t.p,g.p);if(ph){x+=2;o.pHits++}}
-    const w=(d&&d.water||[]).reduce((a,y)=>a+(+y.ml||0),0),wh=w>0&&w>=wg;if(wh){x+=2;o.wHits++}
+  const td=today(),wg=wGoal(),o={td,full:0,pHits:0,wHits:0,rids:{},per:{},tdE:0,earn:ZA.start};
+  Object.keys(S.days).sort().forEach(k=>{if(k>td)return;const d=S.days[k],its=(d&&d.items)||[],sl=new Set(its.map(i=>i.slot));let x=Math.min(4,sl.size)*ZA.mom;
+    const full=sl.size>=2;if(full){x+=ZA.dag;o.full++}
+    let ph=false;if(its.length){const t=tot(its),g=gDay(k);ph=hitG('p',t.p,g.p);if(ph){x+=ZA.eiwit;o.pHits++}else if(t.p>=g.p*.75)x+=ZA.eBijna;
+      const ct=new Set(its.flatMap(itPids).map(p=>(prod(p)||{}).cat));if(ct.has('groente'))x+=ZA.groen;if(ct.has('fruit'))x+=ZA.fruit}
+    const w=(d&&d.water||[]).reduce((a,y)=>a+(+y.ml||0),0),wh=w>0&&w>=wg;if(wh){x+=ZA.water;o.wHits++}else if(w>0)x+=ZA.slok;
     its.forEach(i=>{if(i.rid&&!o.rids[i.rid])o.rids[i.rid]=k});
     o.per[k]={x,full,ph,wh,n:its.length};o.earn+=x;if(k===td)o.tdE=x});
-  o.earn+=Math.floor(o.full/7)*10;
-  Object.entries(goals().wch||{}).forEach(([mon,id])=>{const c=chProg(mon,id,o);if(c&&c.done)o.earn+=15});
+  o.earn+=Math.floor(o.full/ZA.reeks)*ZA.reeksB;
+  Object.entries(goals().wch||{}).forEach(([mon,id])=>{const c=chProg(mon,id,o);if(c&&c.done)o.earn+=ZA.week});
   return spC=o;
 }
 /* mijlpalen: elk geeft een uniek spulletje voor je kamertje */
@@ -2504,13 +2631,13 @@ function chProg(mon,id,o){const c=CH[id];if(!c)return null;const td=(o&&o.td)||t
   const n=c[3](ds,o||dstats());return {n:Math.min(n,c[2]),goal:c[2],done:n>=c[2],t:c[0],sub:c[1]}}
 function chCard(k){
   const td=today(),mon=monday(k);if(mon>td||k>td)return '';const ch=(goals().wch||{})[mon];
-  if(!ch){if(mon!==monday(td))return '';return '<button class="chrow" data-chopen><span class="chi">'+I.spark+'</span><span><b>Kies je weekuitdaging</b><small>3 ideeën · 15 zaadjes als het lukt</small></span>'+I.r+'</button>'}
+  if(!ch){if(mon!==monday(td))return '';return '<button class="chrow" data-chopen><span class="chi">'+I.spark+'</span><span><b>Kies je weekuitdaging</b><small>3 ideeën · 25 zaadjes als het lukt</small></span>'+I.r+'</button>'}
   const p=chProg(mon,ch);if(!p)return '';
-  return '<button class="chrow'+(p.done?' done':'')+'" data-chopen><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><span class="chdots">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</span></span><em>'+(p.done?'+15 '+I.seed:p.n+'/'+p.goal)+'</em></button>';
+  return '<button class="chrow'+(p.done?' done':'')+'" data-chopen><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><span class="chdots">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</span></span><em>'+(p.done?'+25 '+I.seed:p.n+'/'+p.goal)+'</em></button>';
 }
 function openChallenge(){const mon=monday(today()),ch=(goals().wch||{})[mon];
-  if(ch){const p=chProg(mon,ch);sheet('Weekuitdaging','<div class="chcard'+(p.done?' done':'')+'"><div class="chh"><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><small>'+(p.done?'Gelukt! Je maatje kreeg 15 zaadjes.':esc(p.sub)+' · nog '+(p.goal-p.n)+' te gaan')+'</small></span><em>'+p.n+'/'+p.goal+'</em></div><div class="chbar">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</div></div><p class="note">Lukt het deze week niet, dan is er niets aan de hand. Maandag kies je een nieuwe.</p>');return}
-  sheet('Kies je weekuitdaging','<p class="lead" style="margin-top:0">Lukt het, dan krijgt je maatje 15 zaadjes. Lukt het niet, geen probleem.</p><div class="chopts v">'+chOpts(mon).map(id=>'<button data-chpick="'+id+'"><b>'+esc(CH[id][0])+'</b><small>'+esc(CH[id][1])+'</small></button>').join('')+'</div>');
+  if(ch){const p=chProg(mon,ch);sheet('Weekuitdaging','<div class="chcard'+(p.done?' done':'')+'"><div class="chh"><span class="chi">'+(p.done?I.ok:I.spark)+'</span><span><b>'+esc(p.t)+'</b><small>'+(p.done?'Gelukt! Je maatje kreeg 25 zaadjes.':esc(p.sub)+' · nog '+(p.goal-p.n)+' te gaan')+'</small></span><em>'+p.n+'/'+p.goal+'</em></div><div class="chbar">'+Array.from({length:p.goal},(_,i)=>'<i class="'+(i<p.n?'on':'')+'"></i>').join('')+'</div></div><p class="note">Lukt het deze week niet, dan is er niets aan de hand. Maandag kies je een nieuwe.</p>');return}
+  sheet('Kies je weekuitdaging','<p class="lead" style="margin-top:0">Lukt het, dan krijgt je maatje 25 zaadjes. Lukt het niet, geen probleem.</p><div class="chopts v">'+chOpts(mon).map(id=>'<button data-chpick="'+id+'"><b>'+esc(CH[id][0])+'</b><small>'+esc(CH[id][1])+'</small></button>').join('')+'</div>');
   $('#sh').onclick=e=>{const b=e.target.closest('[data-chpick]');if(!b)return;saveSet({wch:{...(goals().wch||{}),[mon]:b.dataset.chpick}});buzzP(10);closeSheet();toast('Uitdaging gekozen: '+CH[b.dataset.chpick][0].toLowerCase()+'. Veel plezier!')};
 }
 /* waterplantje: groeit met elk glas, bloeit bij je doel */
@@ -2543,7 +2670,7 @@ function fitBars(m,k){const g=gDay(k),rem=remaining(k);return '<span class="fitb
   return '<span><small>'+n+'</small><i><u style="width:'+Math.min(100,a*100).toFixed(0)+'%"></u><em style="left:'+Math.min(100,a*100).toFixed(0)+'%;width:'+Math.max(0,Math.min(100-a*100,b*100)).toFixed(0)+'%"></em></i></span>'}).join('')+'</span>'}
 function pickPool(k,want){
   const w0=st.want;if(want!==undefined)st.want=want;const rem=remaining(k),ci=cycInfo(k),T=taste();
-  const ideas=recipeIdeas(rem,ci).slice(0,40).map(s=>({src:'idee',s,name:s.name,m:s.m,min:s.min,miss:s.miss.length,cat:s.moods&&s.moods.includes('zoet')?'o':st.want==='snack'?'t':'d',ings:s.parts.map(p=>p.name)}));
+  const ideas=[...spreid(fridgeIdeas(rem,ci).filter(x=>x.miss.length<=1),10),...spreid(recipeIdeas(rem,ci),40)].filter((x,i,a)=>a.findIndex(y=>y.name===x.name)===i).map(s=>({src:'idee',s,name:s.name,m:s.m,min:s.min,miss:s.miss.length,cat:s.moods&&s.moods.includes('zoet')?'o':st.want==='snack'?'t':'d',ings:s.parts.map(p=>p.name)}));
   const lim=Math.max(rem.kcal,250)+150,wantS=st.want==='snack';
   const book=Object.entries(S.recipes).map(([id,r])=>{const N=recNut(r);if(!N.known||!(N.per.kcal>0))return null;if(st.want&&(r.cat==='t')!==wantS)return null;if(st.mood==='snel'&&!(r.time<=20))return null;if(st.mood==='15'&&!(r.time<=15))return null;
     const hv=recHave(r);return {src:'boek',rid:id,r,name:r.name,m:N.per,min:r.time,miss:hv.n?hv.n-hv.h:0,cat:r.cat,ings:(r.ing||[]).filter(i=>!i.head).map(i=>i.name)}}).filter(Boolean);
@@ -2553,7 +2680,7 @@ function pickPool(k,want){
 }
 function useCard(x,k){const nm=taste();saveSet({taste:{...nm,[x.name]:Math.min(5,(nm[x.name]||0)+1)}});
   if(x.src==='boek'){openToDay('r:'+x.rid);return}
-  const ix=sugCache.length;sugCache[ix]=x.s;addSug(ix);
+  openIdee(x.s);
 }
 function pickCardHTML(x,k,cls){return '<article class="pk'+(cls?' '+cls:'')+'"><div class="pkimg c-'+esc(x.cat||'d')+'">'+dishSVG(x.name,x.cat,x.ings)+(x.src==='boek'?'<span class="pkb">Uit je boek</span>':'')+'</div><div class="pkb2"><h4>'+esc(x.name)+'</h4><p class="pkm"><b>'+n0(x.m.kcal)+' kcal</b> · '+n0(x.m.p)+' g eiwit'+(x.min?' · '+x.min+' min':'')+(x.miss?' · nog '+x.miss+' nodig':' · alles in huis')+'</p>'+fitBars(x.m,k)+'<p class="pkf">'+esc(fitLine(x.m,k))+'</p></div></article>'}
 /* C1 swipe-kiezer */
@@ -2605,7 +2732,7 @@ function openFinish(){
 let wkMenu=null;
 function openWeekMenu(reroll){
   const td=today(),start=dayItems(td).some(i=>i.slot==='d')?addD(td,1):td,days=Array.from({length:7},(_,i)=>addD(start,i));
-  const pool=()=>{const w0=st.want,m0=st.mood;st.want='maaltijd';st.mood='';const R=recipeIdeas({kcal:gDay(td).kcal*.36,p:gDay(td).p*.38,c:gDay(td).c*.35,f:gDay(td).f*.35,vz:gDay(td).vz*.35},null).filter(r=>!(r.moods||[]).includes('zoet')).slice(0,30).map(s=>({src:'idee',s,name:s.name,m:s.m,cat:'d',ings:s.parts.map(p=>p.name)}));st.want=w0;st.mood=m0;
+  const pool=()=>{const w0=st.want,m0=st.mood;st.want='maaltijd';st.mood='';const R=recipeIdeas({kcal:gDay(td).kcal*.36,p:gDay(td).p*.38,c:gDay(td).c*.35,f:gDay(td).f*.35,vz:gDay(td).vz*.35},null).filter(r=>r.mom.includes('d')&&r.min<=60).sort((a,b)=>a.name<b.name?-1:1).sort(()=>Math.random()-.5).slice(0,40).map(s=>({src:'idee',s,name:s.name,m:s.m,cat:'d',ings:s.parts.map(p=>p.name)}));st.want=w0;st.mood=m0;
     const B=Object.entries(S.recipes).filter(([id,r])=>r.cat==='d'||r.cat==='l').map(([id,r])=>{const N=recNut(r);return N.known?{src:'boek',rid:id,r,name:r.name,m:N.per,cat:r.cat,ings:(r.ing||[]).filter(i=>!i.head).map(i=>i.name)}:null}).filter(Boolean);return [...B,...B,...R]};
   if(!wkMenu||wkMenu.start!==start){const P=pool().sort(()=>Math.random()-.5),used=new Set(),pk2=[];days.forEach(()=>{const x=P.find(y=>!used.has(y.name));if(x){used.add(x.name);pk2.push(x)}});wkMenu={start,days,pick:pk2,P}}
   if(reroll!=null){const used=new Set(wkMenu.pick.map(x=>x&&x.name)),c=wkMenu.P.filter(y=>!used.has(y.name));if(c.length)wkMenu.pick[reroll]=c[Math.floor(Math.random()*c.length)]}
@@ -2658,7 +2785,7 @@ const mtShow=(st0,it)=>!it.m.mo||it.m.mo.includes(new Date().getMonth())||st0.ow
 /* zaadjes: altijd uit je gegevens berekend, je kan ze nooit kwijtraken */
 function seeds(){
   const o=dstats(),st0=mtState(),spent=st0.own.reduce((a,id)=>a+Math.max(0,(mtItem(id)||{}).p||0),0);
-  return {earned:o.earn,spent,bal:Math.max(0,o.earn-spent),today:o.tdE,full:o.full,toBonus:7-o.full%7};
+  return {earned:o.earn,spent,bal:Math.max(0,o.earn-spent),today:o.tdE,full:o.full,toBonus:ZA.reeks-o.full%ZA.reeks};
 }
 /* tekening in lagen; o.id maakt de verwijzingen uniek */
 function sceneParts(o){
@@ -2778,13 +2905,14 @@ function sceneNow(k){
   const td=today(),h=new Date().getHours(),isT=k===td,mo=pk(k).getMonth();
   const time=!isT?'middag':h<11?'ochtend':h<18?'middag':'avond';
   const its=dayItems(k),t=tot(its),g=gDay(k),ws=wSum(k),wg=wGoal(),lastW=waterOf(k).reduce((a,x)=>Math.max(a,+x.t||0),0),st0=mtState(),pn=st0.petName||(MT.pet.find(x=>x[0]===st0.on.pet)||['','je diertje'])[1].toLowerCase();
-  let act='lezen',txt;
-  if(isT&&h>=20){act='thee';txt=['Thee staat klaar. Fijne avond.','Tijd om het rustig aan te doen.',pn.charAt(0).toUpperCase()+pn.slice(1)+' ligt al te soezen.'][pk(k).getDate()%3]}
-  else if(isT&&Date.now()-lastW<45*60e3){act='water';txt=ws>=wg?'Waterdoel gehaald. Proost!':'Lekker, een glas water!'}
-  else if(its.length&&hitG('p',t.p,g.p)){act='koken';txt='Eiwitdoel gehaald. Er pruttelt iets lekkers.'}
-  else if(time==='ochtend'){act='koffie';txt=g.isTrain?'Trainingsdag vandaag. Zet hem op!':its.length?'Goed begonnen vandaag.':'Goeiemorgen! De koffie staat klaar.'}
-  else if(!isT)txt=k<td?'Een rustig moment in het keukenhoekje.':'Alvast vooruit aan het plannen.';
-  else txt=time==='avond'?'Het lampje mag aan.':its.length?'Mooi bezig vandaag.':'Even een rustig moment.';
+  let act='lezen',txt;const D=pn.charAt(0).toUpperCase()+pn.slice(1),z=L=>beurt(L,k,its.length).replace('{D}',D),we=[0,6].includes(pk(k).getDay());
+  if(isT&&Date.now()-lastW<45*60e3){act='water';txt=z(ws>=wg?MAATZIN.vol:MAATZIN.water)}
+  else if(isT&&h>=20){act='thee';txt=z(MAATZIN.avond)}
+  else if(its.length&&hitG('p',t.p,g.p)){act='koken';txt=isT?z(MAATZIN.eiwit):z(MAATZIN.terug)}
+  else if(!isT)txt=z(k<td?MAATZIN.terug:MAATZIN.straks);
+  else if(time==='ochtend'){act='koffie';txt=z([...MAATZIN.ochtend,...(we?MAATZIN.weekend:[]),...(g.isTrain?MAATZIN.train:[])])}
+  else if(time==='avond')txt=z(MAATZIN.avond);
+  else txt=z(its.length?[...MAATZIN.bezig,...(g.isTrain?MAATZIN.train:[])]:MAATZIN.middag);
   return {time,act,txt,season:mo===11||mo<2?'winter':mo<5?'lente':mo<8?'zomer':'herfst'};
 }
 const LSEED='mijnvoeding:seedsSeen',isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2822,7 +2950,7 @@ function openMaatje(tab){
   const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)&&tit.p<0?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>Dit kan je niet kopen: je verdient het met de mijlpaal "'+esc(MS.find(x=>x[0]===tit.m.ms)[1])+'".</small></span></div>':tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes nodig. Die verdien je door je dag in te vullen.')+'</small></span><button class="btn pri" data-mtbuy="'+tr+'"'+(sd.bal>=tit.p?'':' disabled')+'>'+I.seed+''+tit.p+' · Vrijspelen</button></div>':'';
   sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,room:on.room,pacc:on.pacc})+'<span class="pts">'+I.seed+''+sd.bal+' zaadjes</span></div>'+
    '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+buy+
-   '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note"><li>Elke ingevulde maaltijd: 1 (tot 3 per dag)</li><li>Dag ingevuld (2 of meer momenten): 3</li><li>Eiwitdoel gehaald: 2 · waterdoel gehaald: 2</li><li>Elke 7 ingevulde dagen, ook niet na elkaar: 10 extra (nog '+sd.toBonus+' dagen)</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
+   '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note"><li>Elk moment dat je invult: 2 (tot 8 per dag)</li><li>Dag ingevuld (2 of meer momenten): 4</li><li>Eiwitdoel gehaald: 4, bijna gehaald: 2</li><li>Waterdoel gehaald: 3, iets gedronken: 1</li><li>Groente gegeten: 1 · fruit gegeten: 1</li><li>Elke 3 ingevulde dagen, ook niet na elkaar: 10 extra (nog '+sd.toBonus+(sd.toBonus===1?' dag':' dagen')+')</li><li>Weekuitdaging gelukt: 25</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
    (pn?pn+' en jij':'Je maatje en je diertje')+' · '+n.txt);
   $('#sh').scrollTop=y;const cp=$('#sh .mtcol');if(cp&&mtUI.scroll){mtUI.scroll=false;cp.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})}
   const pi=$('#mtpn');if(pi)pi.addEventListener('change',e=>{mtSave({petName:e.target.value.trim().slice(0,20)});toast('Naam opgeslagen');openMaatje()});
@@ -2964,13 +3092,13 @@ function canMake(){
 
 /* ---------- Eén recept bekijken ---------- */
 function openRecipe(id,por){
-  const r=S.recipes[id];if(!r)return;const P=por||(+r.por||1),f=P/(+r.por||1),N=recNut(r),tags=recTags(r,N),pp=N.per,host=hostOf(r.url);
+  const r=recB(id),idee=id==='idee';if(!r)return;const P=por||(+r.por||1),f=P/(+r.por||1),N=recNut(r),tags=recTags(r,N),pp=N.per,host=hostOf(r.url);
   const ings=r.ing||[],tools=r.tools||[],steps=r.steps||[],hvC=haveCtx();
   sheet(r.name,
    (r.photo?'<div class="rhero" data-foto="'+esc(id)+'"></div>':r.img?'<div class="rhero" data-img="'+esc(r.img)+'"></div>':'<div class="rhero dishh rph c-'+esc(r.cat)+'">'+recDish(r)+'</div>')+
    '<div class="rtags big"><i class="cat">'+SI[r.cat]+slotName(r.cat)+'</i>'+(r.time?'<i>'+I.clock+r.time+' min</i>':'')+tags.map(t=>'<i>'+esc(t)+'</i>').join('')+'</div>'+
    '<div class="rnut"><div class="rk"><b>'+(N.known?n0(pp.kcal):'–')+'</b><span>kcal per portie</span></div><div class="rm">'+[['p','Eiwit'],['c','Koolh.'],['f','Vet'],['vz','Vezels']].map(([k,l])=>'<span><i style="background:'+MC[k]+'"></i><b>'+(N.known?n1(pp[k])+' g':'–')+'</b>'+l+'</span>').join('')+'</div></div>'+
-   (N.cnt&&N.known<N.cnt?'<p class="note rkn">≈ Berekend met '+N.known+' van '+N.cnt+' ingrediënten. Tik op Bewerken om de andere te koppelen.</p>':'')+
+   (!idee&&N.cnt&&N.known<N.cnt?'<p class="note rkn">≈ Berekend met '+N.known+' van '+N.cnt+' ingrediënten. Tik op Bewerken om de andere te koppelen.</p>':'')+
    (()=>{const hv=haveCtx().any?recHave(r):null;if(!hv||!hv.n)return '';return '<div class="rhave'+(hv.all?' all':'')+'"><span class="hvring" style="--fill:'+(hv.h/hv.n*100).toFixed(0)+'"><b>'+hv.h+'/'+hv.n+'</b></span><span class="tx">'+(hv.all?'Je hebt alle '+hv.n+' ingrediënten in huis':'Je hebt '+hv.h+' van de '+hv.n+' ingrediënten in huis')+'<small>'+(hv.all?'Je kan meteen beginnen.':'Ontbreekt: '+esc(hv.miss.slice(0,4).map(i=>i.name.replace(/\s*\(optioneel\)/,'')).join(', ')+(hv.miss.length>4?' en '+(hv.miss.length-4)+' meer':'')))+'</small></span>'+(hv.all?'':'<button class="btn sm" data-rmiss="'+esc(id)+'">'+I.cart+'Op mijn lijst</button>')+'</div>'})()+
    '<div class="ract"><button class="btn pri" data-rday>'+I.plus+'Op mijn dag</button><button class="btn" data-rshop>'+I.cart+'Op mijn lijst</button></div>'+
    '<div class="rpor"><span><b>Porties</b><small>'+(N.known?'samen '+n0(pp.kcal*P)+' kcal':'')+'</small></span><span class="stepper"><button data-rp="-1" aria-label="Eén portie minder">−</button><b>'+fmtQ(P)+'</b><button data-rp="1" aria-label="Eén portie meer">+</button></span></div>'+
@@ -2979,20 +3107,24 @@ function openRecipe(id,por){
    (steps.length?'<h3 class="rh">Bereiding</h3><ol class="rsteps">'+steps.map(x=>/:$/.test(x)?'<li class="hd">'+esc(x)+'</li>':'<li><span>'+esc(x)+'</span></li>').join('')+'</ol>':'')+
    ((r.tips||[]).length?'<h3 class="rh">Tips</h3><ul class="rtips">'+r.tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
    (r.url?'<a class="srcl" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+I.link+'<span>Origineel recept bekijken<small>'+esc(host||r.url)+'</small></span>'+I.r+'</a>':'')+
-   '<div class="actions"><button class="btn" data-redit>'+I.pen+'Bewerken</button><button class="btn" data-rshare>'+I.up+'Delen</button></div>',
+   (idee?'<a class="srcl" href="'+esc(zoekWeb('recept '+r.name))+'" target="_blank" rel="noopener noreferrer">'+I.link+'<span>Meer versies op het internet<small>zoekt naar dit gerecht</small></span>'+I.r+'</a><div class="actions"><button class="btn" data-isave>'+I.book+'Opslaan in mijn recepten</button><button class="btn" data-iedit>'+I.pen+'Eerst aanpassen</button></div>':
+   '<div class="actions"><button class="btn" data-redit>'+I.pen+'Bewerken</button><button class="btn" data-rshare>'+I.up+'Delen</button></div>'),
    slotName(r.cat)+(N.known?' · '+n0(pp.kcal)+' kcal per portie':''));
   fillFotos($('#sh'));
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.rp){const np=Math.max(1,Math.min(40,P+ +d.rp));if(np!==P){const y=$('#sh').scrollTop;openRecipe(id,np);$('#sh').scrollTop=y}return}
     if('rday' in d){openToDay('r:'+id,1,()=>openRecipe(id,P));return}
     if('rshop' in d){shopRecipe(id,P);return}
-    if(d.rmiss){const r=S.recipes[d.rmiss];if(r){const hv=recHave(r);hv.miss.forEach(i=>shopAdd({text:i.name,pid:i.pid||'',note:r.name,src:'r:'+d.rmiss}));b.innerHTML=I.ok+'Op je lijst';b.disabled=true;toast(nItems(hv.miss.length)+' op je boodschappenlijst')}return}
+    if(d.rmiss){{const hv=recHave(r);hv.miss.forEach(i=>shopAdd({text:i.name,pid:i.pid||'',note:r.name,src:recSrc(id)}));b.innerHTML=I.ok+'Op je lijst';b.disabled=true;toast(nItems(hv.miss.length)+' op je boodschappenlijst')}return}
+    if('isave' in d){const {s,...x}=r,nid='r'+uid();put('recipes',nid,{...x,at:Date.now()});toast(r.name+' staat in je recepten');openRecipe(nid);return}
+    if('iedit' in d){openMealAmount(null,null,{name:r.name,items:recParts(r),slot:r.cat,date:st.date});return}
     if('redit' in d){openRecipeForm(id);return}
     if('rshare' in d){shareRecipe(id,P);return}};
 }
+const recSrc=id=>id!=='idee'?'r:'+id:RECIPES.some(x=>x.name===IDEE.name)?'b:'+IDEE.name:'';
 function shopRecipe(id,P){
-  const r=S.recipes[id];if(!r)return;const f=P/(+r.por||1);let n=0,skip=0;
-  (r.ing||[]).forEach(i=>{if(i.head||i.pid==='-')return;if(ingHave(i,haveCtx())!==false){skip++;return}shopAdd({text:ingPlain(i,f),pid:i.pid||'',note:r.name+' · '+fmtQ(P)+(P===1?' portie':' porties'),src:'r:'+id});n++});
+  const r=recB(id);if(!r)return;const f=P/(+r.por||1);let n=0,skip=0;
+  (r.ing||[]).forEach(i=>{if(i.head||i.pid==='-')return;if(ingHave(i,haveCtx())!==false){skip++;return}shopAdd({text:ingPlain(i,f),pid:i.pid||'',note:r.name+' · '+fmtQ(P)+(P===1?' portie':' porties'),src:recSrc(id)});n++});
   buzz();toast(n?nItems(n).replace('item','ingrediënt').replace('ingrediënts','ingrediënten')+' op je lijst'+(skip?' ('+skip+' al in huis)':''):'Alles staat al in je koelkast','Bekijk',()=>{closeSheet();st.tab='lijst';render();scrollTo(0,0)});
 }
 async function shareRecipe(id,P){
@@ -3006,7 +3138,7 @@ async function shareRecipe(id,P){
 /* ---------- Op je dag zetten (recept, maaltijd of gerecht van je lijst) ---------- */
 function srcInfo(src){
   const i=src.indexOf(':'),t=src.slice(0,i),id=src.slice(i+1);
-  if(t==='r'){const r=S.recipes[id];return r&&{name:r.name,parts:recParts(r),cat:r.cat,rid:id}}
+  if(t==='r'){const r=recB(id);return r&&{name:r.name,parts:recParts(r),cat:r.cat,rid:id==='idee'?null:id}}
   if(t==='m'){const m=S.meals[id];return m&&{name:m.name,parts:m.items,cat:null,mid:id}}
   if(t==='b'){const r=RECIPES.find(x=>x.name===id);return r&&{name:r.name,cat:r.type==='snack'?'t':null,parts:r.ing.map(([pid,g])=>{const p=prod(pid);return p&&{name:p.name,brand:'',pid,g,amt:amtText(p,g),...forG(p,g)}}).filter(Boolean)}}
   return null;
@@ -3093,9 +3225,8 @@ function drawRecipeForm(){
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
     if(q.rc){d.cat=q.rc;$('#rcs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));upd();return}
     if(q.rtg){const i=d.tags.indexOf(q.rtg);if(i>=0)d.tags.splice(i,1);else d.tags.push(q.rtg);b.classList.toggle('sel',i<0);return}
-    if(q.rmap!=null){const line=q.rmap;openPicker('Koppel: '+line,pid=>{d.map[line]=pid;drawRecipeForm()});
-      const n=$('#sh .actions');if(n)n.insertAdjacentHTML('beforeend','<button class="btn" id="pkNeg">Telt niet mee</button><button class="btn" id="pkBack">Terug</button>');
-      $('#pkNeg').onclick=()=>{d.map[line]='-';drawRecipeForm()};$('#pkBack').onclick=()=>drawRecipeForm();return}};
+    if(q.rmap!=null){const line=q.rmap,y=$('#sh').scrollTop,klaar=v=>{if(v)d.map[line]=v;drawRecipeForm();$('#sh').scrollTop=y},i0=parseIng(line,{});
+      openPicker('Koppel: '+line,klaar,null,{eens:true,q:i0?ingBase(i0.name):'',neg:()=>klaar('-'),terug:()=>klaar()});return}};
   $('#rok').onclick=()=>{const name=(d.name||'').trim();if(!name){toast('Geef je recept een naam');$('#rn').focus();return}
     const ing=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(Boolean);const used=new Set(ing.map(i=>i.t)),map={};Object.keys(d.map).forEach(k=>{if(used.has(k))map[k]=d.map[k]});
     const r={name,cat:d.cat,por:Math.max(1,Math.round(num(d.por))||1),time:Math.round(num(d.time))||'',url:(d.url||'').trim(),tags:d.tags,ing,map,
@@ -3285,6 +3416,8 @@ document.addEventListener('click',e=>{
   if(d.trideas){st.tab='ideeen';st.iseg='ideeen';st.mood=d.trideas;st.want=null;render();scrollTo(0,0);return}
   if('rcan' in d){st.rcan=!st.rcan;render();return}
   if(d.sug){addSug(+d.sug);return}
+  if(d.sugopen){const s=sugCache[+d.sugopen];if(s)openVanKaart(document.querySelector('[data-sugopen="'+d.sugopen+'"]').closest('.sug'),()=>openIdee(s));return}
+  if('sugnew' in d){sugN++;sugGezien=[...sugGezien,...sugCache.map(x=>x.name)].slice(-48);const y=scrollY;render();scrollTo(0,y);return}
   if(d.sugshop){const s=sugCache[+d.sugshop];if(s){s.miss.forEach(x=>shopAdd({text:x.name,pid:x.id,note:s.base||s.name}));toast(nItems(s.miss.length)+' op je boodschappenlijst','Bekijk',()=>{st.tab='lijst';render();scrollTo(0,0)})}return}
   if(d.shop){const x=S.shop[d.shop];if(x){const li=t.closest('li');if(!x.done&&li&&!li.classList.contains('tick')&&!REDUCED()){li.classList.add('tick');buzz();setTimeout(()=>t.click(),520);return}put('shop',d.shop,{...x,done:!x.done});shopToFridge(d.shop,x,!x.done);
     if(!x.done&&x.src&&!x.pl&&Object.values(S.shop).filter(y=>y.src===x.src).every(y=>y.done)){const inf=srcInfo(x.src);if(inf)toast('Alles voor '+inf.name+' in je kar. Op je dag zetten?','Op mijn dag',()=>openToDay(x.src))}}return}

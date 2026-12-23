@@ -20,3 +20,21 @@ test('geen vage knoppen', () => {
   assert.deepEqual(fout, []);
 });
 test('uitleg bij een lege opslag: nooit stil leeg beginnen na de verhuis', () => assert.match(store, /if\(verhuisd\)throw e;/));
+
+/* ideeën (v40) */
+const I = new Function(lees('data.js') + lees('ideeen.js') + ';return {CAT,RECIPES,TEMPLATES,kort}')();
+const SAUS = /saus|dressing|room|pesto|tomblok|passata|tzatziki|hummus|mayo|mosterd|teriyaki|kokos|tartaar|cocktail|ketchup|salsa|balsamico|citroen|yoghurt|currypasta|zoetzuur|kruidenkaas|bouillon|jus|olie|boter|satesaus/;
+test('elk idee heeft bestaande producten, stappen en een unieke naam', () => {
+  const ids = new Set(I.CAT.map(c => c.id)); assert.ok(I.RECIPES.length >= 100);
+  assert.equal(new Set(I.RECIPES.map(r => r.name)).size, I.RECIPES.length);
+  for (const r of I.RECIPES) { assert.ok(r.steps.length >= 1, r.name); for (const [id, g] of r.ing) assert.ok(ids.has(id) && g > 0, r.name + ': ' + id); }
+  for (const t of I.TEMPLATES) for (const [o] of t.vak) for (const id of o.split(' ')) assert.ok(ids.has(id), t.t + ': ' + id);
+});
+test('geen droge pasta, rijst of frietjes: er hoort saus of iets smeuïgs bij', () => {
+  const droog = I.RECIPES.filter(r => r.ing.some(([id]) => /^(pasta|pastawit|rijst|rijstwit|noedels|frieten|gnocchi)$/.test(id)) && !SAUS.test(r.name.toLowerCase() + ' ' + r.ing.map(x => x[0]).join(' ') + ' ' + r.extra.join(' ') + ' ' + r.steps.join(' ')));
+  assert.deepEqual(droog.map(r => r.name), []);
+});
+test('zaadjes worden nooit minder waard dan vroeger', () => {
+  const z = new Function('return ' + /const ZA=(\{.*?\});/.exec(app)[1])();
+  assert.ok(z.mom >= 2 && z.dag >= 4 && z.eiwit >= 4 && z.water >= 3 && z.reeks <= 3 && z.reeksB >= 10 && z.week >= 25);
+});

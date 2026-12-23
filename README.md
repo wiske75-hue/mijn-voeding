@@ -49,12 +49,12 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Voortgangsring met fijne streepjes, een gloeiend uiteinde en een kroon voor eiwit, koolhydraten en vet.
 - Recepten zonder foto krijgen een getekend gerechtje (kom, bord, wrap, soep, pannetje…) in de kleuren van de ingrediënten. Lang indrukken op een receptkaart toont een voorbeeld zonder te openen.
 - Speels: je maatje springt op als je iets invult en krijgt sterretjes bij je eiwitdoel. Mijlpalen (7 en 30 dagen ingevuld, 10 keer eiwit, 25 keer water, 5 recepten geproefd) geven een uniek spulletje en een kleine viering. Seizoensspulletjes zoals een kerstmuts of strohoed.
-- Weekuitdaging: kies elke week één uit drie (bv. drie keer vis). Gelukt = 15 zaadjes, niet gelukt = niets aan de hand.
+- Weekuitdaging: kies elke week één uit drie (bv. drie keer vis). Gelukt = 25 zaadjes, niet gelukt = niets aan de hand.
 - Waterplantje dat groeit met elk glas, bloembak en plakboek met dagkaartjes op Voortgang, proefboekje bij Recepten.
 - Wat eten we?: swipe door ideeën die passen bij wat je nog over hebt (de app onthoudt wat je lekker vindt), Verras me met drie rollen, Maak mijn dag af (precies passende combinatie) en een weekmenu met dobbelsteen. Filters Alles in huis, Klaar in 15 min en Kliekjes van gisteren. Elk idee toont hoe het je dag aanvult.
 - Een maaltijd of suggestie op je dag kan je altijd nog aanpassen: tik erop en maak per ingrediënt meer of minder, laat iets weg, doe er iets bij of wijzig het aantal porties. Bij een suggestie kan dat ook meteen met "Eerst aanpassen".
 - Details: getallen tellen zacht op, zacht trillen (uit te zetten bij Instellingen), veerkrachtige knoppen, een begroeting, een scherm dat meekleurt met het uur en seizoensvlokjes. Alles staat stil bij "minder beweging".
-- Mijn Maatje: bovenaan Vandaag zit je maatje met een diertje in een keukenhoekje. Ze reageren altijd vriendelijk: 's ochtends koffie, na een glas water drinkt je diertje mee, bij je eiwitdoel pruttelt er een pannetje, na 20 uur thee en een lampje. Door het raam zie je het seizoen. Tik erop om kleren, accessoires, huisdiertjes en spulletjes voor je kamertje te passen en vrij te spelen met zaadjes, of om je maatje er anders te laten uitzien. Zaadjes verdien je met invullen (ongeveer 8 tot 12 per dag) en je kan ze nooit kwijtraken. Liever geen tafereeltje? Zet het uit in het venster; dan blijft er een klein knopje.
+- Mijn Maatje: bovenaan Vandaag zit je maatje met een diertje in een keukenhoekje. Ze reageren altijd vriendelijk: 's ochtends koffie, na een glas water drinkt je diertje mee, bij je eiwitdoel pruttelt er een pannetje, na 20 uur thee en een lampje. Door het raam zie je het seizoen. Tik erop om kleren, accessoires, huisdiertjes en spulletjes voor je kamertje te passen en vrij te spelen met zaadjes, of om je maatje er anders te laten uitzien. Zaadjes verdien je met invullen (ongeveer 15 tot 21 per dag) en je kan ze nooit kwijtraken. Liever geen tafereeltje? Zet het uit in het venster; dan blijft er een klein knopje.
 - Kleuren kiezen: tik in Mijn Maatje op een kledingstuk, accessoire, huisdiertje of spulletje en kies meteen daaronder een kleur, en vaak ook een patroon (streepjes, stippen, ruitjes; bij diertjes gestreept of gevlekt). Wisselen is altijd gratis. Bij Uiterlijk kan je ook rood haar en sproetjes kiezen.
 - Voor je diertje: halsbandje, belletje, strikje, bloemetje, sjaaltje, feestmutsje en kroontje, elk in je eigen kleur.
 
@@ -94,7 +94,8 @@ De app opent vanaf je toestel en haalt een nieuwe versie op de achtergrond op. D
 | Bestand | Wat erin staat |
 |---|---|
 | `index.html`, `style.css`, `fonts/` | De pagina, het uiterlijk (pruim, zacht roze en koraal) en het lettertype Manrope |
-| `data.js` | Standaardproducten, recepten en vaste instellingen |
+| `data.js` | Standaardproducten en vaste instellingen |
+| `ideeen.js` | Maaltijdideeën: 114 gerechten met stappen, sjablonen voor wat je in huis hebt, sauzen |
 | `store.js` | Bewaren op het toestel en synchroniseren met Supabase |
 | `app.js` | Alle schermen en knoppen |
 | `gerechten.js` | De getekende gerechten bij recepten zonder foto |

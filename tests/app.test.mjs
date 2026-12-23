@@ -96,3 +96,13 @@ test('opent zonder internet, en vraagt het bij een nieuwe versie', { skip }, asy
 test('de vijf tabbladen openen zonder fouten', { skip }, async () => {
   const c = await nieuw(), p = await open(c); for (const t of ['week', 'ideeen', 'lijst', 'voortgang', 'dag']) { await p.click(`nav [data-tab=${t}]`); await p.waitForTimeout(80); assert.ok(await p.evaluate(() => document.querySelector('#view').textContent.length > 40), t); } assert.deepEqual(p.fouten, []); await c.close();
 });
+
+test('nieuw product: kladje overleeft sluiten en is weg na opslaan', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c); await p.evaluate(() => put('settings', 'main', { ...(S.settings.main || {}), tourDone: true }));
+  const naarForm = async () => { await p.evaluate(() => { document.querySelector('nav [data-tab=ideeen]').click(); }); await p.click('[data-iseg=ideeen]'); await p.locator('[data-fridgeopen]').first().click(); await p.fill('#kq', 'zzkoek'); await p.click('[data-knew]'); };
+  await naarForm(); assert.equal(await p.inputValue('#pn'), 'zzkoek'); await p.fill('#pk', '450'); await p.reload(); await p.waitForFunction(() => geladen);
+  await naarForm(); assert.equal(await p.inputValue('#pk'), '450'); await p.click('#ok'); await p.waitForFunction(() => !localStorage.getItem('mijnvoeding:productklad'));
+  /* zoeken in de koelkast vindt het en haalt het eruit */
+  await p.fill('#kq', 'zzkoek'); await p.click('[data-unf]'); assert.equal(await p.evaluate(() => Object.keys(S.fridge).length), 0); await p.waitForSelector('[data-inf]');
+  assert.deepEqual(p.fouten, []); await c.close();
+});
