@@ -14,7 +14,7 @@ Bij elke aanpassing controleren we minstens:
 - **Cijfers:** vergelijkbare cijfers met even brede cijfertekens; getallen en datums in Belgisch-Nederlandse notatie.
 - **Tekst:** koppen evenwichtig over regels verdeeld; lange namen breken netjes af; het "…"-teken in plaats van "...".
 - **Optisch centreren:** pijltjes (‹ › ⌄) staan een fractie verschoven naar hun punt, zodat ze er gecentreerd uitzien.
-- **Kleurfamilies:** tinten van één kleur delen dezelfde kleurtoon (OKLCH): groen 127°, blauw 244°, terracotta 51°, goud 77°, lichte neutrale tinten 82°, donkere 135°.
+- **Kleurfamilies:** tinten van één kleur delen dezelfde kleurtoon (OKLCH): groen 135°, blauw 244°, bietenrood 5°, goud 85°, neutrale tinten 140° (v48).
 - **Kleur:** licht en donker thema, kleur van de browserbalk past bij de achtergrond, status nooit enkel met kleur.
 - **Titel:** de titel van het venster toont het huidige scherm.
 - **Veilige zones:** rekening houden met de inkeping en de balk onderaan het scherm.
@@ -142,7 +142,7 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill). Vooral bedoeld voo
 - Knoppen zeggen wat ze doen ("Portie opslaan", "Recept verwijderen", "Niet meer herhalen").
 - Foutmeldingen zeggen wat je kan doen.
 - Tekeningen tonen het echte onderwerp: het afgewerkte gerecht.
-- **Bewust niet:** de crèmekleur en de sierletter vervangen. Die horen bij de gekozen gezellige stijl.
+- De crèmekleur, terracotta en de sierletter zijn in v48 vervangen op vraag van de gebruiker.
 
 ## 20 ontwerpbegrippen (v37)
 
@@ -207,3 +207,10 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Dagtotaal van een bewaarde dag:** `dayTot(k)`, niet `tot(dayItems(k))`.
 - **Tekeningen en lange lijsten** worden pas getekend als ze in beeld komen (`content-visibility`). Geef ze altijd een vaste maat, zodat niets verspringt.
 - **Stijl aanpassen?** Wijzig de bestaande regel in `style.css` in plaats van dezelfde regel onderaan nog eens te schrijven.
+
+## Rust (v48)
+
+- **Kleur:** porselein als achtergrond, tuingroen voor alles wat je kiest of doet, bietenrood (`--acc`) enkel voor "erboven" en wat aandacht vraagt. De tekeningen van eten en het Maatje brengen de rest van de kleur. Geen kleurverlopen achter schermen of kaarten.
+- **Letter:** alles in Manrope. Maten: 12, 13, 15, 20 en 28 px (`--t-xs` tot `--t-xl`); 16 px enkel in invulvelden, de onderbalk mag kleiner. Diktes 600 en 700, titels 700. Geen hoofdletterlabels.
+- **Witruimte:** enkel 2, 4, 8, 12, 16, 24 en 32 px. **Hoeken:** 8, 12, 16, 24 px of helemaal rond.
+- **Aanwijzen:** alle hover-regels staan samen in één blok "rust" onderaan `style.css`, enkel voor muis of pen: een kleine tintverschuiving of iets diepere schaduw, 160 ms. Op een telefoon doet het indrukken dat werk.
