@@ -81,6 +81,17 @@ De eerste keer dat je scant, vraagt de app of hij de camera mag gebruiken: kies 
 4. Ga naar **Authentication → URL Configuration** en zet je app-adres uit stap 1 bij **Site URL**.
 5. Open in de app **Meer → Synchroniseren en back-up**. Plak de URL en de sleutel, tik op **Koppelen**, en daarna op **Account aanmaken**. Bevestig je e-mailadres via de mail die je krijgt.
 6. Doe op je andere toestel hetzelfde, maar tik daar op **Inloggen** met hetzelfde e-mailadres en wachtwoord.
+7. **Belangrijk:** heb je je account, ga dan in Supabase naar **Authentication → Sign In / Providers** en zet **Allow new users to sign up** uit. Dan kan niemand anders nog een account maken in jouw project.
+
+Had je dit al ingesteld voor versie 43? Voer de code uit stap 2 dan één keer opnieuw uit. Je gegevens blijven staan; enkel het slot op de tabel wordt strenger.
+
+### Veiligheid
+
+- In de code staat geen enkele sleutel. De publieke sleutel vul je zelf in en die blijft op je toestel. Een geheime sleutel weigert de app.
+- De database geeft elke gebruiker enkel de eigen rijen (row level security). Wie niet ingelogd is, krijgt niets.
+- Log je op een gedeeld toestel uit, kies dan **Uitloggen en toestel leegmaken**.
+- Back-ups en gegevens van de server worden nagekeken voor ze in de app komen (`schoon` in `store.js`).
+- Zonder synchronisatie staat alles alleen op je toestel. Een back-upbestand is niet versleuteld: deel het niet.
 
 ## Een nieuwe versie
 

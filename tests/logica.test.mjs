@@ -38,3 +38,17 @@ test('zaadjes worden nooit minder waard dan vroeger', () => {
   const z = new Function('return ' + /const ZA=(\{.*?\});/.exec(app)[1])();
   assert.ok(z.mom >= 2 && z.dag >= 4 && z.eiwit >= 4 && z.water >= 3 && z.reeks <= 3 && z.reeksB >= 10 && z.week >= 25);
 });
+
+/* beveiliging (v43) */
+test('geen sleutels of wachtwoorden in de code', () => {
+  const re = /eyJ[\w-]{20,}\.[\w-]{10,}|sb_(secret|publishable)_[\w-]{10,}|sk-[\w-]{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|github_pat_|-----BEGIN|[a-z0-9]{20}\.supabase\.co/;
+  for (const f of ['app.js', 'store.js', 'data.js', 'ideeen.js', 'gerechten.js', 'sw.js', 'index.html', 'README.md', 'supabase.sql']) assert.doesNotMatch(lees(f), re, f);
+});
+test('de databasecode in de app is dezelfde als supabase.sql', () => {
+  assert.equal(/const SQL=`([\s\S]*?)`;/.exec(store)[1].trim(), lees('supabase.sql').trim());
+  assert.match(store, /enable row level security/); assert.match(store, /revoke all on public\.docs from public, anon/);
+});
+test('streng beleid: enkel eigen scripts, geen code in de html', () => {
+  assert.match(html, /Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval';/);
+  assert.doesNotMatch(app + html, /\son(click|change|input|error|load|submit)=\\?["']/); assert.doesNotMatch(app + store, /\beval\(|new Function\(|document\.write/);
+});

@@ -86,7 +86,7 @@ addEventListener('pagehide',()=>{if(geladen)saveNow().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(geladen&&document.visibilityState==='hidden')saveNow().catch(()=>{})});
 /* de app staat twee keer open: wijzigingen van het andere venster overnemen */
 const kanaal='BroadcastChannel' in window?new BroadcastChannel('mijnvoeding'):null;
-if(kanaal)kanaal.onmessage=async e=>{if(!geladen||opslag!=='idb'||!Array.isArray(e.data))return;
+if(kanaal)kanaal.onmessage=async e=>{if(e.data==='gewist'){geladen=false;location.reload();return}if(!geladen||opslag!=='idb'||!Array.isArray(e.data))return;
   try{const rij=await Promise.all(e.data.filter(([k])=>S[k]).map(([k,id])=>dbTx(['docs'],'readonly',t=>t.objectStore('docs').get([k,id]))));let n=0;e.data.forEach(([k,id])=>{if(S[k])qAdd(k,id)});
     rij.forEach(d=>{if(d&&(d.m||d.t)>tijdVan(d.kind,d.id)){neemOver(d.kind,d.id,d.data,d.m,d.t);n++}});if(n)onChange()}catch(x){}};
 /* kopie van vóór het terugzetten van een back-up */
@@ -100,8 +100,59 @@ const Voor={er:false,
 function put(kind,id,data){S[kind][id]=data;M[kind][id]=Math.max(Date.now(),tijdVan(kind,id)+1);delete T[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
 function del(kind,id){if(!(id in S[kind]))return true;const t=Math.max(Date.now(),tijdVan(kind,id)+1);delete S[kind][id];T[kind][id]=t;delete M[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
 
+/* ---------- Controle van alles wat van buiten komt (back-up, synchronisatie) ----------
+   Een bestand of antwoord van een server kan beschadigd of vervalst zijn. Daarom: enkel bekende soorten, veilige sleutels,
+   getallen die echt getallen zijn, en tekst enkel in de velden die de app overal met esc() toont. */
+const NIETKEY=new Set(['__proto__','constructor','prototype']);
+const TEKST=new Set(['name','brand','amt','t','n','text','note','naam','steps','tools','tips','tags','nm','notice','good','bad','quiz','map','taste']);
+const GETAL=new Set(['kcal','p','c','f','vz','g','q','x','ml','at','w']);
+const VRIJEKEY=new Set(['map','taste','quiz']);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const getalOf=(v,anders)=>{const n=typeof v==='number'?v:typeof v==='string'&&/^\s*-?\d+([.,]\d+)?\s*$/.test(v)?+v.replace(',','.'):NaN;return Number.isFinite(n)&&Math.abs(n)<1e14?n:anders};
+const kaal=(v,max)=>String(v).slice(0,max||300).replace(/[<>"`]/g,'');
+const webURL=v=>{try{const u=new URL(String(v).trim());return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?String(v).trim().slice(0,2000):''}catch(e){return ''}};
+const okId=(k,id)=>typeof id==='string'&&id.length>0&&id.length<=200&&!NIETKEY.has(id)&&!/[<>"'`&\\\u0000-\u001f]/.test(id)&&(!/^(days|body|reviews|cycle)$/.test(k)||/^\d{4}-\d\d-\d\d$/.test(id));
+function was(v,k,vrij,d,num){
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number')return Number.isFinite(v)?v:0;
+  if(typeof v==='string')return vrij?v.slice(0,20000):kaal(v);
+  if(d>8||typeof v!=='object')return null;
+  if(Array.isArray(v))return v.slice(0,5000).map(x=>was(x,k,vrij,d+1,num));
+  const o={};Object.keys(v).slice(0,5000).forEach(q=>{if(NIETKEY.has(q)||q.length>500||(!VRIJEKEY.has(k)&&/[<>"`]/.test(q)))return;
+    if(num&&GETAL.has(q)&&typeof v[q]==='string'){const n=getalOf(v[q]);if(n!==undefined)o[q]=n;return}
+    o[q]=was(v[q],q,TEKST.has(q)||(vrij&&VRIJEKEY.has(k)),d+1,num)});return o}
+const VOED=['kcal','p','c','f','vz'],objs=a=>Array.isArray(a)?a.filter(isObj):[],strs=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'||typeof x==='number').map(String):[];
+const SLOTOK=['o','l','d','t'];
+function wasItem(i){const o={...i,name:String(i.name??'').slice(0,300)||'Zonder naam'};if('amt' in o)o.amt=String(o.amt??'');if('brand' in o)o.brand=String(o.brand??'');VOED.forEach(k=>{o[k]=getalOf(o[k],0)});
+  if('slot' in o&&!SLOTOK.includes(o.slot))o.slot='o';if('parts' in o)o.parts=objs(o.parts).map(wasItem);if('u' in o&&o.u!=='g'&&!(Number.isInteger(+o.u)&&+o.u>=0))o.u='g';return o}
+/* geeft de veilige versie terug, of null als het onbruikbaar is */
+function schoon(kind,id,data){
+  if(!KINDS.includes(kind)||!okId(kind,id)||!isObj(data))return null;
+  const o=was(data,'',false,0,!/^(settings|reviews|cycle)$/.test(kind));
+  if(kind==='days'){o.items=objs(o.items).map(i=>({...wasItem(i),slot:SLOTOK.includes(i.slot)?i.slot:'o'}));if('water' in o)o.water=objs(o.water).map(x=>({...x,ml:getalOf(x.ml,0)})).filter(x=>x.ml>0)}
+  else if(kind==='meals'){o.name=String(o.name||'Maaltijd');o.items=objs(o.items).map(wasItem)}
+  else if(kind==='products'){
+    const vast=typeof CAT!=='undefined'&&CAT.some(c=>c.id===id);if(!vast&&!o.name)o.name='Product';
+    if('name' in o)o.name=String(o.name);VOED.forEach(k=>{if(k in o||!vast)o[k]=getalOf(o[k],0)});['brand','code','cat'].forEach(k=>{if(k in o)o[k]=String(o[k]??'')});if('tags' in o)o.tags=strs(o.tags);
+    if('por' in o){o.por=objs(o.por).map(x=>({...x,n:String(x.n??'portie'),g:getalOf(x.g,0)})).filter(x=>x.g>0);if(!o.por.length)delete o.por}}
+  else if(kind==='recipes'){o.name=String(o.name||'Recept');['tools','steps','tips','tags'].forEach(k=>{if(k in o)o[k]=strs(o[k])});
+    o.ing=objs(o.ing).map(i=>({...i,t:String(i.t??i.name??''),name:String(i.name??i.t??''),...('pid' in i?{pid:String(i.pid??'')}:{})}));
+    o.url=data.url?webURL(data.url):'';o.img=data.img?webURL(data.img):'';if(!SLOTOK.includes(o.cat))o.cat='d';o.por=Math.max(1,Math.min(100,getalOf(o.por,1)));o.time=getalOf(o.time,'');if('map' in o&&!isObj(o.map))o.map={}}
+  else if(kind==='shop'){if(!o.text)return null;o.text=String(o.text);if('q' in o)o.q=Math.max(1,getalOf(o.q,1));['note','src','pid','cat'].forEach(k=>{if(k in o)o[k]=String(o[k]??'')});if(typeof data.src==='string'&&!/[<>]/.test(data.src))o.src=data.src.slice(0,300)}
+  else if(kind==='reviews'){if(!isObj(o.avg)||!isObj(o.goal)||o.mon!==id)return null;['notice','good','bad'].forEach(k=>{o[k]=strs(o[k])});o.kcalDays=(Array.isArray(o.kcalDays)?o.kcalDays:[]).slice(0,7).map(x=>getalOf(x,0));o.body=objs(o.body)}
+  else if(kind==='body')Object.keys(o).forEach(k=>{const n=getalOf(o[k]);if(n===undefined)delete o[k];else o[k]=n});
+  else if(kind==='settings'&&id==='main'&&typeof DEF!=='undefined'){if('recur' in o)o.recur=objs(o.recur);Object.keys(DEF).forEach(k=>{if(!(k in o)||DEF[k]==null)return;const soort=v=>Array.isArray(v)?'lijst':typeof v;
+    if(typeof DEF[k]==='number'){const n=getalOf(o[k]);if(n===undefined)delete o[k];else o[k]=n}else if(o[k]!=null&&soort(DEF[k])!==soort(o[k]))delete o[k]})}
+  return o}
+
 /* ---------- Synchronisatie met Supabase (optioneel) ---------- */
-const SQL=`create table if not exists public.docs (
+/* de geheime sleutel van een project mag nooit in een app: die negeert alle toegangsregels */
+function sleutelFout(k){k=String(k||'').trim();if(/^sb_secret_/i.test(k))return 'geheim';if(/^sb_publishable_[\w-]{10,}$/.test(k))return '';
+  if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k))try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'?'':'geheim'}catch(e){}return 'vorm'}
+const projectURL=u=>{try{const x=new URL(String(u).trim());return x.protocol==='https:'&&!x.username&&!x.password?x.origin:''}catch(e){return ''}};
+const LEIG='mijnvoeding:eigenaar';   // van welk account zijn de gegevens op dit toestel
+const SQL=`-- Mijn voeding: opslag voor synchronisatie. Je mag deze code gerust opnieuw uitvoeren; je gegevens blijven staan.
+create table if not exists public.docs (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   kind text not null,
   id text not null,
@@ -110,29 +161,64 @@ const SQL=`create table if not exists public.docs (
   updated_at timestamptz not null default now(),
   primary key (user_id, kind, id)
 );
+create index if not exists docs_user_updated on public.docs (user_id, updated_at);
+
+-- Slot op de tabel: zonder regel hieronder kan niemand iets lezen of wijzigen.
 alter table public.docs enable row level security;
-create policy "eigen data lezen" on public.docs for select using (auth.uid() = user_id);
-create policy "eigen data toevoegen" on public.docs for insert with check (auth.uid() = user_id);
-create policy "eigen data wijzigen" on public.docs for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "eigen data verwijderen" on public.docs for delete using (auth.uid() = user_id);
-create index if not exists docs_user_updated on public.docs (user_id, updated_at);`;
+alter table public.docs force row level security;
+
+-- Oude regels weg, zodat er geen te ruime regel kan achterblijven.
+do $$ declare r record; begin
+  for r in select policyname from pg_policies where schemaname = 'public' and tablename = 'docs' loop
+    execute format('drop policy %I on public.docs', r.policyname);
+  end loop;
+end $$;
+
+-- Wie niet ingelogd is, mag niets. Wie ingelogd is, enkel lezen, toevoegen, wijzigen en verwijderen.
+revoke all on public.docs from public, anon, authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+
+-- Je ziet en wijzigt enkel je eigen rijen.
+create policy "eigen data lezen" on public.docs for select to authenticated using ((select auth.uid()) = user_id);
+create policy "eigen data toevoegen" on public.docs for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "eigen data wijzigen" on public.docs for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "eigen data verwijderen" on public.docs for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Enkel wat de app kent, en niets dat onredelijk groot is.
+alter table public.docs drop constraint if exists docs_geldig;
+alter table public.docs add constraint docs_geldig check (
+  kind in ('days','products','meals','fridge','settings','shop','body','reviews','cycle','recipes')
+  and length(id) between 1 and 200
+  and (data is null or (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 1000000))
+) not valid;`;
 
 const Sync={
-  cfg:null,sb:null,user:null,busy:false,last:null,err:'',t:null,
+  cfg:null,sb:null,user:null,ander:false,busy:false,last:null,err:'',t:null,
   load(){try{this.cfg=JSON.parse(localStorage.getItem(LC)||'null')}catch(e){this.cfg=null}},
   save(){try{localStorage.setItem(LC,JSON.stringify(this.cfg))}catch(e){}},
   async lib(){if(window.supabase)return window.supabase;await loadScript('vendor/supabase.js');return window.supabase},
+  /* gegevens van een ander account op dit toestel: eerst vragen, nooit vanzelf mengen */
+  wie(){return this.user&&this.cfg?this.cfg.url+'|'+this.user.id:''},
+  kijkEigenaar(){let e=null;try{e=localStorage.getItem(LEIG)}catch(x){}const w=this.wie();this.ander=!!(w&&e&&e!==w);if(w&&!e)this.neemEigenaar();return !this.ander},
+  neemEigenaar(){try{localStorage.setItem(LEIG,this.wie())}catch(x){}this.ander=false},
+  async meenemen(){this.neemEigenaar();this.cfg.pulled=null;this.save();this.allesInRij();await this.now()},
+  allesInRij(){queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});wachtrijVuil=true},
   async init(){
     this.load();if(!this.cfg||!this.cfg.url||!this.cfg.key)return;
-    try{const L=await this.lib();this.sb=L.createClient(this.cfg.url,this.cfg.key,{auth:{persistSession:true,storageKey:'mijnvoeding:auth',detectSessionInUrl:true}});
+    if(sleutelFout(this.cfg.key)==='geheim'){this.forget();toast('Je koppeling gebruikte een geheime sleutel. Die heb ik van dit toestel gewist. Koppel opnieuw met de publieke sleutel en maak in Supabase een nieuwe geheime sleutel.');return}
+    if(!projectURL(this.cfg.url)){this.err='De Project URL klopt niet';setStatus();return}
+    try{const L=await this.lib();this.sb=L.createClient(this.cfg.url,this.cfg.key,{auth:{persistSession:true,storageKey:'mijnvoeding:auth',detectSessionInUrl:false}});
+      /* een link kan je nooit in het account van iemand anders inloggen; tokens in het adres worden gewist */
+      if(/access_token=|refresh_token=|[?&]code=/.test(location.hash+location.search))history.replaceState(null,'',location.pathname);
       const {data}=await this.sb.auth.getSession();this.user=data.session?data.session.user:null;
-      this.sb.auth.onAuthStateChange((ev,ses)=>{this.user=ses?ses.user:null;setStatus();if(this.user)this.now()});
-      setStatus();if(this.user)this.now();
+      this.sb.auth.onAuthStateChange((ev,ses)=>{this.user=ses?ses.user:null;this.kijkEigenaar();setStatus();if(this.user)setTimeout(()=>this.now(),0)});
+      this.kijkEigenaar();setStatus();if(this.user)this.now();
     }catch(e){this.err='Verbinden lukte niet: '+nlErr(e);setStatus()}
   },
   soon(){if(!this.user)return;clearTimeout(this.t);this.t=setTimeout(()=>this.now(),1500)},
   async now(){
-    if(!this.sb||!this.user||this.busy)return;
+    if(!this.sb||!this.user||this.busy||!this.kijkEigenaar())return;
+    const uid=this.user.id;
     if(!navigator.onLine){this.err='Offline: wordt later gesynchroniseerd';setStatus();return}
     this.busy=true;setStatus();
     try{
@@ -140,17 +226,19 @@ const Sync={
       const seen=new Set(),rows=[],verstuurd=new Map();
       for(const [k,id] of queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);
         const deleted=!(id in S[k]);const t=deleted?(T[k][id]||Date.now()):(M[k][id]||Date.now());
-        verstuurd.set(key,tijdVan(k,id));rows.push({user_id:this.user.id,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
+        verstuurd.set(key,tijdVan(k,id));rows.push({user_id:uid,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
       for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
       /* wat intussen opnieuw gewijzigd is, blijft in de rij */
       queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;
       // 2. wijzigingen van andere toestellen ophalen
       const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
       for(;;){
-        const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at').gt('updated_at',since).order('updated_at').range(from,from+999);
+        const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at').eq('user_id',uid).gt('updated_at',since).order('updated_at').range(from,from+999);
         if(error)throw error;
-        for(const r of data){if(!S[r.kind])continue;const rt=Date.parse(r.updated_at);const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
-          if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=r.data;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
+        if(!this.user||this.user.id!==uid)throw new Error('session missing');
+        for(const r of data){if(!KINDS.includes(r.kind)||!okId(r.kind,r.id))continue;const rt=Date.parse(r.updated_at);if(!Number.isFinite(rt))continue;
+          const nw=r.deleted?null:schoon(r.kind,r.id,r.data);if(!r.deleted&&!nw){if(r.updated_at>max)max=r.updated_at;continue}const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
+          if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=nw;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
           if(r.updated_at>max)max=r.updated_at}
         if(data.length<1000)break;from+=1000}
       await allesBewaard();this.cfg.pulled=max;this.save();this.err='';this.last=new Date();
@@ -160,15 +248,15 @@ const Sync={
   },
   async signIn(email,pw){const {error}=await this.sb.auth.signInWithPassword({email,password:pw});if(error)throw error},
   async signUp(email,pw){const {data,error}=await this.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;return data},
-  async signOut(){await this.sb.auth.signOut();this.user=null;setStatus()},
-  async connect(url,key){this.cfg={url:url.trim().replace(/\/$/,''),key:key.trim(),pulled:null};this.save();
+  async signOut(){try{await this.sb.auth.signOut({scope:'local'})}catch(e){}this.user=null;this.ander=false;setStatus()},
+  async connect(url,key){this.cfg={url:projectURL(url),key:key.trim(),pulled:null};this.save();
     /* alles wat al op dit toestel staat, gaat mee bij de eerste synchronisatie */
-    queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});wachtrijVuil=true;await saveNow().catch(()=>{});this.sb=null;this.user=null;await this.init()},
-  forget(){this.cfg=null;queue=[];qIdx=new Set();wachtrijVuil=true;saveNow().catch(()=>{});try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
+    this.allesInRij();await saveNow().catch(()=>{});this.sb=null;this.user=null;await this.init()},
+  forget(){try{localStorage.removeItem('mijnvoeding:auth')}catch(e){}this.ander=false;this.cfg=null;queue=[];qIdx=new Set();wachtrijVuil=true;saveNow().catch(()=>{});try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
 };
 function setStatus(){
   const el=document.getElementById('status');if(!el)return;
-  el.textContent=!Sync.cfg?'Bewaard op dit toestel':!Sync.user?'Niet ingelogd: alleen op dit toestel':Sync.busy?'Synchroniseren…':Sync.err?Sync.err:'Gesynchroniseerd';
+  el.textContent=!Sync.cfg?'Bewaard op dit toestel':Sync.ander?'Ander account: niet gesynchroniseerd':!Sync.user?'Niet ingelogd: alleen op dit toestel':Sync.busy?'Synchroniseren…':Sync.err?Sync.err:'Gesynchroniseerd';
   /* rustig als alles gewoon lokaal staat; enkel tonen als er iets te melden valt */
   el.hidden=!Sync.cfg;
 }

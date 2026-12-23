@@ -173,6 +173,7 @@ function sheet(title,html,sub){
   if(onClose){const f=onClose;onClose=null;f()}
   $('#sh').onclick=null;
   $('#sh').innerHTML='<button class="handle" data-close aria-label="Venster sluiten"></button><div class="sh-h"><h3>'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h3><button class="icon-btn" data-close aria-label="Sluiten">'+I.x+'</button></div>'+html;
+  $('#sh').querySelectorAll('input:not([type=file]),textarea').forEach(x=>{if(x.maxLength<0)x.maxLength=x.tagName==='TEXTAREA'?30000:x.type==='url'?2000:x.inputMode==='decimal'||x.inputMode==='numeric'?16:200});
   if(closingA){closingA.onfinish=null;closingA.cancel();closingA=null;dlg.style.transform=''}
   if(!dlg.open)dlg.showModal();$('#sh').scrollTop=0;
 }
@@ -215,7 +216,7 @@ const drEnd=e=>{if(!dr||(e&&e.pointerId!==dr.id))return;const d=dr;dr=null;if(!d
   if(go){closeSheet()}else{dlg.style.transform='';setTimeout(()=>{if(!dr)dlg.style.transition=''},520)}};
 dlg.addEventListener('pointerup',drEnd);dlg.addEventListener('pointercancel',drEnd);
 const slotSel=(id,v)=>'<select id="'+id+'">'+SLOTS.map(([s,n])=>'<option value="'+s+'"'+(s===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
-const momentSel=(id,v)=>'<details class="more"><summary><span>Moment: <b>'+slotName(v)+'</b></span><small>wijzigen</small><i class="chev">'+I.down+'</i></summary>'+slotSel(id,v).replace('<select','<select onchange="this.closest(\'details\').querySelector(\'b\').textContent=this.selectedOptions[0].text"')+'</details>';
+const momentSel=(id,v)=>'<details class="more"><summary><span>Moment: <b>'+slotName(v)+'</b></span><small>wijzigen</small><i class="chev">'+I.down+'</i></summary>'+slotSel(id,v).replace('<select','<select data-momentsel')+'</details>';
 const catSel=(id,v)=>'<select id="'+id+'">'+CATS.map(([c,n])=>'<option value="'+c+'"'+(c===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
 
 /* ---------- Render ---------- */
@@ -711,11 +712,11 @@ function offCat(tags){tags=tags||[];const m=[['fruit',['en:fruits','en:fresh-fru
   for(const [c,l] of m)if(l.some(x=>tags.includes(x)))return c;return 'overig'}
 function offToProd(p,code){
   if(!p)return null;const n=p.nutriments||{};let kcal=n['energy-kcal_100g'];
-  if(kcal==null&&n.energy_100g!=null)kcal=n.energy_100g/4.184;if(kcal==null)return null;
-  const name=(p.product_name_nl||p.product_name_fr||p.product_name||'').trim();if(!name)return null;
+  if(kcal==null&&n.energy_100g!=null)kcal=n.energy_100g/4.184;if(kcal==null)return null;const per=(x,m)=>{x=r1(x);return x>=0&&x<=m?x:0};
+  const name=String(p.product_name_nl||p.product_name_fr||p.product_name||'').trim().slice(0,200);if(!name)return null;
   const sq=+p.serving_quantity,por=sq>0&&sq<2000?[{n:'1 portie',g:sq},{n:'100 g',g:100}]:[{n:'100 g',g:100}];
   const tags=[];const ct=p.categories_tags||[];if(ct.some(x=>/dair|chees|yogurt|milk/.test(x)))tags.push('lact');if(ct.some(x=>/meat|poultr|ham/.test(x)))tags.push('vlees');if(ct.some(x=>/fish|seafood/.test(x)))tags.push('vis');
-  return {name,brand:String(p.brands||'').split(',')[0].trim(),kcal:r1(kcal),p:r1(n.proteins_100g),c:r1(n.carbohydrates_100g),f:r1(n.fat_100g),vz:r1(n.fiber_100g),por,code:String(code||''),src:'off',cat:offCat(ct),tags};
+  return {name,brand:String(p.brands||'').split(',')[0].trim(),kcal:per(kcal,950),p:per(n.proteins_100g,100),c:per(n.carbohydrates_100g,100),f:per(n.fat_100g,100),vz:per(n.fiber_100g,100),por,code:/^\d{6,14}$/.test(code)?String(code):'',src:'off',cat:offCat(ct),tags};
 }
 function saveOff(p){const id=p.code?'off'+p.code:'u'+uid();if(!S.products[id])put('products',id,p);return id}
 function lastAmount(pid){const u=usage().last['p:'+pid];return u&&u.u!=null?{u:u.u,q:u.q}:u&&u.g?{u:'g',q:u.g}:null}
@@ -861,7 +862,7 @@ function openQuick(entry){
    momentSel('slotSel',e?e.slot:(addCtx?addCtx.slot:defSlot()))+
    '<div class="actions"><button class="btn pri" id="ok">'+(e?'Opslaan':'Toevoegen')+'</button>'+(e?'<button class="btn" id="cpy">Kopiëren</button><button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>');
   const date=e?st.date:(addCtx?addCtx.date:st.date);
-  $('#ok').onclick=()=>{const k=num($('#qk').value);if(!(k>0)){toast('Vul de calorieën in');return}
+  $('#ok').onclick=()=>{const k=num($('#qk').value);if(!(k>0)){toast('Vul de calorieën in');return}if(k>20000||['#qp','#qc','#qf','#qv'].some(s=>num($(s).value)<0||num($(s).value)>2000)){toast('Kijk de getallen even na: er staat iets onmogelijks bij');return}
     const it={id:e?e.id:uid(),t:e&&e.t||Date.now(),quick:true,name:$('#qn').value.trim()||'Snel ingevuld',amt:'snel ingevuld',slot:$('#slotSel').value,kcal:k,p:num($('#qp').value),c:num($('#qc').value),f:num($('#qf').value),vz:num($('#qv').value)};
     upsertEntry(date,it);buzz();closeSheet();if(!e)toast(it.name+' toegevoegd')};
   if(e){$('#rm').onclick=()=>removeEntry(e.id);$('#cpy').onclick=()=>openCopyTo([e],e.name,false)}
@@ -930,7 +931,7 @@ async function decodeFile(file){
 const loadImg=file=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=e=>{URL.revokeObjectURL(u);rej(e)};i.src=u});
 function toCanvas(img,max){const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv}
 async function lookCode(c,onFound){
-  c=String(c||'').trim();if(!c)return;
+  c=String(c||'').trim();if(!c)return;if(!/^\d{6,14}$/.test(c)){toast('Dit is geen barcode van een product. Vul het product zelf in.');openProductForm(null,onFound);return}
   const p=prods().find(x=>x.code&&x.code===c);
   if(p){toast('Gevonden: '+p.name);onFound(p.id);return}
   sheet('Product opzoeken','<p role="status">Barcode <b>'+esc(c)+'</b> wordt opgezocht in Open Food Facts…</p><ul class="skelcard" aria-hidden="true">'+[1,2,3].map(i=>'<li class="skel" style="--i:'+i+'"><i></i><i></i></li>').join('')+'</ul>');
@@ -947,7 +948,7 @@ let ocrWorker=null;
 async function ocrText(file,prog){
   await loadScript('vendor/ocr/tesseract.min.js');
   if(!ocrWorker){const base=new URL('vendor/ocr/',location.href).href;
-    ocrWorker=await Tesseract.createWorker('nld',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',gzip:true,logger:m=>{if(m.status==='recognizing text'&&prog)prog(m.progress)}})}
+    ocrWorker=await Tesseract.createWorker('nld',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',workerBlobURL:false,gzip:true,logger:m=>{if(m.status==='recognizing text'&&prog)prog(m.progress)}})}
   const img=await loadImg(file),big=Math.max(img.width,img.height),cv=toCanvas(img,big<1200?big:1800),ctx=cv.getContext('2d'),d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;
   for(let i=0;i<a.length;i+=4){let y=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=Math.max(0,Math.min(255,y))}
   ctx.putImageData(d,0,0);
@@ -1082,8 +1083,12 @@ function openProductForm(id,onSaved,pre){
     if(!v('#pk')&&!$('#ok').dataset.zero){$('#ok').dataset.zero=1;$('#ok').textContent='Toch opslaan zonder calorieën';toast('Je vulde geen calorieën in. Klopt dat?');$('#pk').focus();return}
     const dup=!id&&!$('#ok').dataset.dup&&prods().find(x=>norm(x.name)===norm(name)&&norm(x.brand||'')===norm($('#pb').value));
     if(dup){$('#ok').dataset.dup=1;$('#ok').textContent='Toch nieuw product opslaan';toast('"'+dup.name+'" bestaat al in je lijst.','Gebruik bestaande',()=>{kladWis();if(onSaved)onSaved(dup.id);else closeSheet()});return}
+    const mis=[['#pk',950,'Calorieën'],['#pp',100,'Eiwit'],['#pc',100,'Koolhydraten'],['#pf',100,'Vet'],['#pvz',100,'Vezels']].find(([s,m])=>v(s)<0||v(s)>m);
+    if(mis){toast(mis[2]+' per 100 gram kan niet '+(v(mis[0])<0?'onder 0':'boven '+mis[1])+' liggen');$(mis[0]).focus();return}
+    if($('#pcode').value.trim()&&!/^\d{6,14}$/.test($('#pcode').value.replace(/\s/g,''))){toast('Een barcode bestaat uit 6 tot 14 cijfers');$('#pcode').focus();return}
+    if(v('#ppg')<0||v('#ppg')>5000){toast('Een portie weegt tussen 1 en 5.000 gram');$('#ppg').focus();return}
     const por=p.por.slice();por[0]={n:$('#ppl').value.trim()||'1 portie',g:v('#ppg')||100};
-    const np={name,brand:$('#pb').value.trim(),cat:$('#pcat').value,kcal:v('#pk'),p:v('#pp'),c:v('#pc'),f:v('#pf'),vz:v('#pvz'),por,code:$('#pcode').value.trim()};if(p.side)np.side=true;if(p.tags&&p.tags.length)np.tags=p.tags;
+    const np={name,brand:$('#pb').value.trim(),cat:$('#pcat').value,kcal:v('#pk'),p:v('#pp'),c:v('#pc'),f:v('#pf'),vz:v('#pvz'),por,code:$('#pcode').value.replace(/\s/g,'')};if(p.side)np.side=true;if(p.tags&&p.tags.length)np.tags=p.tags;
     const nid=id||'u'+uid();if(id)hernoem(id,p,np);if(id&&S.products[id]&&S.products[id].src)np.src=S.products[id].src;put('products',nid,np);if(!id)kladWis();toast(name+' opgeslagen');if(onSaved)onSaved(nid);else closeSheet()};
   if(id&&!cat)$('#rm').onclick=()=>{const old=S.products[id];del('products',id);closeSheet();toast(old.name+' verwijderd','Ongedaan maken',()=>put('products',id,old))};
   if(cat&&p.edited)$('#reset').onclick=()=>{const old=S.products[id];del('products',id);closeSheet();toast('Standaardwaarden hersteld','Ongedaan maken',()=>put('products',id,old))};
@@ -1420,6 +1425,7 @@ function openBody(d0,focus){
    '<p class="note">Vul alleen in wat je wilt. Meet altijd op dezelfde plek en hetzelfde moment van de dag, bijvoorbeeld de taille ter hoogte van je navel.</p>'+
    '<div class="actions"><button class="btn pri" id="ok">Opslaan</button>'+(d0?'<button class="btn danger" id="rm">Verwijderen</button>':'')+'</div>');
   $('#ok').onclick=()=>{const date=$('#bd').value;if(!date)return;const o={};MEASURES.forEach(([k])=>{const v=$('#b_'+k).value;if(v!=='')o[k]=num(v)});
+    if(Object.values(o).some(v=>!(v>0&&v<400))){toast('Kijk de getallen even na: een maat ligt tussen 0 en 400');return}if(date>today()){toast('Kies een datum die al geweest is');return}
     if(!Object.keys(o).length){toast('Vul minstens één waarde in');return}
     if(d0&&date!==d0)del('body',d0);put('body',date,{...(date!==d0?S.body[date]||{}:{}),...o});closeSheet();toast('Meting opgeslagen')};
   if(d0)$('#rm').onclick=()=>{const old=S.body[d0];del('body',d0);closeSheet();toast('Meting verwijderd','Ongedaan maken',()=>put('body',d0,old))};
@@ -1668,7 +1674,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=42;
+const APPV=43;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1694,7 +1700,8 @@ function viewMore(){
      '<div class="card"><h3 style="margin:0 0 6px">Synchroniseren tussen telefoon en computer</h3>'+
      (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div><details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'
      :!Sync.user?'<p style="margin:0 0 8px">Gekoppeld aan <b>'+esc(c.url.replace('https://',''))+'</b>. Log in met hetzelfde e-mailadres en wachtwoord op al je toestellen.</p><label class="f" for="sbem">E-mailadres</label><input type="email" id="sbem" autocomplete="email"><label class="f" for="sbpw">Wachtwoord</label><input type="password" id="sbpw" autocomplete="current-password"><div class="actions"><button class="btn pri" id="sbin">Inloggen</button><button class="btn" id="sbup">Account aanmaken</button><button class="btn" id="sbforget">Ontkoppelen</button></div><p class="note" id="sbmsg"></p>'
-     :'<p style="margin:0">Ingelogd als <b>'+esc(Sync.user.email||'')+'</b>. '+(Sync.err?esc(Sync.err):Sync.last?'Laatst gesynchroniseerd om '+Sync.last.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.':'')+'</p><div class="actions"><button class="btn pri" id="sbnow">Nu synchroniseren</button><button class="btn" id="sbout">Uitloggen</button></div>')+
+     :Sync.ander?'<p style="margin:0 0 8px">Je bent ingelogd als <b>'+esc(Sync.user.email||'')+'</b>, maar op dit toestel staan gegevens van een ander account. Ik meng niets zonder dat jij het zegt.</p><div class="mlist"><button id="sbwis"><span class="tx">Dit toestel leegmaken en mijn gegevens ophalen<small>Wat hier staat, verdwijnt van dit toestel</small></span></button><button id="sbmee"><span class="tx">Dit zijn ook mijn gegevens: meenemen<small>Alles van dit toestel gaat naar dit account</small></span></button><button id="sbout"><span class="tx">Uitloggen<small>Er verandert niets</small></span></button></div>'
+     :'<p style="margin:0">Ingelogd als <b>'+esc(Sync.user.email||'')+'</b>. '+(Sync.err?esc(Sync.err):Sync.last?'Laatst gesynchroniseerd om '+Sync.last.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.':'')+'</p><div class="actions"><button class="btn pri" id="sbnow">Nu synchroniseren</button><button class="btn" id="sbout">Uitloggen</button><button class="btn danger" id="sbuitwis">Uitloggen en toestel leegmaken</button></div><p class="note" style="margin:8px 0 0">Na gewoon uitloggen blijven je gegevens op dit toestel staan. Gebruik je een toestel samen met iemand, kies dan leegmaken.</p>')+
      '</div>'+
      '<div class="card"><h3 style="margin:0 0 6px">Installeren als app</h3><p style="margin:0">iPhone: open in Safari, tik op Delen en kies "Zet op beginscherm". Android: tik in Chrome op ⋮ en kies "App installeren".</p></div>'+
      '<p class="note" style="margin-top:14px">Productgegevens van scans komen van Open Food Facts (openfoodfacts.org, België), een open database van vrijwilligers. Controleer de waarden met de verpakking.</p>';
@@ -1704,17 +1711,34 @@ function viewMore(){
 function bindMore(){
   const pq=$('#pq');if(pq)pq.addEventListener('input',e=>{st.pq=e.target.value;const pos=e.target.selectionStart;render();const n=$('#pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}});
   const b=(id,f)=>{const el=$(id);if(el)el.onclick=f};
-  b('#sbconnect',async()=>{const u=$('#sburl').value,k=$('#sbkey').value;if(!/^https:\/\/.+/.test(u.trim())||k.trim().length<20){toast('Vul de URL en de sleutel in');return}await Sync.connect(u,k);render()});
+  b('#sbconnect',async()=>{const u=$('#sburl').value,k=$('#sbkey').value;if(!projectURL(u)){toast('De Project URL klopt niet. Ze begint met https://');return}
+    const sf=sleutelFout(k);if(sf){if(sf==='geheim')$('#sbkey').value='';toast(sf==='geheim'?'Dit is een geheime sleutel. Die mag nooit in een app. Neem de publieke sleutel (anon of publishable).':'Deze sleutel klopt niet. Kopieer de publieke sleutel (anon of publishable) helemaal.');return}await Sync.connect(u,k);render()});
   b('#copysql',async()=>{try{await navigator.clipboard.writeText(SQL);toast('Code gekopieerd')}catch(e){toast('Kopiëren lukte niet: selecteer de code zelf')}});
   const msg=t=>{const m=$('#sbmsg');if(m)m.textContent=t};
-  b('#sbin',async()=>{try{msg('Inloggen…');await Sync.signIn($('#sbem').value.trim(),$('#sbpw').value);render()}catch(e){msg('Inloggen lukte niet: '+nlErr(e)+'.')}});
-  b('#sbup',async()=>{const pw=$('#sbpw').value;if(pw.length<8){msg('Kies een wachtwoord van minstens 8 tekens.');return}try{msg('Account aanmaken…');const d=await Sync.signUp($('#sbem').value.trim(),pw);msg(d.session?'Account gemaakt en ingelogd.':'Account gemaakt. Open de bevestigingsmail en klik op de link; log daarna hier in.');render()}catch(e){msg('Dat lukte niet: '+nlErr(e)+'.')}});
+  const mailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#sbem').value.trim());
+  b('#sbin',async()=>{try{msg('Inloggen…');if(!mailOk()||!$('#sbpw').value){msg('Vul je e-mailadres en wachtwoord in.');return}await Sync.signIn($('#sbem').value.trim(),$('#sbpw').value);render()}catch(e){msg('Inloggen lukte niet: '+nlErr(e)+'.')}});
+  b('#sbup',async()=>{const pw=$('#sbpw').value;if(!mailOk()){msg('Dat e-mailadres klopt niet.');return}if(pw.length<8){msg('Kies een wachtwoord van minstens 8 tekens.');return}try{msg('Account aanmaken…');const d=await Sync.signUp($('#sbem').value.trim(),pw);msg(d.session?'Account gemaakt en ingelogd.':'Account gemaakt. Open de bevestigingsmail en klik op de link; log daarna hier in.');render()}catch(e){msg('Dat lukte niet: '+nlErr(e)+'.')}});
   b('#sbforget',()=>{Sync.forget();render();toast('Ontkoppeld. Je gegevens blijven op dit toestel.')});
   b('#sbnow',async()=>{await Sync.now();render();toast(Sync.err||'Gesynchroniseerd')});
   b('#sbout',async()=>{await Sync.signOut();render()});
+  b('#sbmee',async()=>{await Sync.meenemen();render();toast(Sync.err||'Meegenomen en gesynchroniseerd')});
+  const zeker=(knop,f)=>b(knop,async()=>{const el=$(knop);if(!el.dataset.zeker){el.dataset.zeker=1;const t=el.querySelector('small')||el;t.textContent='Zeker? Tik nog eens om te wissen';return}el.disabled=true;await f()});
+  zeker('#sbwis',()=>wisToestel(false).catch(()=>toast('Wissen lukte niet. Sluit andere vensters van de app en probeer opnieuw.')));
+  zeker('#sbuitwis',async()=>{await Sync.now();if(Sync.err||queue.length){toast('Nog niet alles staat online. Ik wis niets. Probeer opnieuw met internet.');render();return}
+    await Sync.signOut();await wisToestel(true).catch(()=>toast('Wissen lukte niet. Sluit andere vensters van de app en probeer opnieuw.'))});
   b('#bkdown',()=>doBackup());b('#bklite',()=>doBackup(true));b('#bkxls',openExport);
   b('#bkundo',async()=>{try{const x=await Voor.get();restoreSnap(x.S);await allesBewaard();await Voor.clear();render()}catch(e){toast('Terugzetten lukte niet. Je gegevens van nu zijn onveranderd.')}});
   const up=$('#bkup');if(up)up.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openImport(await readBackup(f))}catch(x){toast('Dit is geen back-up van Mijn voeding. Er is niets veranderd.')}};
+}
+
+/* alles van dit toestel wissen (bv. een gedeelde computer). metKoppeling: ook je login en koppeling weg */
+async function wisToestel(metKoppeling){
+  geladen=false;clearTimeout(saveT);saveT=null;vuil.clear();clearTimeout(Sync.t);try{await bezig}catch(e){}
+  if(opslag==='idb')await dbTx(['docs','meta'],'readwrite',t=>{t.objectStore('docs').clear();t.objectStore('meta').clear()});
+  await fotoTx('readwrite',s=>s.clear()).catch(()=>{});
+  const cfg=metKoppeling?null:Sync.cfg;Object.keys(localStorage).filter(k=>k.startsWith('mijnvoeding:')&&(metKoppeling||k!=='mijnvoeding:auth')).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem(LM,String(Date.now()));if(cfg)localStorage.setItem(LC,JSON.stringify({...cfg,pulled:null}));
+  if(kanaal)kanaal.postMessage('gewist');location.reload();
 }
 
 /* ---------- Back-up en export ---------- */
@@ -1750,7 +1774,8 @@ async function doBackup(noFotos){noFotos=noFotos===true;
 }
 /* CSV voor Excel: puntkomma's en een decimale komma, zoals Excel in België verwacht */
 const cnum=x=>String(Math.round((+x||0)*10)/10).replace('.',',');
-const cq=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+/* tekst die met = + - of @ begint, zou Excel als formule uitvoeren */
+const cq=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?[\d.,]+$/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const csv=rows=>'\ufeff'+rows.map(r=>r.map(cq).join(';')).join('\r\n');
 function exportFiles(from,parts){
   const g=goals(),tag=today(),ks=Object.keys(S.days).filter(k=>k>=from&&(dayItems(k).length||wSum(k))).sort(),so=s=>SLOTS.findIndex(x=>x[0]===s),files=[];
@@ -1779,9 +1804,14 @@ function openExport(){
 }
 /* terugzetten: eerst tonen wat erin zit, dan samenvoegen of vervangen */
 async function readBackup(f){
+  if(f.size>3e8)throw new Error('te groot');
   const j=JSON.parse(await f.text());
   if(!j||typeof j.S!=='object'||!KINDS.some(k=>j.S[k]&&typeof j.S[k]==='object')||(j.app&&j.app!=='mijn-voeding'))throw new Error('geen back-up');
-  return j;
+  /* alles nakijken voor er iets in de app komt; wat niet klopt, blijft weg */
+  const S2={};let weg=0;KINDS.forEach(k=>{S2[k]={};if(isObj(j.S[k]))Object.keys(j.S[k]).forEach(id=>{const v=schoon(k,id,j.S[k][id]);if(v)S2[k][id]=v;else weg++})});
+  const M2={};KINDS.forEach(k=>{M2[k]={};if(isObj(j.M)&&isObj(j.M[k]))Object.keys(S2[k]).forEach(id=>{const t=getalOf(j.M[k][id],0);if(t>0)M2[k][id]=t})});
+  const fotos={};if(isObj(j.fotos))Object.keys(j.fotos).forEach(k=>{const v=j.fotos[k];if(S2.recipes[k]&&typeof v==='string'&&v.length<2e7&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))fotos[k]=v});
+  return {app:'mijn-voeding',datum:Number.isFinite(Date.parse(j.datum))?j.datum:'',S:S2,M:M2,fotos,weg};
 }
 function openImport(j){
   const c=k=>Object.keys(j.S[k]||{}).length,ds=Object.keys(j.S.days||{}).sort(),fd=k=>pk(k).getDate()+' '+MON[pk(k).getMonth()]+' '+k.slice(0,4);
@@ -1789,6 +1819,7 @@ function openImport(j){
    (j.datum?'<br><span class="note">Gemaakt op '+esc(new Date(j.datum).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'}))+'</span>':'')+'</div>'+
    '<div class="mlist"><button data-imp="merge"><span class="ico">'+I.plus+'</span><span class="tx">Samenvoegen<small>De back-up komt erbij. Wat je hier nieuwer hebt, blijft.</small></span></button>'+
    '<button data-imp="replace" class="dng"><span class="ico">'+I.rep+'</span><span class="tx">Vervangen<small>Alles op dit toestel wordt de back-up.</small></span></button></div>'+
+   (j.weg?'<p class="warn">'+(j.weg===1?'1 onderdeel is':j.weg+' onderdelen zijn')+' beschadigd of ongeldig. Die sla ik over.</p>':'')+
    '<p class="note">Voor het terugzetten bewaar ik eerst een kopie van wat er nu staat. Zo kun je het altijd ongedaan maken.</p>');
   $('#sh').onclick=e=>{const b=e.target.closest('[data-imp]');if(b)applyImport(j,b.dataset.imp)};
 }
@@ -1805,7 +1836,7 @@ async function applyImport(j,mode){
       if(mode==='merge'&&(id in S[k])){const lm=M[k][id]||0,rm=bm[id]||0;if(!rm||lm>=rm)return}
       put(k,id,v);n++})});
   if(j.fotos)Object.entries(j.fotos).forEach(([k,v])=>fetch(v).then(r=>r.blob()).then(b=>fotoPut(k,b)).catch(()=>{}));
-  uC=null;closeSheet();render();
+  uC=null;closeSheet();try{render()}catch(e){restoreSnap(snap);toast('Deze back-up werkt niet in de app. Ik heb alles teruggezet zoals het was.');return}
   toast(mode==='replace'?'Back-up teruggezet':n?n+' onderdelen toegevoegd of bijgewerkt':'Alles stond er al','Ongedaan maken',()=>restoreSnap(snap));
 }
 function restoreSnap(snap){
@@ -2029,7 +2060,7 @@ const fotoGet=id=>fotoTx('readonly',s=>s.get(id));
 const fotoDel=id=>{for(const k of [id,id+'~t'])if(FU[k]){URL.revokeObjectURL(FU[k]);delete FU[k]}return fotoTx('readwrite',s=>{s.delete(id+'~t');return s.delete(id)}).catch(()=>{})};
 const FU={};
 async function fotoURL(id){if(FU[id])return FU[id];const b=await fotoGet(id).catch(()=>null);return b?(FU[id]=URL.createObjectURL(b)):null}
-function fillFotos(root){(root||document).querySelectorAll('[data-img]').forEach(el=>{const i=new Image();i.onload=()=>{if(el.isConnected&&!el.classList.contains('has')){el.style.backgroundImage='url("'+el.dataset.img.replace(/"/g,'%22')+'")';el.classList.add('has')}};i.src=el.dataset.img});
+function fillFotos(root){(root||document).querySelectorAll('[data-img]').forEach(el=>{if(!webURL(el.dataset.img))return;const i=new Image();i.onload=()=>{if(el.isConnected&&!el.classList.contains('has')){el.style.backgroundImage='url("'+el.dataset.img.replace(/"/g,'%22')+'")';el.classList.add('has')}};i.src=el.dataset.img});
   (root||document).querySelectorAll('[data-foto]').forEach(async el=>{const u=el.dataset.th?await thumbURL(el.dataset.foto):await fotoURL(el.dataset.foto);if(u&&el.isConnected){el.style.backgroundImage='url("'+u+'")';el.classList.add('has')}})}
 /* Foto's lichter maken: WebP (of JPEG als het toestel geen WebP kan), max. 1000 px; kaartjes krijgen een klein voorbeeld van 420 px */
 const canWebp=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
@@ -2426,6 +2457,7 @@ async function fromTikTok(url){
   d.url=url;if(img)d._img=img;d._tt=true;d._who=who;d._hasRec=!!(d.ingT&&d.ingT.split('\n').filter(x=>x&&!/:$/.test(x)).length>=2);
   return d}
 async function grabImg(u,id){
+  if(!webURL(u))return false;
   for(const src of ['https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1100&output=jpg',u]){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);const r=await fetch(src,{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const b=await r.blob();if(b.size>2000&&/^image\//.test(b.type||'image/')){await fotoPut(id,await shrinkPhoto(b));return true}}catch(e){}}
   return false;
 }
@@ -3119,7 +3151,7 @@ function openRecipe(id,por){
    (tools.length?'<h3 class="rh">Benodigdheden</h3><ul class="rtools">'+tools.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
    (steps.length?'<h3 class="rh">Bereiding</h3><ol class="rsteps">'+steps.map(x=>/:$/.test(x)?'<li class="hd">'+esc(x)+'</li>':'<li><span>'+esc(x)+'</span></li>').join('')+'</ol>':'')+
    ((r.tips||[]).length?'<h3 class="rh">Tips</h3><ul class="rtips">'+r.tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-   (r.url?'<a class="srcl" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+I.link+'<span>Origineel recept bekijken<small>'+esc(host||r.url)+'</small></span>'+I.r+'</a>':'')+
+   (webURL(r.url)?'<a class="srcl" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+I.link+'<span>Origineel recept bekijken<small>'+esc(host||r.url)+'</small></span>'+I.r+'</a>':'')+
    (idee?'<a class="srcl" href="'+esc(zoekWeb('recept '+r.name))+'" target="_blank" rel="noopener noreferrer">'+I.link+'<span>Meer versies op het internet<small>zoekt naar dit gerecht</small></span>'+I.r+'</a><div class="actions"><button class="btn" data-isave>'+I.book+'Opslaan in mijn recepten</button><button class="btn" data-iedit>'+I.pen+'Eerst aanpassen</button></div>':
    '<div class="actions"><button class="btn" data-redit>'+I.pen+'Bewerken</button><button class="btn" data-rshare>'+I.up+'Delen</button></div>'),
    slotName(r.cat)+(N.known?' · '+n0(pp.kcal)+' kcal per portie':''));
@@ -3285,8 +3317,8 @@ function drawRecipeForm(){
       openPicker('Koppel: '+line,klaar,null,{eens:true,q:i0?ingBase(i0.name):'',neg:()=>klaar('-'),terug:()=>klaar()});return}};
   $('#rok').onclick=()=>{const name=(d.name||'').trim();if(!name){toast('Geef je recept een naam');$('#rn').focus();return}
     const ing=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(Boolean);const used=new Set(ing.map(i=>i.t)),map={};Object.keys(d.map).forEach(k=>{if(used.has(k))map[k]=d.map[k]});
-    const r={name,cat:d.cat,por:Math.max(1,Math.round(num(d.por))||1),time:Math.round(num(d.time))||'',url:(d.url||'').trim(),tags:d.tags,ing,map,
-      tools:d.toolsT.split('\n').map(x=>x.replace(/^[\s\-–•*]+/,'').trim()).filter(Boolean),steps:cleanSteps(d.stepsT.split('\n').map(x=>x.trim())),tips:(d.tipsT||'').split('\n').map(x=>x.replace(/^[\s\-–•*]+/,'').trim()).filter(Boolean),img:d.photo?'':(d.img||''),photo:!!d.photo,at:d.at||Date.now()};
+    const r={name,cat:d.cat,por:Math.max(1,Math.round(num(d.por))||1),time:Math.round(num(d.time))||'',url:webURL(d.url),tags:d.tags,ing,map,
+      tools:d.toolsT.split('\n').map(x=>x.replace(/^[\s\-–•*]+/,'').trim()).filter(Boolean),steps:cleanSteps(d.stepsT.split('\n').map(x=>x.trim())),tips:(d.tipsT||'').split('\n').map(x=>x.replace(/^[\s\-–•*]+/,'').trim()).filter(Boolean),img:d.photo?'':webURL(d.img),photo:!!d.photo,at:d.at||Date.now()};
     if(d.ex)r.ex=true;if(d._delFoto&&!d.photo)fotoDel(d.id);
     put('recipes',d.id,r);recDraft=null;toast(name+' opgeslagen');openRecipe(d.id)};
   if($('#rdel'))$('#rdel').onclick=()=>{const id=d.id,old=S.recipes[id];del('recipes',id);recDraft=null;closeSheet();toast(old.name+' verwijderd','Ongedaan maken',()=>put('recipes',id,old))};
@@ -3507,6 +3539,7 @@ $('#sh').addEventListener('click',e=>{
   if(d.osel){const id=saveOff(addCtx.online[+d.osel]);addCtx.sel.set('p:'+id,1);fillRes();return}
   if(d.opick){openAmount(saveOff(addCtx.online[+d.opick]));return}
 });
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset&&'momentsel' in x.dataset)x.closest('details').querySelector('b').textContent=x.selectedOptions[0].text});
 document.addEventListener('submit',e=>{if(e.target.id==='wform'){e.preventDefault();const v=num($('#wq').value);if(!(v>25&&v<350)){toast('Vul je gewicht in kilo in, bijvoorbeeld 68,4');return}put('body',wDate,{...(S.body[wDate]||{}),w:r1(v)});buzz();closeSheet();toast('Gewicht '+n1(v)+' kg opgeslagen','Bekijk',()=>{st.tab='voortgang';st.pv='lichaam';st.pm='w';render();scrollTo(0,0)});return}
   if(e.target.id==='shopf'){e.preventDefault();const v=$('#shopin').value;if(v.trim()){const p=prods().find(x=>x.name.toLowerCase()===v.trim().toLowerCase());shopAdd({text:v,pid:p?p.id:''});setTimeout(()=>{const i=$('#shopin');if(i)i.focus()},60)}}});
 

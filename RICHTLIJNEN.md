@@ -188,3 +188,12 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Klassen niet hergebruiken:** `.rk` had twee betekenissen en maakte een reuzencirkel. Geef een nieuw onderdeel een eigen naam.
 - **Hoeveelheden tik je precies in,** in een maaltijd (`openMealAmount`), een recept (`openIngEdit`) en bij "Op mijn dag". Rekenen gebeurt tijdens het typen, zonder het venster te hertekenen.
 - **Nieuw product staat bovenaan** elke lijst waaruit je kiest, nooit onder de lijst.
+
+## Beveiliging (v43)
+
+- **Nooit een sleutel in de code.** `sleutelFout` weigert geheime sleutels; de controles zoeken naar vergeten sleutels.
+- **Alles van buiten gaat door `schoon(kind,id,data)`** (`store.js`): back-up en synchronisatie. Nieuw veld met vrije tekst? Zet het in `TEKST` en toon het met `esc()`. Nieuw soort gegevens? Ook in `supabase.sql` en `SQL` bij `docs_geldig`.
+- **Links en foto-adressen** enkel via `webURL` (http of https).
+- **Streng beleid in `index.html`** (Content-Security-Policy): enkel eigen scripts, dus geen `onclick="…"` in html en geen scripts van elders.
+- **Accounts mengen nooit vanzelf:** `Sync.kijkEigenaar` stopt de synchronisatie als de gegevens op het toestel van een ander account zijn.
+- **`supabase.sql` en `SQL` in `store.js` zijn gelijk** en mogen opnieuw uitgevoerd worden.

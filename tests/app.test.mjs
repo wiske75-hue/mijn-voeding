@@ -136,3 +136,45 @@ test('nieuw product staat bovenaan, voor de lange lijst', { skip }, async () => 
   await p.click('nav [data-tab=ideeen]'); await p.click('[data-iseg=ideeen]'); await p.locator('[data-fridgeopen]').first().click(); await p.click('#fAdd'); await p.waitForTimeout(500);
   const y = (await p.locator('#pkNew').boundingBox()).y; assert.ok(y < 420, 'Nieuw product staat op ' + y); assert.deepEqual(p.fouten, []); await c.close();
 });
+test('vervalste back-up: geen code, geen vastloper, en een gewone back-up blijft exact gelijk', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  const r = await p.evaluate(async () => {
+    const X = '"><img src=x onerror="window.__fout=1">', k = '2026-01-05';
+    const goed = { days: { [k]: { items: [{ id: 'a', name: "Kaas & <3 ei", pid: 'ei', g: 55, u: 0, q: 1.5, amt: '1 ei', slot: 'o', kcal: 77.5, p: 7, c: 0, f: 5, vz: 0, t: 5 }, { id: 'b', name: 'M', mid: 'm1', x: 1, amt: '1', slot: 'd', parts: [{ name: 'Ei', pid: 'ei', g: 55, kcal: 1, p: 1, c: 0, f: 0, vz: 0 }], kcal: 1, p: 1, c: 0, f: 0, vz: 0 }], water: [{ ml: 250, t: 1 }], note: 'dag "1"', dt: 'train' } },
+      products: { u1: { name: 'L\'Eigen', brand: 'A&B', cat: 'saus', kcal: 10, p: 1, c: 1, f: 0, vz: 0, por: [{ n: '1 el', g: 15 }], code: '5410000000001', tags: ['lact'] } },
+      recipes: { r1: { name: 'R', cat: 'd', por: 2, time: 20, url: 'https://a.be/x?y=1&z=2', tags: ['Snel'], ing: [{ t: '2 el "olie"', name: '"olie"', q: 2, u: 'el', g: 30, pid: 'olie' }, { t: 'zout', name: 'zout', q: null, u: '', g: null, pid: '-' }], map: { '2 el "olie"': 'olie' }, tools: ['Pan'], steps: ['Bak op < 100 °C'], tips: [], img: '', photo: false, at: 1 } },
+      shop: { s1: { text: 'melk', pid: '', cat: 'zuivel', q: 2, rep: false, note: '', src: "b:Stoofvlees met frietjes", done: false, at: 3 } }, body: { [k]: { w: 70.5, taille: 80 } }, settings: { main: { kcal: 1800, pp: 25, taste: { 'Pasta "x"': 2 }, fav: ['p:ei'], quiz: { niet: ['vis'] } } } };
+    const f = o => new File([JSON.stringify({ app: 'mijn-voeding', S: o, M: {} })], 'b.json'), gelijk = [];
+    for (const kd in goed) for (const id in goed[kd]) { const a = schoon(kd, id, goed[kd][id]), s = o => JSON.stringify(o, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v); if (s(a) !== s(goed[kd][id])) gelijk.push(kd + ': ' + s(a)); }
+    const slecht = JSON.parse(JSON.stringify(goed)); slecht.settings.main.pp = '25' + X; slecht.settings.main.h = X; slecht.shop.s1.q = '2' + X; slecht.recipes.r1.url = 'javascript:window.__fout=1'; slecht.recipes.r1.por = X; slecht.days['x' + X] = slecht.days[k]; slecht.days['2026-01-06'] = { items: 'kapot', water: 3 }; slecht.meals = { m: { items: 5 } }; slecht.products['p' + X] = goed.products.u1; slecht.hack = { a: 1 };
+    const ruw = JSON.stringify({ app: 'mijn-voeding', S: slecht, fotos: { r1: 'https://spion.example/x' } }).replace('"u1":', '"__proto__":{"name":"P"},"u1":');
+    return { gelijk, ruw };
+  });
+  assert.deepEqual(r.gelijk, []); let spion = 0; p.on('request', q => { if (q.url().includes('spion')) spion++; });
+  await p.click('#btnMore'); await p.setInputFiles('#bkup', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(r.ruw) }); await p.click('[data-imp=replace]'); await p.waitForFunction(() => 'u1' in S.products);
+  Object.assign(r, await p.evaluate(() => ({ dagen: Object.keys(S.days).sort(), prod: Object.keys(S.products), url: S.recipes.r1.url, pp: S.settings.main.pp, por: S.recipes.r1.por, proto: ({}).name, protoP: S.products.name })));
+  assert.equal(spion, 0); assert.equal(r.protoP, undefined); assert.deepEqual(r.dagen, ['2026-01-05', '2026-01-06']); assert.deepEqual(r.prod, ['u1']); assert.equal(r.url, ''); assert.equal(r.pp, undefined); assert.equal(r.por, 1); assert.equal(r.proto, undefined);
+  for (const t of ['week', 'ideeen', 'lijst', 'voortgang', 'dag']) await p.click(`nav [data-tab=${t}]`);
+  assert.equal(await p.evaluate(() => window.__fout), undefined); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('geheime sleutel wordt geweigerd, publieke niet', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  assert.deepEqual(await p.evaluate(() => { const j = r => 'eyJhbGciOiJIUzI1NiJ9.' + btoa(JSON.stringify({ role: r })).replace(/=/g, '') + '.abc'; return [sleutelFout(j('anon')), sleutelFout(j('service_role')), sleutelFout('sb_' + 'secret_abcdefghijklmnop'), sleutelFout('sb_' + 'publishable_abcdefghijklmnop'), sleutelFout('x'), projectURL('https://abc.supabase.co/'), projectURL('javascript:1'), projectURL('http://abc.co')]; }), ['', 'geheim', 'geheim', '', 'vorm', 'https://abc.supabase.co', '', '']); await c.close();
+});
+test('twee accounts op één toestel: gegevens mengen nooit vanzelf', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  const nep = () => { window.__rijen = JSON.parse(localStorage.getItem('test:rijen') || '[]'); let cb = null, ses = JSON.parse(localStorage.getItem('test:ses') || 'null');
+    const q = () => { const f = []; const o = { eq: (k, v) => (f.push(r => r[k] === v), o), gt: (k, v) => (f.push(r => r[k] > v), o), order: () => o, range: async () => ({ data: window.__rijen.filter(r => f.every(x => x(r))) }) }; return o; };
+    window.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: ses } }), onAuthStateChange: f => { cb = f; }, signOut: async () => { ses = null; localStorage.removeItem('test:ses'); cb('SIGNED_OUT', null); }, signInWithPassword: async ({ email }) => { ses = { user: { id: email[0], email } }; localStorage.setItem('test:ses', JSON.stringify(ses)); cb('SIGNED_IN', ses); return {}; } },
+      from: () => ({ upsert: async rows => { rows.forEach(r => { window.__rijen = window.__rijen.filter(x => !(x.user_id === r.user_id && x.kind === r.kind && x.id === r.id)); window.__rijen.push(r); }); localStorage.setItem('test:rijen', JSON.stringify(window.__rijen)); return {}; }, select: q }) }) }; };
+  await c.addInitScript(nep); await p.reload(); await p.waitForFunction(() => geladen);
+  const wacht = () => p.waitForFunction(() => !Sync.busy); const van = u => p.evaluate(x => JSON.parse(localStorage.getItem('test:rijen') || '[]').filter(r => r.user_id === x && r.kind === 'meals').map(r => r.id), u);
+  await p.evaluate(async () => { put('meals', 'vanA', { name: 'A', items: [] }); await Sync.connect('https://abc.supabase.co', 'sb_' + 'publishable_abcdefghijklmnop'); await Sync.signIn('a@x.be', 'x'); }); await p.waitForFunction(() => Sync.last && !Sync.busy); assert.deepEqual(await van('a'), ['vanA']);
+  await p.evaluate(async () => { __rijen.push({ user_id: 'b', kind: 'meals', id: 'vanB', data: { name: 'B', items: [] }, deleted: false, updated_at: '2025-01-01T00:00:00Z' }); localStorage.setItem('test:rijen', JSON.stringify(__rijen)); await Sync.signOut(); await Sync.signIn('b@x.be', 'x'); await new Promise(r => setTimeout(r, 100)); await Sync.now(); }); await wacht();
+  assert.equal(await p.evaluate(() => Sync.ander), true); assert.deepEqual(await van('b'), ['vanB']); assert.equal(await p.evaluate(() => 'vanB' in S.meals), false);
+  await p.click('#btnMore'); await p.click('#sbwis'); assert.ok(await p.evaluate(() => 'vanA' in S.meals)); await p.click('#sbwis'); await p.waitForTimeout(800); await p.waitForFunction(() => geladen && Sync.last && !Sync.busy);
+  assert.deepEqual(await p.evaluate(() => Object.keys(S.meals)), ['vanB']); assert.deepEqual(await van('b'), ['vanB']); assert.deepEqual(await van('a'), ['vanA']);
+  /* link met andermans inlogtokens doet niets */
+  await p.goto(basis + '#access_token=x&refresh_token=y'); await p.reload(); await p.waitForFunction(() => geladen); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => location.hash), '');
+  assert.deepEqual(p.fouten, []); await c.close();
+});
