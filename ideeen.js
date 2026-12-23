@@ -968,7 +968,7 @@ const RECIPES=IDEEBOEK.trim().split(/\n\s*\n/).map(b=>{const L=b.split('\n'),[t,
 
 /* Korte namen zoals je ze zegt */
 const KORT={brood:'brood',pasta:'volkoren pasta',pastawit:'pasta',rijst:'zilvervliesrijst',rijstwit:'rijst',aardappel:'aardappelen',zoeteaard:'zoete aardappel',kwark:'kwark',skyr:'skyr',griekse:'Griekse yoghurt',yoghurt:'yoghurt',cottage:'cottage cheese',kaas:'kaas',mozza:'mozzarella',mozzvol:'mozzarella',kip:'kip',kipdij:'kip',kalkoen:'kalkoen',ham:'hesp',gehakt:'gehakt',gehakthoh:'gehakt',tonijn:'tonijn',garnaal:'garnalen',spek:'spekjes',kikker:'kikkererwten',bonen:'kidneybonen',zwbonen:'zwarte bonen',linzen:'linzen',ei:'ei',pinda:'pindakaas',bessen:'blauwe bessen',tomblok:'tomatensaus',passata:'tomatensaus',kookroom:'roomsaus',room:'roomsaus',cremefr:'crème fraîche',mais:'maïs',erwten:'erwtjes',sperzie:'boontjes',gerzalm:'gerookte zalm',kruidenkaas:'kruidenkaas',peperroom:'pepersaus',salsa:'tomatensalsa',yoghurtdr:'yoghurtdressing',noedels:'noedels',quinoa:'quinoa',couscous:'couscous',bulgur:'bulgur',varkhaas:'varkenshaasje',biefstuk:'biefstuk',frieten:'frietjes',choco:'chocolade',champignon:'champignons',wortel:'wortel'};
-const kort=id=>{if(KORT[id])return KORT[id];const p=CAT.find(x=>x.id===id);return p?p.name.replace(/\s*\(.*?\)/g,'').toLowerCase():id};
+const kort=id=>{if(KORT[id])return KORT[id];const p=CAT.find(x=>x.id===id);return KORT[id]=p?p.name.replace(/\s*\(.*?\)/g,'').toLowerCase():id};
 
 /* Sjablonen: een gerecht uit je koelkast. Elk vak: [opties, gram, soort]
    soort 1 = moet in huis zijn, 0 = mag weg, 2 = moet erbij maar mag je ook nog kopen (de eerste optie die past).

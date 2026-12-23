@@ -342,8 +342,13 @@ function soort(n,t,m,cat,F){const is=re=>re.test(n);
  if(!F.p.length&&!F.z.length&&!F.b.length&&F.g.length)return 'salade';
  return 'bordje'}
 
-window.dishSVG=function(naam,cat,ings,hoe){
+/* elke tekening één keer maken; de verwijzingen (gk…) krijgen telkens een nieuw nummer, zodat ze op de pagina uniek blijven */
+const klaar=new Map();
+window.dishSVG=function(naam,cat,ings,hoe){const k=[naam,cat,(ings||[]).join(';'),hoe].join('|');let v=klaar.get(k);
+ if(!v){if(klaar.size>300)klaar.clear();v=teken(naam,cat,ings,hoe);klaar.set(k,v);return v}
+ if(!v.includes('gk'))return v;const n=++teller;return v.replace(/\bgk(\d+)/g,'gk$1x'+n)};
+function teken(naam,cat,ings,hoe){
  const n=String(naam||'').toLowerCase(),t=n+' '+(ings||[]).join(' ').toLowerCase(),F=zoek(n,ings);zaai(n||'gerecht');sv=SERVIES[Math.floor(R()*SERVIES.length)];
  let g;const s=soort(n,t,String(hoe||'').toLowerCase(),cat,F);try{g=T[s](n,t,F)}catch(x){g=bord()}
- return '<svg class="dish" data-soort="'+s+'" viewBox="0 0 160 118" aria-hidden="true">'+g+'</svg>'};
+ return '<svg class="dish" data-soort="'+s+'" viewBox="0 0 160 118" aria-hidden="true">'+g+'</svg>'}
 })();

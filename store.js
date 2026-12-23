@@ -42,10 +42,13 @@ function voegOudeToe(x,inRij){let n=0;KINDS.forEach(k=>{
   Object.keys(sx).forEach(id=>{const m=mx[id]||1;if(m>tijdVan(k,id)){neemOver(k,id,sx[id],m,0);markeer(k,id);if(inRij)qAdd(k,id);n++}});
   Object.keys(tx).forEach(id=>{if(!(id in sx)&&tx[id]>tijdVan(k,id)){neemOver(k,id,null,0,tx[id]);markeer(k,id);if(inRij)qAdd(k,id);n++}})});return n}
 const leesOude=()=>{const r=localStorage.getItem(LS);return r?JSON.parse(r):null};
+/* lezen begint al terwijl de browser de rest van de app nog inlaadt */
+const leesDocs=()=>Promise.all([dbTx(['docs'],'readonly',t=>t.objectStore('docs').getAll()),metaGet('queue')]);
+let vroeg=leesDocs();vroeg.catch(()=>{});
 async function loadStore(){
   let verhuisd=0;try{verhuisd=+localStorage.getItem(LM)||0}catch(e){}
   try{
-    const [docs,q]=await Promise.all([dbTx(['docs'],'readonly',t=>t.objectStore('docs').getAll()),metaGet('queue')]);
+    const [docs,q]=await vroeg;vroeg=null;
     docs.forEach(d=>{if(S[d.kind])neemOver(d.kind,d.id,d.data,d.m,d.t)});
     let sync=false;try{sync=!!localStorage.getItem(LC)}catch(e){}
     if(q)queue=q;else if(sync)try{queue=JSON.parse(localStorage.getItem(LQ)||'[]')}catch(e){queue=[]}
@@ -93,12 +96,12 @@ if(kanaal)kanaal.onmessage=async e=>{if(e.data==='gewist'){geladen=false;locatio
 const LPRE='mijnvoeding:voorimport';
 const Voor={er:false,
   async load(){try{const r=localStorage.getItem(LPRE);if(opslag==='ls'){this.er=!!r;return}
-    if(r){await metaPut('voorimport',JSON.parse(r));localStorage.removeItem(LPRE)}this.er=!!await metaGet('voorimport')}catch(e){}},
+    if(r){await metaPut('voorimport',JSON.parse(r));localStorage.removeItem(LPRE)}this.er=!!await dbTx(['meta'],'readonly',t=>t.objectStore('meta').count('voorimport'))}catch(e){}},
   async save(S0){const x={datum:new Date().toISOString(),S:S0};if(opslag==='ls')localStorage.setItem(LPRE,JSON.stringify(x));else await metaPut('voorimport',x);this.er=true},
   async get(){return opslag==='ls'?JSON.parse(localStorage.getItem(LPRE)):metaGet('voorimport')},
   async clear(){this.er=false;if(opslag==='ls')localStorage.removeItem(LPRE);else await metaDel('voorimport')}};
-function put(kind,id,data){S[kind][id]=data;M[kind][id]=Math.max(Date.now(),tijdVan(kind,id)+1);delete T[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
-function del(kind,id){if(!(id in S[kind]))return true;const t=Math.max(Date.now(),tijdVan(kind,id)+1);delete S[kind][id];T[kind][id]=t;delete M[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange();Sync.soon();return true}
+function put(kind,id,data){S[kind][id]=data;M[kind][id]=Math.max(Date.now(),tijdVan(kind,id)+1);delete T[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange(kind);Sync.soon();return true}
+function del(kind,id){if(!(id in S[kind]))return true;const t=Math.max(Date.now(),tijdVan(kind,id)+1);delete S[kind][id];T[kind][id]=t;delete M[kind][id];markeer(kind,id);qAdd(kind,id);saveStore();onChange(kind);Sync.soon();return true}
 
 /* ---------- Controle van alles wat van buiten komt (back-up, synchronisatie) ----------
    Een bestand of antwoord van een server kan beschadigd of vervalst zijn. Daarom: enkel bekende soorten, veilige sleutels,
@@ -132,7 +135,7 @@ function schoon(kind,id,data){
   if(kind==='days'){o.items=objs(o.items).map(i=>({...wasItem(i),slot:SLOTOK.includes(i.slot)?i.slot:'o'}));if('water' in o)o.water=objs(o.water).map(x=>({...x,ml:getalOf(x.ml,0)})).filter(x=>x.ml>0)}
   else if(kind==='meals'){o.name=String(o.name||'Maaltijd');o.items=objs(o.items).map(wasItem)}
   else if(kind==='products'){
-    const vast=typeof CAT!=='undefined'&&CAT.some(c=>c.id===id);if(!vast&&!o.name)o.name='Product';
+    const vast=CAT.some(c=>c.id===id);if(!vast&&!o.name)o.name='Product';
     if('name' in o)o.name=String(o.name);VOED.forEach(k=>{if(k in o||!vast)o[k]=getalOf(o[k],0)});['brand','code','cat'].forEach(k=>{if(k in o)o[k]=String(o[k]??'')});if('tags' in o)o.tags=strs(o.tags);
     if('por' in o){o.por=objs(o.por).map(x=>({...x,n:String(x.n??'portie'),g:getalOf(x.g,0)})).filter(x=>x.g>0);if(!o.por.length)delete o.por}}
   else if(kind==='recipes'){o.name=String(o.name||'Recept');['tools','steps','tips','tags'].forEach(k=>{if(k in o)o[k]=strs(o[k])});
@@ -152,7 +155,7 @@ function vormVast(kind,o){
   if(kind==='shop')tekst(o,'pl');
   if(kind!=='settings')return;
   lijst(o,'fav');groep(o,'maatje','wch','taste','quiz','cyc','train');tekst(o,'shopWeek');
-  if('recur' in o)o.recur=objs(o.recur).filter(x=>isObj(x.item)&&Array.isArray(x.days)).map(x=>({...x,item:wasItem(x.item)}));
+  if('recur' in o)o.recur=objs(o.recur).filter(x=>isObj(x.item)&&['all','wk'].includes(x.days)).map(x=>({...x,item:wasItem(x.item)}));
   if(o.quiz)lijst(o.quiz,'niet','meer','moeilijk');
   if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a'])}
   if(o.cyc)['len','plen'].forEach(k=>{if(k in o.cyc&&!(getalOf(o.cyc[k])>0))delete o.cyc[k]});

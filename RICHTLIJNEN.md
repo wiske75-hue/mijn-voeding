@@ -200,3 +200,10 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Ook getallen en kleuren gaan door `esc()`** (v45): opgeslagen waarden vertrouwen we nooit, ook al keek `schoon` ze na.
 - **Beschadigde opslag:** lukt het openen niet, dan start de app opnieuw met enkel wat door `schoon` raakt. Er wordt niets gewist.
 - **Eerste keer synchroniseren:** eerst ophalen, dan versturen (v46). Vult de app zelf iets in bij de instellingen, zet die naam dan ook in `automatischIsOud`.
+
+## Snelheid (v47)
+
+- **Gegevens nooit ter plekke aanpassen.** Altijd een nieuw object via `put`. Daarop steunt al het onthouden rekenwerk (`goals`, `prod`, `dayTot`, `dagStat`, `recInfo`). Nieuw onthouden rekenwerk? Wis het in `leegCaches` en zet het in de test "snel én juist".
+- **Dagtotaal van een bewaarde dag:** `dayTot(k)`, niet `tot(dayItems(k))`.
+- **Tekeningen en lange lijsten** worden pas getekend als ze in beeld komen (`content-visibility`). Geef ze altijd een vaste maat, zodat niets verspringt.
+- **Stijl aanpassen?** Wijzig de bestaande regel in `style.css` in plaats van dezelfde regel onderaan nog eens te schrijven.

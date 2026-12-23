@@ -143,7 +143,7 @@ test('vervalste back-up: geen code, geen vastloper, en een gewone back-up blijft
     const goed = { days: { [k]: { items: [{ id: 'a', name: "Kaas & <3 ei", pid: 'ei', g: 55, u: 0, q: 1.5, amt: '1 ei', slot: 'o', kcal: 77.5, p: 7, c: 0, f: 5, vz: 0, t: 5 }, { id: 'b', name: 'M', mid: 'm1', x: 1, amt: '1', slot: 'd', parts: [{ name: 'Ei', pid: 'ei', g: 55, kcal: 1, p: 1, c: 0, f: 0, vz: 0 }], kcal: 1, p: 1, c: 0, f: 0, vz: 0 }], water: [{ ml: 250, t: 1 }], note: 'dag "1"', dt: 'train' } },
       products: { u1: { name: 'L\'Eigen', brand: 'A&B', cat: 'saus', kcal: 10, p: 1, c: 1, f: 0, vz: 0, por: [{ n: '1 el', g: 15 }], code: '5410000000001', tags: ['lact'] } },
       recipes: { r1: { name: 'R', cat: 'd', por: 2, time: 20, url: 'https://a.be/x?y=1&z=2', tags: ['Snel'], ing: [{ t: '2 el "olie"', name: '"olie"', q: 2, u: 'el', g: 30, pid: 'olie' }, { t: 'zout', name: 'zout', q: null, u: '', g: null, pid: '-' }], map: { '2 el "olie"': 'olie' }, tools: ['Pan'], steps: ['Bak op < 100 °C'], tips: [], img: '', photo: false, at: 1 } },
-      shop: { s1: { text: 'melk', pid: '', cat: 'zuivel', q: 2, rep: false, note: '', src: "b:Stoofvlees met frietjes", done: false, at: 3 } }, body: { [k]: { w: 70.5, taille: 80 } }, settings: { main: { kcal: 1800, pp: 25, taste: { 'Pasta "x"': 2 }, fav: ['p:ei'], quiz: { niet: ['vis'] } } } };
+      shop: { s1: { text: 'melk', pid: '', cat: 'zuivel', q: 2, rep: false, note: '', src: "b:Stoofvlees met frietjes", done: false, at: 3 } }, body: { [k]: { w: 70.5, taille: 80 } }, settings: { main: { kcal: 1800, pp: 25, taste: { 'Pasta "x"': 2 }, fav: ['p:ei'], recur: [{ id: 'r1', slot: 'o', item: { name: 'Ei', pid: 'ei', g: 55, amt: '1 ei', kcal: 77, p: 7, c: 0, f: 5, vz: 0 }, days: 'all', from: k }, { id: 'r2', slot: 'l', item: { name: 'Brood', pid: 'brood', g: 35, amt: '1 snee', kcal: 80, p: 3, c: 14, f: 1, vz: 2 }, days: 'wk', from: k }], quiz: { niet: ['vis'] } } } };
     const f = o => new File([JSON.stringify({ app: 'mijn-voeding', S: o, M: {} })], 'b.json'), gelijk = [];
     for (const kd in goed) for (const id in goed[kd]) { const a = schoon(kd, id, goed[kd][id]), s = o => JSON.stringify(o, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v); if (s(a) !== s(goed[kd][id])) gelijk.push(kd + ': ' + s(a)); }
     const slecht = JSON.parse(JSON.stringify(goed)); slecht.settings.main.pp = '25' + X; slecht.settings.main.h = X; slecht.shop.s1.q = '2' + X; slecht.recipes.r1.url = 'javascript:window.__fout=1'; slecht.recipes.r1.por = X; slecht.days['x' + X] = slecht.days[k]; slecht.days['2026-01-06'] = { items: 'kapot', water: 3 }; slecht.meals = { m: { items: 5 } }; slecht.products['p' + X] = goed.products.u1; slecht.hack = { a: 1 };
@@ -177,5 +177,37 @@ test('twee accounts op één toestel: gegevens mengen nooit vanzelf', { skip }, 
   assert.deepEqual(await p.evaluate(() => Object.keys(S.meals)), ['vanB']); assert.deepEqual(await van('b'), ['vanB']); assert.deepEqual(await van('a'), ['vanA']);
   /* link met andermans inlogtokens doet niets */
   await p.goto(basis + '#access_token=x&refresh_token=y'); await p.reload(); await p.waitForFunction(() => geladen); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => location.hash), '');
+  assert.deepEqual(p.fouten, []); await c.close();
+});
+test('snel én juist: onthouden rekenwerk is altijd gelijk aan opnieuw rekenen', { skip }, async () => {
+  const c = await nieuw({});
+  /* enkel hier: het blok rond app.js weg, zodat de test bij de binnenkant kan */
+  await c.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: readFileSync(R + 'app.js', 'utf8').replace(/^\{$/m, '').replace(/\}\s*$/, '') }));
+  const p = await open(c);
+  const r = await p.evaluate(() => {
+    let z = 11; const R = n => { z = (z * 1103515245 + 12345) & 0x7fffffff; return z % n; }, td = today(), dag = () => addD(td, -R(40));
+    const item = () => { const q = prod(['kip', 'ei', 'appel', 'broccoli', 'eigen1'][R(5)]) || prod('kip'), g = 20 + R(200); return { id: 'i' + R(1e9), name: q.name, pid: q.id, g, u: 'g', q: g, amt: g + ' g', slot: ['o', 'l', 'd', 't'][R(4)], ...(R(6) ? {} : { rid: 'r1' }), ...forG(q, g) }; };
+    const foto = () => JSON.stringify([dstats(), usage(), streakInfo(), goals(), prods(), recList(), dayTot(td), [0, 1, 2, 3].map(i => dayTot(addD(td, -i))), canMake().map(x => [x.id, x.N, x.hv])], (k, v) => v instanceof Set ? [...v] : v);
+    put('recipes', 'r1', { name: 'Kip', cat: 'd', por: 2, ing: [{ t: '200 g kip', name: 'kip', q: 200, u: 'g', g: 200, pid: 'kip' }, { t: '1 x', name: 'x', q: 50, u: 'g', g: 50, pid: 'eigen1' }], tags: [], steps: [], at: 1 });
+    const doe = [() => setDay(dag(), [item(), item(), item()]), () => { const d = dag(); setDay(d, dayItems(d).slice(1)); }, () => setWater(dag(), [{ id: 'w', ml: 500 + R(2000) }]), () => put('products', 'eigen1', { name: 'Eigen ' + R(5), cat: ['groente', 'fruit', 'eiwit'][R(3)], kcal: 50 + R(300), p: R(30), c: 5, f: 5, vz: 1, por: [{ n: '1', g: 50 }] }), () => put('products', 'kip', { name: 'Kip ' + R(4), kcal: 100 + R(50), p: 20 + R(9), c: 0, f: 2, vz: 0 }), () => del('products', ['kip', 'eigen1'][R(2)]), () => saveSet({ kcal: 1500 + R(900), wGoal: 1000 + R(1500), train: { on: !!R(2), days: [R(7)], extra: 250 } }), () => put('fridge', 'kip', { at: 1 }), () => del('fridge', 'kip'), () => put('recipes', 'r1', { ...S.recipes.r1, por: 1 + R(4), name: 'Kip ' + R(9) }), () => put('body', td, { w: 60 + R(20) })];
+    const fout = []; for (let i = 0; i < 250; i++) { const n = R(doe.length); doe[n](); const a = foto(); leegCaches(); dgC = new WeakMap(); riC = new WeakMap(); gC = null; Object.keys(S.days).forEach(k => { S.days[k] = { ...S.days[k], items: dayItems(k).slice() }; }); if (foto() !== a) fout.push(i + ':' + n); }
+    return fout.slice(0, 5);
+  });
+  assert.deepEqual(r, []); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('alle recepttekeningen verschijnen, met unieke verwijzingen', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  await p.evaluate(() => { for (let i = 0; i < 24; i++) put('recipes', 'x' + i, { name: 'Pasta ' + (i % 5), cat: 'd', por: 1, ing: [{ t: 'pasta', name: 'pasta', q: 1, u: '', g: 80, pid: 'pasta' }], tags: [], steps: [], at: i + 1 }); });
+  await p.click('nav [data-tab=ideeen]'); await p.waitForFunction(() => document.querySelectorAll('.rcard svg.dish').length === document.querySelectorAll('.rcard').length && document.querySelectorAll('.rcard').length >= 24);
+  assert.equal(await p.evaluate(() => { const i = [...document.querySelectorAll('#view [id]')].map(x => x.id); return i.length - new Set(i).size; }), 0);
+  assert.deepEqual(p.fouten, []); await c.close();
+});
+test('lange productlijst: een rij verspringt niet als je erop tikt', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c); await p.setViewportSize({ width: 360, height: 740 });
+  await p.evaluate(() => { for (let i = 0; i < 80; i++) put('products', 'lang' + i, { name: 'Een heel lange productnaam die over meerdere regels loopt ' + i, cat: 'granen', kcal: 100, p: 11.5, c: 22, f: 13, vz: 14, por: [{ n: '1', g: 50 }] }); });
+  await p.click('#btnMore'); await p.click('[data-mseg=producten]'); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 12000)); await p.waitForTimeout(400);
+  const top = () => p.evaluate(() => { window.__id = window.__id || [...document.querySelectorAll('[data-tf2]')].find(e => e.getBoundingClientRect().top > 250).dataset.tf2; return document.querySelector(`[data-tf2="${window.__id}"]`).getBoundingClientRect().top; });
+  const a = await top(); await p.evaluate(() => document.querySelector(`[data-tf2="${window.__id}"]`).click()); await p.waitForTimeout(400); const z = await top();
+  assert.ok(Math.abs(a - z) < 2, a + ' → ' + z); await p.evaluate(() => document.querySelector(`[data-tf2="${window.__id}"]`).click()); await p.waitForTimeout(400); assert.ok(Math.abs(a - await top()) < 2);
   assert.deepEqual(p.fouten, []); await c.close();
 });
