@@ -1,7 +1,7 @@
 /* Zorgt dat de app meteen en ook zonder internet opent. Verhoog VERSIE (en APPV in app.js) bij elke nieuwe versie.
    Op hetzelfde adres (…github.io) staan nog apps: enkel caches die met "mijn-voeding-" beginnen, zijn van ons. */
-const VERSIE='mijn-voeding-v48',HULP='mijn-voeding-hulp-1';
-const BESTANDEN=['./','style.css','data.js','ideeen.js','store.js','gerechten.js','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','vendor/zxing.min.js','fonts/manrope-latin.woff2','fonts/young-serif-latin.woff2','fonts/young-serif-latin-ext.woff2','fonts/manrope-latin-ext.woff2'];
+const VERSIE='mijn-voeding-v49',HULP='mijn-voeding-hulp-1';
+const BESTANDEN=['./','style.css','data.js','ideeen.js','store.js','gerechten.js','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','vendor/zxing.min.js','fonts/manrope-latin.woff2','fonts/manrope-latin-ext.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIE).then(c=>c.addAll(BESTANDEN.map(b=>new Request(b,{cache:'reload'})))).then(()=>caches.keys())
   /* t.e.m. v38 vroeg de app niets: die ene keer meteen overnemen. Daarna beslis je zelf met "Vernieuwen". */
   .then(ks=>{const v=ks.filter(k=>k!==VERSIE).map(k=>+(/^mijn-voeding-v(\d+)$/.exec(k)||[])[1]).filter(Boolean);if(v.length&&Math.max(...v)<39)return self.skipWaiting()}))});
