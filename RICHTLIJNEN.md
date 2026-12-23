@@ -197,3 +197,5 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Streng beleid in `index.html`** (Content-Security-Policy): enkel eigen scripts, dus geen `onclick="…"` in html en geen scripts van elders.
 - **Accounts mengen nooit vanzelf:** `Sync.kijkEigenaar` stopt de synchronisatie als de gegevens op het toestel van een ander account zijn.
 - **`supabase.sql` en `SQL` in `store.js` zijn gelijk** en mogen opnieuw uitgevoerd worden.
+- **Ook getallen en kleuren gaan door `esc()`** (v45): opgeslagen waarden vertrouwen we nooit, ook al keek `schoon` ze na.
+- **Beschadigde opslag:** lukt het openen niet, dan start de app opnieuw met enkel wat door `schoon` raakt. Er wordt niets gewist.

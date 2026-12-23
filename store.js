@@ -139,11 +139,26 @@ function schoon(kind,id,data){
     o.ing=objs(o.ing).map(i=>({...i,t:String(i.t??i.name??''),name:String(i.name??i.t??''),...('pid' in i?{pid:String(i.pid??'')}:{})}));
     o.url=data.url?webURL(data.url):'';o.img=data.img?webURL(data.img):'';if(!SLOTOK.includes(o.cat))o.cat='d';o.por=Math.max(1,Math.min(100,getalOf(o.por,1)));o.time=getalOf(o.time,'');if('map' in o&&!isObj(o.map))o.map={}}
   else if(kind==='shop'){if(!o.text)return null;o.text=String(o.text);if('q' in o)o.q=Math.max(1,getalOf(o.q,1));['note','src','pid','cat'].forEach(k=>{if(k in o)o[k]=String(o[k]??'')});if(typeof data.src==='string'&&!/[<>]/.test(data.src))o.src=data.src.slice(0,300)}
-  else if(kind==='reviews'){if(!isObj(o.avg)||!isObj(o.goal)||o.mon!==id)return null;['notice','good','bad'].forEach(k=>{o[k]=strs(o[k])});o.kcalDays=(Array.isArray(o.kcalDays)?o.kcalDays:[]).slice(0,7).map(x=>getalOf(x,0));o.body=objs(o.body)}
+  else if(kind==='reviews'){if(!isObj(o.avg)||!isObj(o.goal)||o.mon!==id)return null;['n','ph','wh'].forEach(k=>{o[k]=getalOf(o[k],0)});['notice','good','bad'].forEach(k=>{o[k]=strs(o[k])});o.kcalDays=(Array.isArray(o.kcalDays)?o.kcalDays:[]).slice(0,7).map(x=>getalOf(x,0));o.body=objs(o.body)}
   else if(kind==='body')Object.keys(o).forEach(k=>{const n=getalOf(o[k]);if(n===undefined)delete o[k];else o[k]=n});
   else if(kind==='settings'&&id==='main'&&typeof DEF!=='undefined'){if('recur' in o)o.recur=objs(o.recur);Object.keys(DEF).forEach(k=>{if(!(k in o)||DEF[k]==null)return;const soort=v=>Array.isArray(v)?'lijst':typeof v;
     if(typeof DEF[k]==='number'){const n=getalOf(o[k]);if(n===undefined)delete o[k];else o[k]=n}else if(o[k]!=null&&soort(DEF[k])!==soort(o[k]))delete o[k]})}
-  return o}
+  vormVast(kind,o);return o}
+/* lijsten blijven lijsten, keuzes blijven bekende keuzes: anders loopt een scherm vast */
+function vormVast(kind,o){
+  const lijst=(x,...ks)=>ks.forEach(k=>{if(k in x)x[k]=strs(x[k])}),groep=(x,...ks)=>ks.forEach(k=>{if(k in x&&!isObj(x[k]))delete x[k]}),tekst=(x,...ks)=>ks.forEach(k=>{if(k in x&&typeof x[k]!=='string')delete x[k]}),keuze=(x,k,l)=>{if(k in x&&!l.includes(x[k]))delete x[k]};
+  if(kind==='days'){lijst(o,'recDone');keuze(o,'dt',['train','rest']);keuze(o,'tt',['o','m','a'])}
+  if(kind==='products'&&'un' in o&&!(Array.isArray(o.un)&&o.un.length===2&&o.un.every(x=>typeof x==='string')))delete o.un;
+  if(kind==='shop')tekst(o,'pl');
+  if(kind!=='settings')return;
+  lijst(o,'fav');groep(o,'maatje','wch','taste','quiz','cyc','train');tekst(o,'shopWeek');
+  if('recur' in o)o.recur=objs(o.recur).filter(x=>isObj(x.item)&&Array.isArray(x.days)).map(x=>({...x,item:wasItem(x.item)}));
+  if(o.quiz)lijst(o.quiz,'niet','meer','moeilijk');
+  if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a'])}
+  if(o.cyc)['len','plen'].forEach(k=>{if(k in o.cyc&&!(getalOf(o.cyc[k])>0))delete o.cyc[k]});
+  const m=o.maatje;if(m){lijst(m,'own','msSeen');groep(m,'col','on','look');tekst(m,'petName');if(m.on){lijst(m.on,'acc','room','pacc');tekst(m.on,'out','pet')}if(m.look)tekst(m.look,'skin','hair','style')}}
+/* beschadigde opslag: in het geheugen enkel houden wat klopt; op het toestel wordt niets gewist */
+function enkelWatKlopt(){KINDS.forEach(k=>Object.keys(S[k]).forEach(id=>{const d=schoon(k,id,S[k][id]);if(d)S[k][id]=d;else delete S[k][id]}))}
 
 /* ---------- Synchronisatie met Supabase (optioneel) ---------- */
 /* de geheime sleutel van een project mag nooit in een app: die negeert alle toegangsregels */
