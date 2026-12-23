@@ -199,3 +199,4 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **`supabase.sql` en `SQL` in `store.js` zijn gelijk** en mogen opnieuw uitgevoerd worden.
 - **Ook getallen en kleuren gaan door `esc()`** (v45): opgeslagen waarden vertrouwen we nooit, ook al keek `schoon` ze na.
 - **Beschadigde opslag:** lukt het openen niet, dan start de app opnieuw met enkel wat door `schoon` raakt. Er wordt niets gewist.
+- **Eerste keer synchroniseren:** eerst ophalen, dan versturen (v46). Vult de app zelf iets in bij de instellingen, zet die naam dan ook in `automatischIsOud`.

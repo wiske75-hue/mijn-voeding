@@ -69,3 +69,17 @@ test('slot: vreemde code draait niet, onze eigen onderdelen wel', { skip }, asyn
 test('moment kiezen past de titel aan', { skip }, async () => {
   const c = await nieuw(); await binnen(c, true); const p = await open(c); await doe(p, () => openAmount('brood')); await p.click('#sh details.more summary >> nth=0'); await p.selectOption('#slotSel', 'd'); assert.match(await p.locator('#sh details:has(#slotSel) summary b').textContent(), /diner|avond/i); assert.deepEqual(p.fouten, []); await c.close();
 });
+/* nagebootste online kant, enkel voor account A */
+const nieuwToestel = async (rijen, voor) => { const c = await nieuw({}), p = await open(c); await p.waitForTimeout(150); const r = await p.evaluate(async ([rijen, voor]) => {
+  let rows = rijen; const sb = { from: () => { let s = ''; const q = { select: () => q, eq: () => q, gt: (_, x) => { s = x; return q; }, order: () => q, range: async () => ({ data: rows.filter(r => r.updated_at > s) }), upsert: async n => { n.forEach(r => { rows = rows.filter(x => x.kind + x.id !== r.kind + r.id); rows.push(JSON.parse(JSON.stringify(r))); }); return {}; } }; return q; } };
+  if (voor) (0, eval)(voor); localStorage.setItem('mijnvoeding:sync', '{}'); Sync.cfg = { url: 'https://x.supabase.co', key: 'k', pulled: null }; Sync.allesInRij(); Sync.sb = sb; Sync.user = { id: 'A', email: 'a' }; await Sync.now();
+  const on = (k, id) => rows.find(r => r.kind === k && r.id === id); return { err: Sync.err, hier: S.settings.main, online: on('settings', 'main').data, ex1: S.recipes.ex1 && S.recipes.ex1.name, ex1on: on('recipes', 'ex1'), ex2: 'ex2' in S.recipes, eigen: !!on('products', 'px'), rij: queue.length }; }, [rijen, voor]); assert.deepEqual(p.fouten, []); await c.close(); return r; };
+const ON = (kind, id, data, deleted = false) => ({ user_id: 'A', kind, id, data, deleted, updated_at: '2026-01-01T00:00:00.000Z' });
+test('nieuw toestel: doelen, aangepaste en verwijderde voorbeeldrecepten online blijven', { skip }, async () => {
+  const r = await nieuwToestel([ON('settings', 'main', { kcal: 1650, recSeed: true }), ON('recipes', 'ex1', { name: 'Mijn versie', cat: 'o', por: 1, ing: [], ex: true }), ON('recipes', 'ex2', null, true)], "put('products','px',{name:'Van dit toestel'})");
+  assert.equal(r.err, ''); assert.equal(r.hier.kcal, 1650); assert.equal(r.online.kcal, 1650); assert.equal(r.ex1, 'Mijn versie'); assert.equal(r.ex1on.data.name, 'Mijn versie'); assert.equal(r.ex2, false); assert.equal(r.eigen, true); assert.equal(r.rij, 0);
+});
+test('eerste keer koppelen: wat je hier zelf het laatst instelde, wint en gaat online', { skip }, async () => {
+  const r = await nieuwToestel([ON('settings', 'main', { kcal: 1650 })], "put('settings','main',{...S.settings.main,kcal:1800})"); assert.equal(r.err, ''); assert.equal(r.hier.kcal, 1800); assert.equal(r.online.kcal, 1800);
+  const l = await nieuwToestel([]); assert.equal(l.err, ''); assert.ok(l.online.recSeed); assert.ok(l.ex1on);
+});

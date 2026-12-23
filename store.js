@@ -207,6 +207,12 @@ alter table public.docs add constraint docs_geldig check (
   and (data is null or (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 1000000))
 ) not valid;`;
 
+/* wat de app zelf invulde (voorbeeldrecepten, weekinstelling) telt als oud: alles wat online staat, gaat voor */
+function automatischIsOud(){
+  const o=S.settings.main,m=o&&o.maatje;if(o&&Object.keys(o).every(k=>k==='recSeed'||k==='shopWeek'||(k==='maatje'&&isObj(m)&&Object.keys(m).every(x=>x==='msSeen')))){M.settings.main=1;markeer('settings','main')}
+  /* een voorbeeldrecept dat je nooit aanpaste: opgeslagen op het moment dat het gemaakt werd */
+  Object.keys(S.recipes).forEach(id=>{const r=S.recipes[id];if(r.ex&&Math.abs(M.recipes[id]-r.at)<10000){M.recipes[id]=1;markeer('recipes',id)}})}
+
 const Sync={
   cfg:null,sb:null,user:null,ander:false,busy:false,last:null,err:'',t:null,
   load(){try{this.cfg=JSON.parse(localStorage.getItem(LC)||'null')}catch(e){this.cfg=null}},
@@ -237,30 +243,34 @@ const Sync={
     if(!navigator.onLine){this.err='Offline: wordt later gesynchroniseerd';setStatus();return}
     this.busy=true;setStatus();
     try{
-      // 1. eigen wijzigingen versturen
-      const seen=new Set(),rows=[],verstuurd=new Map();
-      for(const [k,id] of queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);
-        const deleted=!(id in S[k]);const t=deleted?(T[k][id]||Date.now()):(M[k][id]||Date.now());
-        verstuurd.set(key,tijdVan(k,id));rows.push({user_id:uid,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
-      for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
-      /* wat intussen opnieuw gewijzigd is, blijft in de rij */
-      queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;
-      // 2. wijzigingen van andere toestellen ophalen
-      const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
-      for(;;){
-        const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at').eq('user_id',uid).gt('updated_at',since).order('updated_at').range(from,from+999);
-        if(error)throw error;
-        if(!this.user||this.user.id!==uid)throw new Error('session missing');
-        for(const r of data){if(!KINDS.includes(r.kind)||!okId(r.kind,r.id))continue;const rt=Date.parse(r.updated_at);if(!Number.isFinite(rt))continue;
-          const nw=r.deleted?null:schoon(r.kind,r.id,r.data);if(!r.deleted&&!nw){if(r.updated_at>max)max=r.updated_at;continue}const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
-          if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=nw;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
-          if(r.updated_at>max)max=r.updated_at}
-        if(data.length<1000)break;from+=1000}
+      /* eerste keer met dit account: eerst ophalen, zodat een nieuw toestel nooit iets over je gegevens online heen schrijft */
+      let max;if(!this.cfg.pulled){automatischIsOud();max=await this.haal(uid);await this.stuur(uid)}else{await this.stuur(uid);max=await this.haal(uid)}
       await allesBewaard();this.cfg.pulled=max;this.save();this.err='';this.last=new Date();
-      if(changed)onChange();
     }catch(e){this.err='Synchroniseren mislukt: '+nlErr(e)}
     this.busy=false;setStatus();
   },
+  async stuur(uid){
+    // 1. eigen wijzigingen versturen
+    const seen=new Set(),rows=[],verstuurd=new Map();
+    for(const [k,id] of queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);
+      const deleted=!(id in S[k]);const t=deleted?(T[k][id]||Date.now()):(M[k][id]||Date.now());
+      verstuurd.set(key,tijdVan(k,id));rows.push({user_id:uid,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
+    for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
+    /* wat intussen opnieuw gewijzigd is, blijft in de rij */
+    queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;},
+  async haal(uid){
+    // 2. wijzigingen van andere toestellen ophalen
+    const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
+    for(;;){
+      const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at').eq('user_id',uid).gt('updated_at',since).order('updated_at').range(from,from+999);
+      if(error)throw error;
+      if(!this.user||this.user.id!==uid)throw new Error('session missing');
+      for(const r of data){if(!KINDS.includes(r.kind)||!okId(r.kind,r.id))continue;const rt=Date.parse(r.updated_at);if(!Number.isFinite(rt))continue;
+        const nw=r.deleted?null:schoon(r.kind,r.id,r.data);if(!r.deleted&&!nw){if(r.updated_at>max)max=r.updated_at;continue}const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
+        if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=nw;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
+        if(r.updated_at>max)max=r.updated_at}
+      if(data.length<1000)break;from+=1000}
+    if(changed)onChange();return max},
   async signIn(email,pw){const {error}=await this.sb.auth.signInWithPassword({email,password:pw});if(error)throw error},
   async signUp(email,pw){const {data,error}=await this.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;return data},
   async signOut(){try{await this.sb.auth.signOut({scope:'local'})}catch(e){}this.user=null;this.ander=false;setStatus()},
