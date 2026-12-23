@@ -1518,3 +1518,19 @@ h2.sec::before{display:none}
   .medit li .mrm{order:1}
   .medit li .stepper{order:2}
 }
+/* ---------- v42: hoeveelheden in een recept, nieuw product bovenaan ---------- */
+.tools .breed{grid-column:1/-1}
+.tools .breed span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sech.rh2{margin:24px 0 6px;align-items:center}
+.sech.rh2 .rh{margin:0}
+.iemaat{flex:none;display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:8px;padding-right:8px;font-size:14px;font-weight:700;color:var(--mut)}
+.iemaat input{width:58px;min-height:44px;margin:0;padding:0 4px;border:0;background:transparent;box-shadow:none;text-align:right;font-size:16px;font-weight:700;color:var(--ink);border-radius:8px;font-variant-numeric:tabular-nums}
+.iemaat select{width:auto;max-width:92px;min-height:44px;margin:0;padding:0 2px;border:0;background:transparent;box-shadow:none;font-size:14px;font-weight:700;color:var(--ink);border-radius:8px}
+.iemaat input:focus,.iemaat select:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.iel .hd{padding:12px 2px 2px;background:none;box-shadow:none;font-weight:800;font-size:13px;color:var(--mut)}
+@media (max-width:345px){
+  .iel li{flex-wrap:nowrap}
+  .iel li .t{flex:1 1 0}
+  .iel li .mrm{order:2}
+  .iemaat input{width:48px}
+}

@@ -115,3 +115,24 @@ test('hoeveelheid in een maaltijd precies intikken', { skip }, async () => {
   const r = await p.evaluate(() => Object.values(S.days)[0].items[0]); assert.equal(r.x, 1.25); assert.equal(r.parts[1].g, 37.5); assert.equal(Math.round(r.parts[1].kcal), 150); assert.equal(r.parts[0].g, 25);
   assert.deepEqual(p.fouten, []); await c.close();
 });
+test('recept: hoeveelheden precies aanpassen, in eigen maat of in gram', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c);
+  await p.evaluate(() => { put('settings', 'main', { ...(S.settings.main || {}), tourDone: true, recSeed: true });
+    put('recipes', 'rt', { name: 'Testpasta', cat: 'd', por: 2, tags: [], tools: [], steps: ['Kook.'], map: {}, at: 1, ing: [{ t: '200 g pasta', name: 'pasta', q: 200, u: 'g', g: 200, pid: 'pasta' }, { t: '1 ui, gesnipperd', name: 'ui, gesnipperd', q: 1, u: '', g: 110, pid: 'ui' }, { t: 'zout', name: 'zout', q: null, u: '', g: null, pid: '-' }] }); });
+  await p.click('nav [data-tab=ideeen]'); await p.click('[data-rec=rt]'); await p.click('[data-ringe]');
+  await p.fill('[data-ieq="0"]', '175,5'); await p.fill('[data-ieq="1"]', '1,5'); await p.click('#ieok');
+  let r = await p.evaluate(() => S.recipes.rt.ing); assert.deepEqual([r[0].g, r[0].t], [175.5, '175,5 g pasta']); assert.deepEqual([r[1].g, r[1].t, r[1].pid], [165, '1,5 ui, gesnipperd', 'ui']); assert.equal(r[2].t, 'zout');
+  await p.click('[data-ringe]'); await p.selectOption('[data-ieu="1"]', 'g'); await p.fill('[data-ieq="1"]', '82'); await p.click('#ieok');
+  r = await p.evaluate(() => S.recipes.rt.ing); assert.deepEqual([r[1].g, r[1].u, r[1].pid], [82, 'g', 'ui']);
+  /* bewerken leest hetzelfde terug */
+  await p.click('[data-redit]'); await p.click('#rok'); r = await p.evaluate(() => S.recipes.rt.ing); assert.deepEqual(r.map(i => i.g), [175.5, 82, null]);
+  /* op mijn dag: enkel voor deze keer */
+  await p.click('[data-rday]'); await p.fill('#tdq', '1,25'); await p.click('#tdparts'); await p.fill('[data-mpg="0"]', '60'); await p.click('#ok');
+  const it = await p.evaluate(() => Object.values(S.days).flatMap(d => d.items)[0]); assert.deepEqual([it.x, it.parts[0].g, it.rid], [1.25, 60, 'rt']); assert.equal(await p.evaluate(() => S.recipes.rt.ing[0].g), 175.5);
+  assert.deepEqual(p.fouten, []); await c.close();
+});
+test('nieuw product staat bovenaan, voor de lange lijst', { skip }, async () => {
+  const c = await nieuw({}), p = await open(c); await p.evaluate(() => put('settings', 'main', { ...(S.settings.main || {}), tourDone: true }));
+  await p.click('nav [data-tab=ideeen]'); await p.click('[data-iseg=ideeen]'); await p.locator('[data-fridgeopen]').first().click(); await p.click('#fAdd'); await p.waitForTimeout(500);
+  const y = (await p.locator('#pkNew').boundingBox()).y; assert.ok(y < 420, 'Nieuw product staat op ' + y); assert.deepEqual(p.fouten, []); await c.close();
+});

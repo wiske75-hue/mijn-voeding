@@ -186,3 +186,5 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Aanmoediging:** korte, warme zinnen in `ZIN` en `MAATZIN`. Geen schuldgevoel, geen "Goed bezig" op herhaling. `beurt` zorgt dat een zin pas terugkomt als de andere geweest zijn.
 - **Zaadjes** (`ZA`) enkel verhogen: het saldo wordt telkens opnieuw berekend, dus verlagen neemt iets af van wat iemand al had.
 - **Klassen niet hergebruiken:** `.rk` had twee betekenissen en maakte een reuzencirkel. Geef een nieuw onderdeel een eigen naam.
+- **Hoeveelheden tik je precies in,** in een maaltijd (`openMealAmount`), een recept (`openIngEdit`) en bij "Op mijn dag". Rekenen gebeurt tijdens het typen, zonder het venster te hertekenen.
+- **Nieuw product staat bovenaan** elke lijst waaruit je kiest, nooit onder de lijst.

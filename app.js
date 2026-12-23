@@ -544,18 +544,18 @@ function openAdd(slot){
   addCtx={qh:null,slot,date:st.date,tab:usage().rec.length?'recent':favs().length?'fav':'alles',parsed:null,q:'',sel:new Map(),multi:false,added:[],online:null,onlineQ:''};
   sheet('Toevoegen aan '+slotName(slot).toLowerCase(),
    '<div class="sbox">'+I.search+'<input type="search" id="q" placeholder="Zoek, of typ: 2 sneden brood met kaas…" autocomplete="off" enterkeyhint="done" aria-label="Zoek een product, of typ wat je at"><button class="sbtn" id="tScan" aria-label="Barcode scannen">'+I.scan+'</button><button class="sbtn" id="tLabel" aria-label="Foto van het etiket">'+I.cam+'</button></div>'+
+   '<div class="tools"><button class="btn" id="tNew">'+I.plus+'Nieuw product</button><button class="btn" id="tQuick">'+I.bolt+'Snel calorieën</button></div>'+
    '<div id="parse"></div><div id="tsug"></div>'+
    '<div class="seg sc" id="addtabs" style="margin:12px 0 0"></div>'+
    '<div class="linkrow"><span class="note" id="addtip"></span><button class="linkb" id="multi"></button></div>'+
    '<ul class="res" id="res"></ul>'+
-   '<div class="actions"><button class="btn" id="tNew">'+I.plus+'Nieuw product</button><button class="btn" id="tQuick">'+I.bolt+'Snel calorieën</button></div>'+
    '<div class="sticky-add hid" id="addbar"><span id="addcount" style="flex:1;font-weight:700"></span><button class="btn pri" id="addgo"></button></div>',nice(st.date));
   fillRes();
   $('#q').addEventListener('input',e=>{addCtx.q=e.target.value;fillRes()});
   $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(addCtx.parsed&&addCtx.parsed.items)addParsed();else e.target.blur()}});
   $('#tScan').onclick=()=>openScan();
   $('#tLabel').onclick=()=>openLabel(pid=>openAmount(pid));
-  $('#tNew').onclick=()=>openProductForm(null,pid=>openAmount(pid));
+  $('#tNew').onclick=()=>{const q=$('#q').value.trim();openProductForm(null,pid=>openAmount(pid),{name:/\d/.test(q)?'':q})};
   $('#tQuick').onclick=()=>openQuick();
   $('#multi').onclick=()=>{addCtx.multi=!addCtx.multi;addCtx.sel.clear();fillRes()};
   $('#addgo').onclick=()=>{if(addCtx.multi)openReview();else{closeSheet();toast(nItems(addCtx.added.length)+' toegevoegd aan '+slotName(addCtx.slot).toLowerCase())}};
@@ -845,7 +845,7 @@ function openMealAmount(mid,entry,pre,D0){
     if(q.mprm!=null){D.parts.splice(+q.mprm,1);D.ch=true;buzz();redraw();return}
     if(q.mx){D.x=Math.max(Math.min(.5,D.x),Math.min(20,D.x+(+q.mx)*.5));redraw();return}};
   $('#padd').onclick=()=>{keep();openPicker('Wat doe je erbij?',pid=>{const P=prod(pid);if(!P)return;const a=defAmt(P);const g=a.g||100;D.parts.push({name:P.name,brand:P.brand||'',pid,g,u:'g',q:g,amt:amtText(P,g),...forG(P,g)});D.ch=true;setTimeout(()=>openMealAmount(mid,entry,pre,D),0)})};
-  const build=()=>{keep();const nm=m.name;let it;if(D.ch){it=entryM({name:nm,items:D.parts},null,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}else{it=entryM(m,mid,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}
+  const build=()=>{keep();const nm=m.name;let it;if(D.ch){it=entryM({name:nm,items:D.parts},null,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid;else if(pre&&pre.rid)it.rid=pre.rid}else{it=entryM(m,mid,D.x,D.slot,entry&&entry.id);if(entry&&entry.rid)it.rid=entry.rid}
     if(entry&&entry.rec)it.rec=entry.rec;if(D.rec||it.rec)it=saveRecur(it,D.rec,ctx.date);return it};
   $('#ok').onclick=()=>{if(!D.parts.length)return;const it=build();upsertEntry(ctx.date,it);buzz();closeSheet();if(!entry)toast(m.name+' toegevoegd'+recMsg(D.rec))};
   if($('#asmeal2'))$('#asmeal2').onclick=()=>{const mid2='m'+uid();put('meals',mid2,{name:m.name,items:D.parts.map(({tags,...y})=>y)});const it=build();it.mid=mid2;upsertEntry(ctx.date,it);closeSheet();toast('Opgeslagen bij Mijn maaltijden')};
@@ -1094,10 +1094,10 @@ function zoekProd(q,filter){const n=norm(q);return prods().filter(p=>!filter||fi
 /* opt: {q: alvast ingevulde zoekterm, neg: actie voor "Telt niet mee", terug: actie voor Terug, eens: na één keuze klaar} */
 function openPicker(title,onPick,isOn,opt){
   opt=opt||{};
-  sheet(title,(opt.neg?'<div class="tools pkt"><button class="btn" id="pkNeg">'+I.x+'Telt niet mee</button><button class="btn" id="pkBack">'+I.l+'Terug</button></div><p class="note" style="margin:6px 0 10px">Handig voor kruiden, zout of water. Of kies hieronder welk product het is.</p>':'')+
-   '<input type="search" id="fq" placeholder="Zoek product of merk…" aria-label="Zoek product" value="'+esc(opt.q||'')+'"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button></div><ul class="list" id="fl" style="margin-top:6px"></ul><div class="actions"><button class="btn" id="pkNew">'+I.plus+'Nieuw product</button></div>');
+  sheet(title,(opt.terug&&!opt.neg?'<button class="btn sm" id="pkBack" style="margin:0 0 10px">'+I.l+'Terug</button>':'')+(opt.neg?'<div class="tools pkt"><button class="btn" id="pkNeg">'+I.x+'Telt niet mee</button><button class="btn" id="pkBack">'+I.l+'Terug</button></div><p class="note" style="margin:6px 0 10px">Handig voor kruiden, zout of water. Of kies hieronder welk product het is.</p>':'')+
+   '<input type="search" id="fq" placeholder="Zoek product of merk…" aria-label="Zoek product" value="'+esc(opt.q||'')+'"><div class="tools"><button class="btn acc" id="pkScan">'+I.scan+'Barcode</button><button class="btn" id="pkLbl">'+I.cam+'Foto etiket</button><button class="btn breed" id="pkNew">'+I.plus+'<span>Nieuw product</span></button></div><ul class="list" id="fl" style="margin-top:6px"></ul>');
   const rij=p=>{const on=isOn&&isOn(p.id);return '<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr'+(on?' on':'')+'" data-tf="'+esc(p.id)+'">'+(on?'Toegevoegd':opt.neg?'Kiezen':'Toevoegen')+'</button></li>'};
-  const fill=()=>{const q=$('#fq').value.trim(),L=q?zoekProd(q):prods();$('#fl').innerHTML=!q?byCat(L,rij):L.length?L.slice(0,60).map(rij).join(''):'<li class="leeg"><span class="t">Niets gevonden voor "'+esc(q)+'"<small>Maak het aan met Nieuw product, of zoek op een korter woord.</small></span></li>'};
+  const fill=()=>{const q=$('#fq').value.trim(),L=q?zoekProd(q):prods();$('#pkNew span').textContent=q?'Nieuw product: '+q:'Nieuw product';$('#fl').innerHTML=!q?byCat(L,rij):L.length?L.slice(0,60).map(rij).join(''):'<li class="leeg"><span class="t">Niets gevonden voor "'+esc(q)+'"<small>Maak het aan met Nieuw product, of zoek op een korter woord.</small></span></li>'};
   if(opt.q&&!zoekProd(opt.q).length)$('#fq').value='';
   fill();$('#fq').addEventListener('input',fill);
   const back=pid=>{onPick(pid);if(!opt.eens)openPicker(title,onPick,isOn,opt)};
@@ -1601,7 +1601,7 @@ function addSug(ix){
 function openFridge(q0){
   const n=Object.keys(S.fridge).filter(id=>prod(id)).length;
   sheet('Mijn koelkast','<input type="search" id="kq" placeholder="Zoek in je koelkast, of iets nieuws…" aria-label="Zoek in je koelkast" value="'+esc(q0||'')+'">'+
-   '<div class="tools"><button class="btn pri" id="fAdd">'+I.plus+'Toevoegen</button><button class="btn acc" id="fScan">'+I.scan+'Barcode</button></div>'+(n?'':'<div class="actions"><button class="btn" id="fBasic">Vul met basisproducten</button></div>')+'<ul class="list" id="kl"></ul>',n+(n===1?' product':' producten'));
+   '<div class="tools"><button class="btn pri" id="fAdd">'+I.plus+'Toevoegen</button><button class="btn acc" id="fScan">'+I.scan+'Barcode</button><button class="btn breed" data-knew>'+I.plus+'Nieuw product</button></div>'+(n?'':'<div class="actions"><button class="btn" id="fBasic">Vul met basisproducten</button></div>')+'<ul class="list" id="kl"></ul>',n+(n===1?' product':' producten'));
   const uit=p=>'<li><button class="row" data-ked="'+esc(p.id)+'" aria-label="'+esc(p.name)+' wijzigen">'+esc(p.name)+'<small>'+esc([brandOf(p),'tik om te wijzigen'].filter(Boolean).join(' · '))+'</small></button><button class="fr" data-unf="'+esc(p.id)+'" aria-label="'+esc(p.name)+' uit koelkast halen">Eruit</button></li>',
     erin=p=>'<li><span class="t">'+esc(p.name)+'<small>'+esc(brandOf(p))+'</small></span><button class="fr" data-inf="'+esc(p.id)+'" aria-label="'+esc(p.name)+' in koelkast zetten">Erin</button></li>';
   const fill=()=>{const q=$('#kq').value.trim(),fr=Object.keys(S.fridge).map(prod).filter(Boolean),sub=$('#sh .sh-h small');if(sub)sub.textContent=fr.length+(fr.length===1?' product':' producten');
@@ -1668,7 +1668,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=41;
+const APPV=42;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2126,7 +2126,7 @@ function parseIng(line,map){
     else{const sy=SYN.find(([re])=>re.test(base));const p=(sy&&prod(sy[1]))||findProd(base)||(base!==name.toLowerCase()&&findProd(name.toLowerCase()));pid=p?p.id:''}}
   const p=pid&&pid!=='-'?prod(pid):null;let g=null;
   if(q!=null||u){const qq=q==null?1:q;
-    if(u&&(u[0]==='g'||u[0]==='ml'))g=qq*u[1];
+    if(u&&(u[0]==='g'||u[0]==='ml')){g=qq*u[1];q=g}
     else if(pw&&(!u||u[1]===0||/blik|pak|zak|fles|pot|bakje|doos/.test(u[0])))g=qq*pw;
     else if(u&&u[0]==='snufje')g=0;
     else if(u&&u[1]>0)g=qq*u[1];
@@ -2155,7 +2155,7 @@ function recAuto(r,N){
   return out;
 }
 const recTags=(r,N)=>[...new Set([...recAuto(r,N),...(r.tags||[])])];
-function recParts(r){const n=Math.max(1,+r.por||1);return (r.ing||[]).filter(i=>!i.head&&i.pid&&i.pid!=='-'&&i.g).map(i=>{const p=prod(i.pid);if(!p)return null;const g=i.g/n;return {name:p.name,brand:p.brand||'',pid:p.id,g:Math.round(g),amt:amtText(p,g),...forG(p,g)}}).filter(Boolean)}
+function recParts(r){const n=Math.max(1,+r.por||1);return (r.ing||[]).filter(i=>!i.head&&i.pid&&i.pid!=='-'&&i.g).map(i=>{const p=prod(i.pid);if(!p)return null;const g=i.g/n;return {name:p.name,brand:p.brand||'',pid:p.id,g:Math.round(g*10)/10,amt:amtText(p,g),...forG(p,g)}}).filter(Boolean)}
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 
 /* ---------- Recepten: inlezen van tekst of een link ---------- */
@@ -3115,7 +3115,7 @@ function openRecipe(id,por){
    (()=>{const hv=haveCtx().any?recHave(r):null;if(!hv||!hv.n)return '';return '<div class="rhave'+(hv.all?' all':'')+'"><span class="hvring" style="--fill:'+(hv.h/hv.n*100).toFixed(0)+'"><b>'+hv.h+'/'+hv.n+'</b></span><span class="tx">'+(hv.all?'Je hebt alle '+hv.n+' ingrediënten in huis':'Je hebt '+hv.h+' van de '+hv.n+' ingrediënten in huis')+'<small>'+(hv.all?'Je kan meteen beginnen.':'Ontbreekt: '+esc(hv.miss.slice(0,4).map(i=>i.name.replace(/\s*\(optioneel\)/,'')).join(', ')+(hv.miss.length>4?' en '+(hv.miss.length-4)+' meer':'')))+'</small></span>'+(hv.all?'':'<button class="btn sm" data-rmiss="'+esc(id)+'">'+I.cart+'Op mijn lijst</button>')+'</div>'})()+
    '<div class="ract"><button class="btn pri" data-rday>'+I.plus+'Op mijn dag</button><button class="btn" data-rshop>'+I.cart+'Op mijn lijst</button></div>'+
    '<div class="rpor"><span><b>Porties</b><small>'+(N.known?'samen '+n0(pp.kcal*P)+' kcal':'')+'</small></span><span class="stepper"><button data-rp="-1" aria-label="Eén portie minder">−</button><b>'+fmtQ(P)+'</b><button data-rp="1" aria-label="Eén portie meer">+</button></span></div>'+
-   '<h3 class="rh">Ingrediënten</h3><ul class="rings">'+ings.map(i=>i.head?'<li class="hd">'+esc(i.name)+'</li>':'<li><span><b>'+esc(ingQty(i,f))+'</b> '+esc(i.name)+'</span>'+(hvC.any&&ingHave(i,hvC)?'<em>in huis</em>':'')+'</li>').join('')+'</ul>'+
+   '<div class="sech rh2"><h3 class="rh">Ingrediënten</h3>'+(ings.length?'<button class="btn sm" data-ringe>'+I.pen+'Aanpassen</button>':'')+'</div><ul class="rings">'+ings.map(i=>i.head?'<li class="hd">'+esc(i.name)+'</li>':'<li><span><b>'+esc(ingQty(i,f))+'</b> '+esc(i.name)+'</span>'+(hvC.any&&ingHave(i,hvC)?'<em>in huis</em>':'')+'</li>').join('')+'</ul>'+
    (tools.length?'<h3 class="rh">Benodigdheden</h3><ul class="rtools">'+tools.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
    (steps.length?'<h3 class="rh">Bereiding</h3><ol class="rsteps">'+steps.map(x=>/:$/.test(x)?'<li class="hd">'+esc(x)+'</li>':'<li><span>'+esc(x)+'</span></li>').join('')+'</ol>':'')+
    ((r.tips||[]).length?'<h3 class="rh">Tips</h3><ul class="rtips">'+r.tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
@@ -3126,6 +3126,7 @@ function openRecipe(id,por){
   fillFotos($('#sh'));
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.rp){const np=Math.max(1,Math.min(40,P+ +d.rp));if(np!==P){const y=$('#sh').scrollTop;openRecipe(id,np);$('#sh').scrollTop=y}return}
+    if('ringe' in d){openIngEdit(r,x=>{if(idee)IDEE={...r,...x};else put('recipes',id,{...S.recipes[id],...x});toast('Hoeveelheden opgeslagen');openRecipe(id,P)},()=>openRecipe(id,P));return}
     if('rday' in d){openToDay('r:'+id,1,()=>openRecipe(id,P));return}
     if('rshop' in d){shopRecipe(id,P);return}
     if(d.rmiss){{const hv=recHave(r);hv.miss.forEach(i=>shopAdd({text:i.name,pid:i.pid||'',note:r.name,src:recSrc(id)}));b.innerHTML=I.ok+'Op je lijst';b.disabled=true;toast(nItems(hv.miss.length)+' op je boodschappenlijst')}return}
@@ -3133,6 +3134,42 @@ function openRecipe(id,por){
     if('iedit' in d){openMealAmount(null,null,{name:r.name,items:recParts(r),slot:r.cat,date:st.date});return}
     if('redit' in d){openRecipeForm(id);return}
     if('rshare' in d){shareRecipe(id,P);return}};
+}
+/* hoeveelheden van een recept precies aanpassen: in de eigen maat (2 el, 1 stuk) of in gram.
+   r: {name,por,ing,map}. klaar krijgt {ing,map}; terug sluit zonder iets te veranderen */
+const QPRE=/^(\d+\s+\d\/\d|\d\/\d|\d*\s*[½¼¾⅓⅔⅛]|\d+(?:[.,]\d+)?(?:\s*(?:-|–|à|a|tot)\s*\d+(?:[.,]\d+)?(?=\s|[a-z]))?)/i;
+function ingZet(o,v,gram){const w=gTxt(v),i=o.i0;let t;
+  if(i.u==='g'||i.u==='ml')t=w+' '+i.u+' '+i.name;else if(gram)t=w+' g '+i.name;
+  else if(i.q!=null&&QPRE.test(i.t))t=i.t.replace(QPRE,w);else t=w+' '+(i.u&&i.u!=='stuk'?i.u+' ':'')+i.name;
+  const n=parseIng(t,i.pid?{[t]:i.pid}:null);
+  if(!gram&&i.g!=null&&i.q)n.g=Math.round(i.g/i.q*v*10)/10;
+  return {...n,pid:i.pid}}
+function openIngEdit(r,klaar,terug){
+  const L=(r.ing||[]).map(i=>({i,i0:i,gram:i.q==null}));let anders=false;
+  const por=Math.max(1,num(r.por)||1),info=i=>{const p=i.pid&&i.pid!=='-'&&prod(i.pid);return i.pid==='-'?'telt niet mee':!p?'nog niet gekoppeld':i.g==null?'nog geen hoeveelheid':(i.u==='g'||i.u==='ml'?'':n0(i.g)+' g · ')+n0(p.kcal*i.g/100)+' kcal'};
+  const som=()=>{const N=recNut({ing:L.map(o=>o.i),por});return N.known?pvHTML(N.per):'<span>Nog geen voedingswaarden</span>'};
+  const rij=(o,x)=>{const i=o.i0;if(i.head)return '<li class="hd">'+esc(i.name)+'</li>';const vast=i.pid==='-'&&i.q==null,eigen=i.u==='g'||i.u==='ml'?i.u:i.u||'stuk',keus=i.q!=null&&i.g>0&&eigen!=='g'&&eigen!=='ml'&&i.pid!=='-';
+    return '<li><span class="t"><b>'+esc(i.name)+'</b><small data-iei="'+x+'">'+esc(info(o.i))+'</small></span>'+(vast?'':'<span class="iemaat"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-ieq="'+x+'" value="'+(o.i.q==null?'':gTxt(o.gram?o.i.g:o.i.q))+'" placeholder="…" aria-label="Hoeveelheid '+esc(i.name)+'">'+
+      (keus?'<select data-ieu="'+x+'" aria-label="Maat voor '+esc(i.name)+'"><option value="">'+esc(eigen)+'</option><option value="g"'+(o.gram?' selected':'')+'>gram</option></select>':'<span>'+esc(i.q==null?'g':eigen)+'</span>')+'</span>')+
+      '<button class="icon-btn mrm" data-iex="'+x+'" aria-label="'+esc(i.name)+' weglaten">'+I.x+'</button></li>'};
+  const draw=y=>{
+    sheet('Hoeveelheden','<p class="lead" style="margin:0 0 8px">Tik op een getal om het precies in te vullen. Dit is voor '+(por===1?'1 portie':gTxt(por)+' porties samen')+'.</p><ul class="medit iel">'+L.map(rij).join('')+'</ul>'+
+     '<button class="btn sm" id="ieadd" style="margin:4px 0 6px">'+I.plus+'Iets toevoegen</button><label class="f">Per portie</label><div class="preview" id="iepv">'+som()+'</div>'+
+     '<div class="actions"><button class="btn pri" id="ieok">Opslaan</button><button class="btn" id="ieterug">Terug</button></div>',r.name||'Recept');
+    if(y!=null)$('#sh').scrollTop=y;
+    const live=x=>{anders=true;$('[data-iei="'+x+'"]').textContent=info(L[x].i);$('#iepv').innerHTML=som()};
+    $('#sh').querySelectorAll('[data-ieq]').forEach(inp=>{const x=+inp.dataset.ieq;
+      inp.onfocus=()=>inp.select();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};
+      inp.oninput=()=>{const v=num(inp.value);if(!(v>0))return;L[x].i=ingZet(L[x],Math.min(20000,v),L[x].gram);live(x)};
+      inp.onblur=()=>{const o=L[x];inp.value=o.i.q==null?'':gTxt(o.gram?o.i.g:o.i.q)}});
+    $('#sh').querySelectorAll('[data-ieu]').forEach(sel=>sel.onchange=()=>{const x=+sel.dataset.ieu,o=L[x],i=o.i0,g=o.i.g;o.gram=sel.value==='g';o.i=ingZet(o,o.gram?g:Math.round(g/(i.g/i.q)*100)/100,o.gram);$('[data-ieq="'+x+'"]').value=gTxt(o.gram?o.i.g:o.i.q);live(x)});
+    $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.iex!=null){const x=+b.dataset.iex,o=L.splice(x,1)[0];anders=true;draw($('#sh').scrollTop);toast(o.i0.name+' weggelaten','Ongedaan maken',()=>{L.splice(x,0,o);if($('.iel'))draw($('#sh').scrollTop)})}};
+    $('#ieadd').onclick=()=>{const y2=$('#sh').scrollTop;openPicker('Wat doe je erbij?',pid=>{const p=prod(pid);if(p){const g=(defAmt(p).g||100)*por,t=gTxt(g)+' g '+p.name,i=parseIng(t,{[t]:pid});L.push({i,i0:i,gram:false});anders=true}setTimeout(()=>draw(y2),0)},null,{eens:true,terug:()=>draw(y2)})};
+    $('#ieterug').onclick=()=>{if(anders)toast('Er is niets veranderd aan je recept');terug()};
+    $('#ieok').onclick=()=>{const ing=L.map(o=>o.i),oud=r.map||{},map={};ing.forEach((i,x)=>{if(i.head)return;const k=L[x].i0.t;if(oud[k]!=null)map[i.t]=oud[k];else if(i.pid&&(i.t!==k||(parseIng(i.t)||{}).pid!==i.pid))map[i.t]=i.pid});buzz();klaar({ing,map})};
+  };
+  draw();
 }
 const recSrc=id=>id!=='idee'?'r:'+id:RECIPES.some(x=>x.name===IDEE.name)?'b:'+IDEE.name:'';
 function shopRecipe(id,P){
@@ -3163,14 +3200,18 @@ function openToDay(src,x0,back){
     sheet('Op mijn dag','<p class="tdn"><b>'+esc(info.name)+'</b></p>'+
      '<label class="f">Wanneer</label><div class="chips">'+days.map(([k,l])=>'<button data-tdd="'+k+'" class="'+(d===k?'sel':'')+'">'+l+'</button>').join('')+'</div>'+
      '<label class="f">Moment</label><div class="chips">'+SLOTS.map(([s,n])=>'<button data-tds="'+s+'" class="'+(slot===s?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
-     '<label class="f">Hoeveel eet jij?</label><div class="rpor" style="margin:0"><span><b>'+fmtQ(x)+(x<=1?' portie':' porties')+'</b><small>'+n0(t.kcal*x)+' kcal</small></span><span class="stepper"><button data-tdx="-1" aria-label="Halve portie minder">−</button><b>'+fmtQ(x)+'</b><button data-tdx="1" aria-label="Halve portie meer">+</button></span></div>'+
-     '<div class="preview">'+pvHTML({kcal:t.kcal*x,p:t.p*x,c:t.c*x,f:t.f*x,vz:t.vz*x})+'</div>'+
+     '<label class="f">Hoeveel eet jij?</label><div class="rpor" style="margin:0"><span><b id="tdt">'+porTxt(x)+'</b><small id="tdk">'+n0(t.kcal*x)+' kcal</small></span><span class="stepper"><button data-tdx="-1" aria-label="Halve portie minder">−</button><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="tdq" class="mxq" value="'+gTxt(x)+'" aria-label="Aantal porties"><button data-tdx="1" aria-label="Halve portie meer">+</button></span></div>'+
+     (info.parts.length?'<button class="btn sm" id="tdparts" style="margin:10px 0 0">'+I.pen+'Hoeveelheden aanpassen</button>':'')+
+     '<div class="preview" id="tdpv">'+pvHTML({kcal:t.kcal*x,p:t.p*x,c:t.c*x,f:t.f*x,vz:t.vz*x})+'</div>'+
      (info.parts.length?'':'<p class="warn">Er zijn nog geen ingrediënten met voedingswaarden. Het komt op je dag zonder calorieën.</p>')+
      '<div class="actions"><button class="btn pri big" id="tdok">'+I.plus+'Zet op '+(d===td?'vandaag':d===addD(td,1)?'morgen':DAYL[pk(d).getDay()])+'</button>'+(back?'<button class="btn" id="tdback">Terug</button>':'')+'</div>');
+    const inp=$('#tdq');inp.onfocus=()=>inp.select();inp.onblur=()=>{inp.value=gTxt(x)};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};
+    inp.oninput=()=>{const v=num(inp.value);if(!(v>0))return;x=Math.min(20,v);$('#tdt').textContent=porTxt(x);$('#tdk').textContent=n0(t.kcal*x)+' kcal';$('#tdpv').innerHTML=pvHTML({kcal:t.kcal*x,p:t.p*x,c:t.c*x,f:t.f*x,vz:t.vz*x})};
     $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
-      if(q.tdd){d=q.tdd;draw();return}if(q.tds){slot=q.tds;draw();return}if(q.tdx){x=Math.max(.5,Math.min(10,x+ +q.tdx*.5));draw();return}
+      if(b.id==='tdparts'){openMealAmount(null,null,{name:info.name,items:info.parts,slot,date:d,rid:info.rid},{parts:info.parts.map(y=>({...y})),x,slot,ch:true,rec:''});return}
+      if(q.tdd){d=q.tdd;draw();return}if(q.tds){slot=q.tds;draw();return}if(q.tdx){x=Math.max(Math.min(.5,x),Math.min(20,x+ +q.tdx*.5));draw();return}
       if(b.id==='tdback'){back();return}
-      if(b.id==='tdok'){const it=entryM({name:info.name,items:info.parts},info.mid,x,slot);it.amt=fmtQ(x)+(x<=1?' portie':' porties');if(info.rid)it.rid=info.rid;
+      if(b.id==='tdok'){const it=entryM({name:info.name,items:info.parts},info.mid,x,slot);it.amt=porTxt(x);if(info.rid)it.rid=info.rid;
         addWithUndo(d,[it],info.name+' staat op '+(d===td?'vandaag':d===addD(td,1)?'morgen':nice(d)));
         Object.entries(S.shop).forEach(([sid,s])=>{if(s.src===src&&s.pl!==d)put('shop',sid,{...s,pl:d})});closeSheet()}};
   };
@@ -3191,6 +3232,7 @@ function ingPreview(d){
   return (L.length?'<ul class="ingp">'+L.map((i,ix)=>{if(i.head)return '<li class="hd">'+esc(i.name)+'</li>';const p=i.pid&&i.pid!=='-'?prod(i.pid):null;
     return '<li class="'+(p&&i.g!=null?'ok':i.pid==='-'?'ng':'no')+'"><span>'+esc(i.t)+'<small>'+(p?esc(p.name)+(i.g!=null?' · '+n0(i.g)+' g · '+n0(p.kcal*i.g/100)+' kcal':' · hoeveelheid onbekend'):i.pid==='-'?'telt niet mee (kruiden, zout…)':'niet herkend')+'</small></span><button class="fr" data-rmap="'+esc(i.t)+'">'+(p?'Wijzigen':'Koppelen')+'</button></li>'}).join('')+'</ul>'+
     '<p class="ingsum">'+(N.known?'≈ <b>'+n0(N.per.kcal)+' kcal</b> per portie · '+n1(N.per.p)+' g eiwit':'Nog geen voedingswaarden')+(N.cnt>N.known?' · '+(N.cnt-N.known)+' nog te koppelen':'')+'</p>':'')+
+    (L.some(i=>!i.head)?'<button class="btn sm" data-ringe style="margin:8px 0 0">'+I.pen+'Hoeveelheden aanpassen</button>':'')+
     '<p class="note" style="margin:6px 0 0">Automatische kenmerken: '+(recAuto(R,N).join(', ')||'nog geen')+'.</p>';
 }
 function drawRecipeForm(){
@@ -3238,6 +3280,7 @@ function drawRecipeForm(){
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
     if(q.rc){d.cat=q.rc;$('#rcs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));upd();return}
     if(q.rtg){const i=d.tags.indexOf(q.rtg);if(i>=0)d.tags.splice(i,1);else d.tags.push(q.rtg);b.classList.toggle('sel',i<0);return}
+    if('ringe' in q){const y=$('#sh').scrollTop,weer=()=>{drawRecipeForm();$('#sh').scrollTop=y};openIngEdit({name:d.name,por:d.por,map:d.map,ing:d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(Boolean)},x=>{d.ingT=x.ing.map(i=>i.t).join('\n');d.map=x.map;weer();toast('Aangepast. Tik onderaan op Recept opslaan.')},weer);return}
     if(q.rmap!=null){const line=q.rmap,y=$('#sh').scrollTop,klaar=v=>{if(v)d.map[line]=v;drawRecipeForm();$('#sh').scrollTop=y},i0=parseIng(line,{});
       openPicker('Koppel: '+line,klaar,null,{eens:true,q:i0?ingBase(i0.name):'',neg:()=>klaar('-'),terug:()=>klaar()});return}};
   $('#rok').onclick=()=>{const name=(d.name||'').trim();if(!name){toast('Geef je recept een naam');$('#rn').focus();return}
