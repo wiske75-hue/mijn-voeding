@@ -206,7 +206,7 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Duurt iets mogelijk langer dan een kwartseconde?** `wacht('Back-up maken…', belofte)`, of de klasse `laadt` op de tekst die zegt wat er loopt. Haal ze weg zodra het klaar is, ook bij een fout.
 - **Fouten:** zeg wat er niet lukte en wat je kan doen. Toon nooit de tekst van de browser of van Supabase; `nlErr` vertaalt ze.
 - **Leeg scherm:** zeg wat er komt en geef één knop vooruit.
-- **Knoppen** zijn minstens 44 px. Enkel de zeven dagen naast elkaar mogen op 320 px smaller zijn.
+- **Knoppen** zijn minstens 44 px, knoppen met een opdracht (`.btn`) 48 px (v50). Enkel de zeven dagen naast elkaar mogen op 320 px smaller zijn.
 
 ## Snelheid (v47)
 
