@@ -277,3 +277,32 @@ test('dagen van vóór de nieuwe regel houden hun budget', { skip }, async () =>
     saveSet({ train: { ...goals().train, on: false, days: [], extra: 500 } }); setDag(g, { tr: [{ id: 'a', type: 'kracht', min: 30, int: 2 }] }); st.date = g; render(); return { oud, na, later: [gDay(v).kcal, gDay(g).kcal], nu: nu - kc, kc, knop: !!document.querySelector('#trkc'), van: goals().train.van === td }; });
   assert.deepEqual(r.oud, [r.kc + 200, r.kc + 200]); assert.deepEqual(r.na, r.oud); assert.deepEqual(r.later, r.oud); assert.equal(r.nu, 0); assert.equal(r.knop, false); assert.equal(r.van, true); assert.deepEqual(p.fouten, []); await c.close();
 });
+test('nu voor jou: training, sterren en koelkast sturen samen, hooguit twee dingen tekort', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 });
+  const r = await p.evaluate(x => { const ing = l => l.map(q => ({ t: q, name: prod(q).name, q: 100, u: 'g', g: 100, pid: q })), rec = (n, l, o) => ({ ...x, name: n, por: 1, ing: ing(l), ...o });
+    ['kip', 'rijst', 'broccoli', 'pasta', 'tomblok', 'kwark'].forEach(i => put('fridge', i, { at: 1 })); put('recipes', 'vlees', rec('Kip en broccoli', ['kip', 'broccoli', 'kip'])); put('recipes', 'koolh', rec('Rijst met pasta', ['rijst', 'pasta'])); put('recipes', 'veel', rec('Veel tekort', ['kip', 'zalm', 'feta', 'avocado'], { stars: 5 })); put('recipes', 'een', rec('Een tekort', ['kip', 'broccoli', 'feta'], { stars: 5 }));
+    const td = today(), plek = n => pickPool(td, undefined, true).findIndex(y => y.name === n), zet = tr => { setDag(td, { tr }); return { v: plek('Kip en broccoli'), k: plek('Rijst met pasta') }; };
+    const kracht = zet([{ id: 'a', type: 'kracht', min: 60, int: 3 }]), nu = nuPicks(td).map(y => [y.name, y.miss]), html = nuHTML(td), duur = zet([{ id: 'a', type: 'lopen', min: 60, int: 3 }]), licht = trFocus(td) && (setDag(td, { tr: [{ id: 'a', type: 'yoga', min: 60, int: 1 }] }), trFocus(td));
+    const zelfde = JSON.stringify(nuPicks(td).map(y => y.name)) === JSON.stringify(nuPicks(td).map(y => y.name)); setDag(td, { tr: [{ id: 'a', type: 'kracht', min: 60, int: 3 }] }); st.tab = 'ideeen'; st.iseg = 'ideeen'; render(); return { kracht, duur, nu, html, licht, zelfde, tekort: nuL.findIndex(y => y.miss) }; }, REC);
+  assert.ok(r.kracht.v < r.duur.v || r.duur.k < r.kracht.k, JSON.stringify(r)); assert.ok(r.duur.k <= r.kracht.k && r.kracht.v <= r.duur.v, JSON.stringify([r.kracht, r.duur])); assert.equal(r.licht, null); assert.equal(r.zelfde, true, 'lijst verspringt niet');
+  assert.equal(r.nu.length, 3); assert.ok(r.nu.every(x => x[1] <= 2)); assert.ok(!r.nu.some(x => x[0] === 'Veel tekort')); assert.ok(r.nu.some(x => x[0] === 'Een tekort'), JSON.stringify(r.nu)); assert.match(r.html, /goed na je krachttraining/); assert.match(r.html, /Jij gaf dit 5 sterren/); assert.match(r.html, /Waarom\?/);
+  assert.ok(r.tekort >= 0); await p.click('[data-nushop]'); assert.ok(await p.evaluate(() => Object.keys(S.shop).length) >= 1); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.click('[data-nu="0"]'); await p.waitForTimeout(300); assert.equal(await p.locator('#ster').count(), 1); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('tip van de dag: blijft een dag staan en herhaalt niet', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c);
+  const r = await p.evaluate(() => { const a = document.querySelector('.dtip p').textContent; render(); const b = document.querySelector('.dtip p').textContent, seen = [], uit = []; let d = today();
+    for (let i = 0; i < 60; i++) { d = addD(d, 1); const x = kiesTip(d, seen); uit.push(x[0]); seen.push(x[0]); }
+    const alles = TIPS.map(x => x[0]), oud = kiesTip(d, alles)[0]; saveSet({ quiz: { dieet: 'vegan' } }); const vegan = []; for (let i = 0; i < 60; i++) { const x = kiesTip(d, vegan); vegan.push(x[0]); }
+    setDag(today(), { tr: [{ id: 'a', type: 'kracht', min: 60, int: 3 }] }); return { zelfde: a === b, uniek: new Set(uit).size, oud: !!oud, vegan: vegan.some(x => ['al30', 'al31', 'ei2', 'ei4'].includes(x)), kracht: kiesTip(today(), ['al1'])[1] }; });
+  assert.deepEqual(r, { zelfde: true, uniek: 60, oud: true, vegan: false, kracht: 'kracht' });
+  const voor = await p.textContent('.dtip p'); await p.click('[data-tipnieuw]'); await p.waitForTimeout(200); const na = await p.textContent('.dtip p'); assert.notEqual(na, voor); await p.reload(); await p.waitForFunction(() => geladen); await p.waitForTimeout(200); assert.equal(await p.textContent('.dtip p'), na, 'zelfde tip na herladen'); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('weekoverzicht: noemt dag, maaltijd en training, met uitleg en bron', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c);
+  const r = await p.evaluate(() => { const mon = monday(addD(today(), -7)), it = (s, kcal, pr) => ({ id: uid(), name: 'Iets', slot: s, kcal, p: pr, c: 50, f: 20, vz: 3, amt: '1', t: 1 });
+    for (let i = 0; i < 5; i++) setDay(addD(mon, i), [it('o', 400, i === 2 ? 1 : 5), it('l', 600, 20), it('d', 800, 30)]); setDag(addD(mon, 1), { tr: [{ id: 'a', type: 'kracht', min: 60, int: 3 }] }); setDag(addD(mon, 6), { tr: [{ id: 'b', type: 'lopen', min: 80, int: 3 }] });
+    const v = buildReview(mon); put('reviews', mon, v); openReviewSheet(mon); return { ...v, html: $('#sh').innerHTML, heel: JSON.stringify(schoon('reviews', mon, v)) === JSON.stringify(v), n2: document.querySelectorAll('#sh .why a[href^="https://"]').length, oud: reviewHTML({ ...v, goodW: undefined, badW: undefined, noticeW: undefined }).includes('Waarom?') }; });
+  assert.match(r.bad.join(' '), /Het laagst op woensdag/); assert.match(r.bad.join(' '), /Je ontbijt leverde het minst/); assert.match(r.notice.join(' '), /Je trainde 2 keer, samen 140 minuten/); assert.match(r.good.join(' '), /160 minuten matige inspanning/);
+  assert.equal(r.badW.length, r.bad.length); assert.equal(r.badW[0], 'eiwit'); assert.ok(r.n2 >= 3); assert.equal(r.heel, true); assert.equal(r.oud, false); assert.deepEqual(p.fouten, []); await c.close();
+});

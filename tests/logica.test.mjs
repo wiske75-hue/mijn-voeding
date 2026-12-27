@@ -22,7 +22,7 @@ test('geen vage knoppen', () => {
 test('uitleg bij een lege opslag: nooit stil leeg beginnen na de verhuis', () => assert.match(store, /if\(verhuisd\)throw e;/));
 
 /* ideeën (v40) */
-const I = new Function(lees('data.js') + lees('ideeen.js') + ';return {CAT,RECIPES,TEMPLATES,kort}')();
+const I = new Function(lees('data.js') + lees('ideeen.js') + lees('tips.js') + ';return {CAT,RECIPES,TEMPLATES,kort,TIPS,WAAROM}')();
 const SAUS = /saus|dressing|room|pesto|tomblok|passata|tzatziki|hummus|mayo|mosterd|teriyaki|kokos|tartaar|cocktail|ketchup|salsa|balsamico|citroen|yoghurt|currypasta|zoetzuur|kruidenkaas|bouillon|jus|olie|boter|satesaus/;
 test('elk idee heeft bestaande producten, stappen en een unieke naam', () => {
   const ids = new Set(I.CAT.map(c => c.id)); assert.ok(I.RECIPES.length >= 100);
@@ -42,7 +42,7 @@ test('zaadjes worden nooit minder waard dan vroeger', () => {
 /* beveiliging (v43) */
 test('geen sleutels of wachtwoorden in de code', () => {
   const re = /eyJ[\w-]{20,}\.[\w-]{10,}|sb_(secret|publishable)_[\w-]{10,}|sk-[\w-]{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|github_pat_|-----BEGIN|[a-z0-9]{20}\.supabase\.co/;
-  for (const f of ['app.js', 'store.js', 'data.js', 'ideeen.js', 'gerechten.js', 'sw.js', 'index.html', 'README.md', 'supabase.sql']) assert.doesNotMatch(lees(f), re, f);
+  for (const f of ['app.js', 'store.js', 'data.js', 'ideeen.js', 'tips.js', 'gerechten.js', 'sw.js', 'index.html', 'README.md', 'supabase.sql']) assert.doesNotMatch(lees(f), re, f);
 });
 test('de databasecode in de app is dezelfde als supabase.sql', () => {
   assert.equal(/const SQL=`([\s\S]*?)`;/.exec(store)[1].trim(), lees('supabase.sql').trim());
@@ -51,4 +51,13 @@ test('de databasecode in de app is dezelfde als supabase.sql', () => {
 test('streng beleid: enkel eigen scripts, geen code in de html', () => {
   assert.match(html, /Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval';/);
   assert.doesNotMatch(app + html, /\son(click|change|input|error|load|submit)=\\?["']/); assert.doesNotMatch(app + store, /\beval\(|new Function\(|document\.write/);
+});
+test('tips: unieke id\'s, bestaande producten en uitleg, genoeg voor twee maanden', () => {
+  const ids = new Set(I.CAT.map(c => c.id)), SOORT = ['', 'kracht', 'duur', 'plan', 'eiwit', 'vezel', 'water', 'ontbijt', 'weekend', 'lut', 'men'];
+  assert.ok(I.TIPS.length >= 60); assert.equal(new Set(I.TIPS.map(t => t[0])).size, I.TIPS.length); assert.equal(new Set(I.TIPS.map(t => t[2])).size, I.TIPS.length);
+  for (const [id, w, tekst, uitleg, pids] of I.TIPS) { assert.ok(SOORT.includes(w), id); assert.ok(tekst.length > 30 && tekst.length < 220, id); if (uitleg) assert.ok(I.WAAROM[uitleg], id); (pids || []).forEach(x => assert.ok(ids.has(x), id + ' ' + x)); }
+});
+test('elke uitleg noemt een bron en hoe stevig het bewijs is', () => {
+  for (const [k, w] of Object.entries(I.WAAROM)) { assert.ok(['stevig', 'redelijk', 'beperkt'].includes(w.n), k); assert.match(w.b, /\d{4}|latere/, k); if (w.u) assert.match(w.u, /^https:\/\//, k); }
+  for (const [, k] of app.matchAll(/push\(w\('(\w+)'/g)) assert.ok(I.WAAROM[k], k);
 });

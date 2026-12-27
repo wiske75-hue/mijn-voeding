@@ -236,3 +236,12 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Vroeger:** dagen vóór `train.van` volgen `train.oud` (automatisch extra). Verander die twee nooit, anders verschuiven oude budgetten.
 - **Budget opvragen?** Altijd `gDay(k)`, nooit zelf optellen.
 - **Coach-rapport:** notities en eigen namen van trainingen gaan er niet in.
+
+## Slimme suggesties, tips en uitleg (v53)
+
+- **Training in suggesties:** `trFocus(k)` en `trFit(m,F,snack)` zijn de enige plek waar dat berekend wordt. Elke rangschikking trekt `trFit` af.
+- **Nu voor jou:** `nuPicks` gebruikt `pickPool(..., vast=true)`: geen toeval, dus de lijst verspringt niet. Hooguit 2 dingen tekort als er iets in de koelkast staat.
+- **Uitleg:** staat in `WAAROM` (tips.js), enkel met een bron die iemand echt nakeek. `n` zegt hoe stevig het bewijs is; is het zwak, zeg dat dan. Geen gezondheidsclaim zonder `WAAROM`.
+- **Weekoverzicht:** `good/bad/notice` blijven tekst; `goodW/badW/noticeW` houden op dezelfde plaats de sleutel van de uitleg.
+- **Tonen wijzigt nooit gegevens:** welke tip je zag, staat in `localStorage`, niet in de instellingen.
+- **Tips:** nieuw id per tip, nooit hergebruiken. Praktische tips hebben geen bron nodig; tips over gezondheid wel. Noem je een product, zet het dan in het vijfde veld (dieet en allergie).

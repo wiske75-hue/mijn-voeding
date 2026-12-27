@@ -196,7 +196,7 @@ const PHASES={
  fol:{n:'Folliculaire fase',kleur:'var(--fol)',kort:'Energie stijgt',
   need:['Je lichaam gaat nu goed om met koolhydraten: volkoren granen en fruit passen goed','Vezels en gefermenteerde zuivel (yoghurt, skyr, kwark)','Genoeg eiwit: goed moment om spieren op te bouwen'],
   avoid:['Niets speciaals: sterk bewerkte snacks blijven het best beperkt'],
-  tip:'Energie en motivatie stijgen: een goed moment voor zwaardere trainingen en nieuwe gewoontes.',tags:['complex','antiox']},
+  tip:'Veel vrouwen voelen zich in deze fase energieker: een fijn moment voor nieuwe gewoontes.',tags:['complex','antiox']},
  ov:{n:'Eisprong',kleur:'var(--ov)',kort:'Licht en fris',
   need:['Lichte, verse maaltijden met veel groente','Antioxidanten: bessen, paprika, tomaat, broccoli','Vezels en voldoende eiwit'],
   avoid:['Veel suiker en alcohol'],
