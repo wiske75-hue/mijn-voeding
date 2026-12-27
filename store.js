@@ -155,6 +155,7 @@ function vormVast(kind,o){
   const lijst=(x,...ks)=>ks.forEach(k=>{if(k in x)x[k]=strs(x[k])}),groep=(x,...ks)=>ks.forEach(k=>{if(k in x&&!isObj(x[k]))delete x[k]}),tekst=(x,...ks)=>ks.forEach(k=>{if(k in x&&typeof x[k]!=='string')delete x[k]}),keuze=(x,k,l)=>{if(k in x&&!l.includes(x[k]))delete x[k]};
   if(kind==='days'){lijst(o,'recDone');keuze(o,'dt',['train','rest']);keuze(o,'tt',['o','m','a']);
     if('ex' in o){const n=getalOf(o.ex);if(n>0&&n<=1500)o.ex=Math.round(n);else delete o.ex}
+    if('exm' in o){const m=Array.isArray(o.exm)?o.exm.map(x=>getalOf(x)):[];if(o.ex&&m.length===3&&m.every(x=>x>=0&&x<=100)&&Math.abs(m[0]+m[1]+m[2]-100)<1)o.exm=m;else delete o.exm}
     if('tr' in o){o.tr=objs(o.tr).filter(x=>typeof x.id==='string'&&getalOf(x.min)>=1&&getalOf(x.min)<=900).map(x=>{const y={...x,type:TROK.includes(x.type)?x.type:'ander',min:Math.round(getalOf(x.min)),int:[1,2,3].includes(+x.int)?+x.int:2};tekst(y,'naam','note');return y});if(!o.tr.length)delete o.tr}}
   if(kind==='products'&&'un' in o&&!(Array.isArray(o.un)&&o.un.length===2&&o.un.every(x=>typeof x==='string')))delete o.un;
   if(kind==='recipes'&&'stars' in o){const n=sterOk(o.stars);if(n)o.stars=n;else{delete o.stars;delete o.starsAt}}

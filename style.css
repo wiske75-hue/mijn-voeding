@@ -1541,3 +1541,12 @@ p.trx{padding:12px 16px}
 .gewv span,.gewv small{display:block;font-size:var(--t-s);color:var(--mut);font-weight:600;line-height:1.4}.gewv b{display:block;font-size:var(--t-l);margin:2px 0;font-variant-numeric:tabular-nums}
 .gew .gewa{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.5}.gew .why{margin-top:4px}
 .hero .kpi span{white-space:normal}.wk>span:last-child{min-width:40px;text-align:right}
+/* ---------- v55: extra calorieën uit je training ---------- */
+.plt{width:100%;border-collapse:collapse;font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.plt caption{text-align:left;font-weight:700;padding-bottom:4px}
+.plt th,.plt td{padding:4px 0 4px 8px;text-align:right;font-weight:600;white-space:nowrap}
+.plt thead th{color:var(--mut);font-weight:600}
+.plt tbody th{text-align:left;padding-left:0}.plt tbody tr{border-top:1px solid var(--line)}
+.plt td.erb{color:var(--ok);font-weight:700}
+.sumcard .plt{grid-column:1/-1}
+.exv{margin:0 0 8px}.exv p{margin:0 0 8px;line-height:1.5}.exv .btn{width:100%;margin-top:12px}.exv .why{margin:0}

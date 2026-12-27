@@ -253,3 +253,11 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Tempo:** `gewTempo()` = eindstand min beginstand, gedeeld door het echte aantal weken, over hooguit vier weken (ongeveer één cyclus). Geen tweede formule maken.
 - **Dagdoel aanpassen** stellen we pas voor na drie weken op rij in de tijd, met genoeg metingen en een goed ingevuld dagboek, en nooit onder 1.200 (vrouw) of 1.500 kcal (man).
 - Losse metingen zijn nooit de basis van een conclusie. Kleur (goed of minder goed) enkel bij afvallen en aankomen.
+
+## Extra calorieën uit je training (v55)
+
+- **Nooit vanzelf:** `exVoorstel(k)` rekent een voorstel uit, enkel een tik van de gebruiker zet het in `ex`. Wijzigt de training later, dan blijft `ex` staan en tonen we het nieuwe voorstel.
+- **Altijd drie getallen:** gewoon doel, erbij, totaal (`plusTabel`). `gDay` geeft `basis` en `plus` mee; de gewone velden zijn het totaal.
+- **Verdeling:** `exm` wordt mee bewaard op de dag, zodat voorbije dagen niet veranderen. Zonder `exm` (voor v55) zijn het koolhydraten.
+- **Beloningen** (eiwit gehaald, zaadjes) blijven tegenover het gewone eiwitdoel: extra eten mag een doel niet moeilijker maken.
+- Verbruik is een schatting. Toon het afgerond en zeg dat het een voorstel is.
