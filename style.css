@@ -1541,12 +1541,18 @@ p.trx{padding:12px 16px}
 .gewv span,.gewv small{display:block;font-size:var(--t-s);color:var(--mut);font-weight:600;line-height:1.4}.gewv b{display:block;font-size:var(--t-l);margin:2px 0;font-variant-numeric:tabular-nums}
 .gew .gewa{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.5}.gew .why{margin-top:4px}
 .hero .kpi span{white-space:normal}.wk>span:last-child{min-width:40px;text-align:right}
-/* ---------- v55: extra calorieën uit je training ---------- */
-.plt{width:100%;border-collapse:collapse;font-size:var(--t-s);font-variant-numeric:tabular-nums}
-.plt caption{text-align:left;font-weight:700;padding-bottom:4px}
-.plt th,.plt td{padding:4px 0 4px 8px;text-align:right;font-weight:600;white-space:nowrap}
-.plt thead th{color:var(--mut);font-weight:600}
-.plt tbody th{text-align:left;padding-left:0}.plt tbody tr{border-top:1px solid var(--line)}
-.plt td.erb{color:var(--ok);font-weight:700}
-.sumcard .plt{grid-column:1/-1}
-.exv{margin:0 0 8px}.exv p{margin:0 0 8px;line-height:1.5}.exv .btn{width:100%;margin-top:12px}.exv .why{margin:0}
+/* ---------- v56: extra calorieën uit je training ---------- */
+.somr{grid-column:1/-1;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:var(--t-s);font-weight:600;text-align:left;font-variant-numeric:tabular-nums}
+.somr span{flex:1}.somr svg{width:18px;height:18px;color:var(--mut)}
+.somr em,.plsom em,.plb em{font-style:normal;font-weight:700;color:var(--ok)}
+.exv{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 0 8px;padding:12px 12px 12px 16px;border-radius:12px;background:var(--soft)}
+.exv p{margin:0;display:flex;flex-direction:column;align-items:flex-start}.exv p b{font-size:var(--t-l);line-height:1.2}.exv .linkb{min-height:32px;padding:0;font-size:var(--t-s)}
+.exn{margin:0 0 8px}
+.plsom{margin:0 0 16px;font-size:var(--t-l);font-variant-numeric:tabular-nums}
+.plb,.plh{list-style:none;margin:0 0 8px;padding:0;font-variant-numeric:tabular-nums}
+.plb li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;font-weight:600}
+.pb{grid-column:1/-1;display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden}.pb i{display:block}
+.pbx{flex:1;-webkit-mask:repeating-linear-gradient(115deg,#000 0 3px,transparent 3px 6px);mask:repeating-linear-gradient(115deg,#000 0 3px,transparent 3px 6px)}
+.plh li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line)}.plh b{white-space:nowrap;flex:none}
+#sh h4{margin:24px 0 8px}
+#trku{margin:4px 0 0}

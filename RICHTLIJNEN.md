@@ -257,7 +257,9 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 ## Extra calorieën uit je training (v55)
 
 - **Nooit vanzelf:** `exVoorstel(k)` rekent een voorstel uit, enkel een tik van de gebruiker zet het in `ex`. Wijzigt de training later, dan blijft `ex` staan en tonen we het nieuwe voorstel.
-- **Altijd drie getallen:** gewoon doel, erbij, totaal (`plusTabel`). `gDay` geeft `basis` en `plus` mee; de gewone velden zijn het totaal.
+- **Altijd drie getallen:** gewoon doel, erbij, totaal. Op de dag staat enkel één regel met de som (`.somr`); macro's en uitleg staan in het venster (`openPlus`). Geen tabel op de voorpagina.
+- **Eigen cijfers gaan voor:** `tr[].kcal` (horloge, totaal van de activiteit) vervangt de schatting; `trKcal` trekt rust eraf.
+- `gDay` geeft `basis` en `plus` mee; de gewone velden zijn het totaal.
 - **Verdeling:** `exm` wordt mee bewaard op de dag, zodat voorbije dagen niet veranderen. Zonder `exm` (voor v55) zijn het koolhydraten.
 - **Beloningen** (eiwit gehaald, zaadjes) blijven tegenover het gewone eiwitdoel: extra eten mag een doel niet moeilijker maken.
 - Verbruik is een schatting. Toon het afgerond en zeg dat het een voorstel is.
