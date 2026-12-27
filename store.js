@@ -147,14 +147,17 @@ function schoon(kind,id,data){
   else if(kind==='settings'&&id==='main'&&typeof DEF!=='undefined'){if('recur' in o)o.recur=objs(o.recur);Object.keys(DEF).forEach(k=>{if(!(k in o)||DEF[k]==null)return;const soort=v=>Array.isArray(v)?'lijst':typeof v;
     if(typeof DEF[k]==='number'){const n=getalOf(o[k]);if(n===undefined)delete o[k];else o[k]=n}else if(o[k]!=null&&soort(DEF[k])!==soort(o[k]))delete o[k]})}
   vormVast(kind,o);return o}
+/* een score is 1 tot 5, per halve ster */
+const sterOk=v=>{const n=getalOf(v);return n>=1&&n<=5?Math.round(n*2)/2:0};
 /* lijsten blijven lijsten, keuzes blijven bekende keuzes: anders loopt een scherm vast */
 function vormVast(kind,o){
   const lijst=(x,...ks)=>ks.forEach(k=>{if(k in x)x[k]=strs(x[k])}),groep=(x,...ks)=>ks.forEach(k=>{if(k in x&&!isObj(x[k]))delete x[k]}),tekst=(x,...ks)=>ks.forEach(k=>{if(k in x&&typeof x[k]!=='string')delete x[k]}),keuze=(x,k,l)=>{if(k in x&&!l.includes(x[k]))delete x[k]};
   if(kind==='days'){lijst(o,'recDone');keuze(o,'dt',['train','rest']);keuze(o,'tt',['o','m','a'])}
   if(kind==='products'&&'un' in o&&!(Array.isArray(o.un)&&o.un.length===2&&o.un.every(x=>typeof x==='string')))delete o.un;
+  if(kind==='recipes'&&'stars' in o){const n=sterOk(o.stars);if(n)o.stars=n;else{delete o.stars;delete o.starsAt}}
   if(kind==='shop')tekst(o,'pl');
   if(kind!=='settings')return;
-  lijst(o,'fav');groep(o,'maatje','wch','taste','quiz','cyc','train');tekst(o,'shopWeek');
+  lijst(o,'fav');groep(o,'maatje','wch','taste','quiz','cyc','train','stars');if(o.stars)Object.keys(o.stars).forEach(k=>{const n=sterOk(o.stars[k]);if(n)o.stars[k]=n;else delete o.stars[k]});tekst(o,'shopWeek');
   if('recur' in o)o.recur=objs(o.recur).filter(x=>isObj(x.item)&&['all','wk'].includes(x.days)).map(x=>({...x,item:wasItem(x.item)}));
   if(o.quiz)lijst(o.quiz,'niet','meer','moeilijk');
   if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a'])}

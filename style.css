@@ -1487,3 +1487,21 @@ nav.tabs button{border-radius:24px}
 .coach{min-height:44px}
 .laadt:disabled{opacity:.85}
 @media (max-width:359px){.res .nm{hyphens:auto;overflow-wrap:anywhere}}
+/* ---------- v51: sterren en doorklikken vanuit het dagboek ---------- */
+:root{--ster:light-dark(#b98a2f,#d9b56a)}
+.sterk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:12px 0}
+.sterb b,.sterb small{display:block}.sterb small{color:var(--mut);font-size:var(--t-s);font-weight:600}
+.ster{position:relative;width:220px;height:48px;border-radius:12px;touch-action:pan-y;cursor:pointer;color:var(--ster);user-select:none;-webkit-user-select:none}
+.ster span{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none}
+.ster .sl{color:light-dark(#a9b1a6,#5d655a)}
+.ster .sv{clip-path:inset(0 calc(100% - var(--n,0)*20%) 0 0)}
+.ster svg{width:44px;height:32px;flex:none}
+.sterk .linkb{grid-column:2;justify-self:end;min-height:44px;margin:-4px 0 -12px;color:var(--mut);font-size:var(--t-s)}
+.smini{display:inline-flex;align-items:center;gap:2px;margin-right:8px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.smini svg{width:12px;height:12px;color:var(--ster)}
+.rvan{display:grid;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:var(--r2);background:var(--soft)}
+.rvan small{display:block;color:var(--mut);font-size:var(--t-s);font-weight:600}
+.rvb{display:flex;flex-wrap:wrap;gap:8px}.rvb .btn{flex:1 1 auto;padding-inline:12px}.rvb .btn:not(.pri){background:var(--surf)}
+#rstap{scroll-margin-top:16px;outline:0}
+.ir .n small svg{width:12px;height:12px;margin:0 4px 0 0}
+@media (max-width:359px){.ster{width:180px}.ster svg{width:36px;height:28px}}

@@ -211,3 +211,41 @@ test('lange productlijst: een rij verspringt niet als je erop tikt', { skip }, a
   assert.ok(Math.abs(a - z) < 2, a + ' → ' + z); await p.evaluate(() => document.querySelector(`[data-tf2="${window.__id}"]`).click()); await p.waitForTimeout(400); assert.ok(Math.abs(a - await top()) < 2);
   assert.deepEqual(p.fouten, []); await c.close();
 });
+/* enkel in de test: het blok rond app.js weg, zodat we bij de binnenkant kunnen */
+const openBinnen = async c => { await c.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: readFileSync(R + 'app.js', 'utf8').replace(/^\{$/m, '').replace(/\}\s*$/, '') })); return open(c); };
+const REC = { name: 'Kip met rijst', cat: 'd', por: 2, ing: [{ t: '200 g kip', name: 'kip', q: 200, u: 'g', g: 200, pid: 'kip' }], map: {}, tags: [], tools: [], steps: ['Bak de kip.', 'Kook de rijst.'], tips: [], at: 1 };
+test('sterren: halve sterren tikken, bewaren, blijven na bewerken, herladen en back-up', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 });
+  await p.evaluate(x => { put('recipes', 'k1', x); openRecipe('k1'); }, REC); await p.locator('#ster').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  const tik = async deel => { const b = await p.locator('#ster').boundingBox(); await p.mouse.click(b.x + b.width * deel, b.y + b.height / 2); return p.evaluate(() => S.recipes.k1.stars); };
+  assert.equal(await tik(.68), 3.5); assert.equal(await tik(.88), 4.5); assert.equal(await tik(.99), 5); assert.equal(await tik(.02), 1, 'minstens 1 ster');
+  await p.focus('#ster'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => S.recipes.k1.stars), 1.5); assert.equal(await tik(.88), 4.5); assert.match(await p.textContent('#stert'), /4,5 van 5/);
+  await p.click('[data-redit]'); await p.fill('#rn', 'Kip met zilvervliesrijst'); await p.click('#rok'); assert.deepEqual(await p.evaluate(() => [S.recipes.k1.name, S.recipes.k1.stars]), ['Kip met zilvervliesrijst', 4.5]);
+  await p.waitForTimeout(300); await p.reload(); await p.waitForFunction(() => geladen); assert.equal(await p.evaluate(() => S.recipes.k1.stars), 4.5);
+  assert.deepEqual(await p.evaluate(() => [schoon('recipes', 'k1', S.recipes.k1).stars, ...[0, .5, 6, 'x', null, '<b>'].map(v => 'stars' in schoon('recipes', 'k1', { ...S.recipes.k1, stars: v })), schoon('recipes', 'k1', { ...S.recipes.k1, stars: 3.3 }).stars, schoon('settings', 'main', { stars: { a: 4.5, b: 9, c: 'x' } }).stars]), [4.5, false, false, false, false, false, false, 3.5, { a: 4.5 }]);
+  await p.evaluate(() => openRecipe('k1')); await p.click('#sterx'); assert.equal(await p.evaluate(() => 'stars' in S.recipes.k1), false); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('dagboek: tik op een recept opent het stappenplan, hoeveelheid blijft aanpasbaar', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c);
+  await p.evaluate(x => { put('recipes', 'k1', x); const n = RECIPES[0], P = scaleParts(n.ing, 400), kop = (id, o) => ({ ...entryM({ name: 'x', items: P.parts.map(({ tags, ...y }) => y) }, null, 1, 'd', id), ...o });
+    setDay(today(), [kop('e1', { name: 'Kip met rijst', rid: 'k1' }), kop('e2', { name: n.name }), kop('e3', { name: 'Weg recept', rid: 'bestaatniet' }), kop('e4', { name: 'Eigen mengsel' })]); render(); }, REC);
+  const tik = async id => { await p.evaluate(() => dlg.open && dlg.close()); await p.click(`[data-entry="${id}"]`); await p.waitForTimeout(250); return p.evaluate(() => [$('#sh h3').textContent, $$ster(), document.querySelectorAll('#sh .rsteps li').length]); };
+  await p.evaluate(() => { window.$$ster = () => !!document.querySelector('#ster'); });
+  let r = await tik('e1'); assert.ok(/Kip met rijst/.test(r[0])); assert.deepEqual(r.slice(1), [true, 2]);
+  await p.click('[data-rstap]'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => { const y = document.querySelector('#rstap').getBoundingClientRect(); return y.top >= 0 && y.bottom < innerHeight; }), 'stappenplan in beeld');
+  await p.click('[data-rp="1"]'); await p.click('[data-rvan]'); await p.fill('#mxq', '2'); await p.click('#ok'); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => { const e = dayItems(today()).find(i => i.id === 'e1'); return [e.x, e.rid, dayItems(today()).length]; }), [2, 'k1', 4]);
+  r = await tik('e2'); assert.equal(r[1], true); assert.ok(r[2] > 0, 'idee toont zijn stappen');
+  await p.evaluate(() => document.querySelector('#ster').scrollIntoView({ block: 'center' })); const b = await p.locator('#ster').boundingBox(); await p.mouse.click(b.x + b.width * .88, b.y + 20);
+  assert.deepEqual(await p.evaluate(() => [goals().stars[RECIPES[0].name], Object.keys(S.recipes).filter(k => S.recipes[k].name === RECIPES[0].name).length]), [4.5, 0]);
+  await p.click('[data-isave]'); assert.equal(await p.evaluate(() => Object.values(S.recipes).find(x => x.name === RECIPES[0].name).stars), 4.5, 'score gaat mee naar je boek');
+  r = await tik('e3'); assert.equal(r[1], false); assert.equal(await p.locator('#mxq').count(), 1); r = await tik('e4'); assert.equal(r[1], false);
+  assert.deepEqual(p.fouten, []); await c.close();
+});
+test('sterren sturen de suggesties: hoog komt vaker, laag bijna niet', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c);
+  const r = await p.evaluate(x => { ['a', 'b', 'c'].forEach(k => put('recipes', k, { ...x, name: 'Kip ' + k })); const plek = () => { const P = { a: 0, b: 0, c: 0 }; for (let i = 0; i < 60; i++) { const L = pickPool(today(), 'maaltijd').filter(y => P[y.rid] != null).map(y => y.rid); L.forEach((k, j) => { P[k] += j; }); } return P; };
+    const n = RECIPES.find(y => y.type !== 'snack').name, rang = () => recipeIdeas(remaining(today()), null).findIndex(y => y.name === n), voor = rang();
+    put('recipes', 'a', { ...S.recipes.a, stars: 5 }); put('recipes', 'c', { ...S.recipes.c, stars: 1 }); saveSet({ stars: { [n]: 1 } }); const na = rang(); st.rster = true; const lijst = recList().map(y => y.id); st.rster = false; return { P: plek(), voor, na, lijst }; }, REC);
+  assert.ok(r.P.a < r.P.b && r.P.b < r.P.c, JSON.stringify(r.P)); assert.equal(r.P.c, 120); assert.ok(r.na > r.voor); assert.deepEqual(r.lijst, ['a', 'c']); assert.deepEqual(p.fouten, []); await c.close();
+});

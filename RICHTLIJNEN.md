@@ -221,3 +221,10 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Letter:** alles in Manrope. Maten: 12, 13, 15, 20 en 28 px (`--t-xs` tot `--t-xl`); 16 px enkel in invulvelden, de onderbalk mag kleiner. Diktes 600 en 700, titels 700. Geen hoofdletterlabels.
 - **Witruimte:** enkel 2, 4, 8, 12, 16, 24 en 32 px. **Hoeken:** 8, 12, 16, 24 px of helemaal rond.
 - **Aanwijzen:** alle hover-regels staan samen in één blok "rust" onderaan `style.css`, enkel voor muis of pen: een kleine tintverschuiving of iets diepere schaduw, 160 ms. Op een telefoon doet het indrukken dat werk.
+
+## Sterren en dagboek (v51)
+
+- **Score:** `stars` op het recept (1 tot 5, per 0,5) met `starsAt`. Ideeën uit de app: `settings.main.stars`, op naam. Ontbreekt de score, dan bestaat het veld niet. Alles door `sterOk`.
+- **Recept opnieuw opbouwen** (bewerken, opslaan)? Neem `stars` en `starsAt` mee.
+- **Suggesties:** elke rangschikking gebruikt `sterSc`; verzin geen tweede formule.
+- **Dagboek:** `recVanItem` beslist of een item een stappenplan heeft. Hernoem een idee in `ideeen.js` niet zomaar: oude dagboekitems en scores vinden het via zijn naam.
