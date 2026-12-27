@@ -249,3 +249,31 @@ test('sterren sturen de suggesties: hoog komt vaker, laag bijna niet', { skip },
     put('recipes', 'a', { ...S.recipes.a, stars: 5 }); put('recipes', 'c', { ...S.recipes.c, stars: 1 }); saveSet({ stars: { [n]: 1 } }); const na = rang(); st.rster = true; const lijst = recList().map(y => y.id); st.rster = false; return { P: plek(), voor, na, lijst }; }, REC);
   assert.ok(r.P.a < r.P.b && r.P.b < r.P.c, JSON.stringify(r.P)); assert.equal(r.P.c, 120); assert.ok(r.na > r.voor); assert.deepEqual(r.lijst, ['a', 'c']); assert.deepEqual(p.fouten, []); await c.close();
 });
+test('training loggen: type, duur, intensiteit en notitie, wijzigen, verwijderen en herladen', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 }); const log = () => p.evaluate(() => trVan(today()).map(({ id, t, ...x }) => x)), budget = () => p.evaluate(() => gDay(today()).kcal), voor = await budget();
+  await p.click('[data-trgo]'); await p.waitForTimeout(400); await p.click('[data-trnew]'); await p.fill('#trm', '0'); await p.click('#trform .btn.pri'); assert.equal(await p.locator('#trform').count(), 1, 'zonder duur wordt niets opgeslagen');
+  await p.click('[data-trm="60"]'); await p.click('[data-trin="3"]'); await p.fill('#trno', 'Benen & <b>squat</b>'); await p.click('#trform .btn.pri'); await p.waitForTimeout(300);
+  assert.deepEqual(await log(), [{ type: 'kracht', min: 60, int: 3, note: 'Benen & <b>squat</b>' }]); assert.equal(await budget(), voor, 'loggen verandert je budget niet'); assert.match(await p.textContent('.trl'), /Benen & <b>squat<\/b>/);
+  await p.click('[data-trnew]'); await p.click('[data-trty="ander"]'); await p.fill('#trn', 'Klimmen'); await p.click('#trform .btn.pri'); await p.waitForTimeout(300); assert.equal((await log())[1].naam, 'Klimmen');
+  await p.click('.trl li:nth-child(1) button'); await p.click('[data-trty="wandelen"]'); await p.click('#trform .btn.pri'); await p.waitForTimeout(300); assert.deepEqual((await log()).map(x => x.type), ['wandelen', 'ander']);
+  await p.reload(); await p.waitForFunction(() => geladen); await p.waitForTimeout(200); assert.equal((await log()).length, 2);
+  await p.click('.trl li:nth-child(1) button'); await p.click('[data-trdel]'); await p.waitForTimeout(200); assert.equal((await log()).length, 1); await p.click('#toastBtn'); await p.waitForTimeout(200); assert.equal((await log()).length, 2);
+  await p.evaluate(() => { st.tab = 'week'; render(); }); assert.match(await p.textContent('.trw'), /Wandelen · 60 min · zwaar/); assert.match(await p.evaluate(() => exportFiles('0000', { days: true })[0].text), /Wandelen \(zwaar\).*Klimmen/);
+  await p.evaluate(() => setDag(today(), { tr: [] })); assert.equal(await p.evaluate(() => today() in S.days), false, 'een lege dag blijft niet achter'); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('extra calorieën enkel als je ze zelf aanzet', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c), b = () => p.evaluate(() => [gDay(st.date).kcal, Math.round(gDay(st.date).c * 4), S.days[st.date] && S.days[st.date].ex]);
+  await p.evaluate(() => { const n = goals().train; saveSet({ train: { ...n, on: true, days: [0, 1, 2, 3, 4, 5, 6], extra: 350, van: '2000-01-01' } }); }); await p.waitForTimeout(200); const [kc, kh] = await b();
+  assert.equal(kc, await p.evaluate(() => goals().kcal), 'ook op een vaste trainingsdag niets vanzelf'); assert.equal(await p.locator('.trmore').count(), 1);
+  await p.check('#trkc'); await p.waitForTimeout(200); assert.deepEqual(await b(), [kc + 350, kh + 350, 350]); await p.click('[data-exs="-50"]'); await p.waitForTimeout(200); assert.deepEqual(await b(), [kc + 300, kh + 300, 300]);
+  assert.equal(await p.evaluate(() => weekBudget(monday(today())) - goals().kcal * 7), 300, 'telt één keer mee in het weekbudget'); assert.match(await p.textContent('[data-trgo]'), /\+300 kcal/);
+  await p.uncheck('#trkc'); await p.waitForTimeout(200); assert.deepEqual(await b(), [kc, kh, undefined]);
+  await p.click('[data-trrust]'); await p.waitForTimeout(200); assert.equal(await p.locator('.trmore').count(), 0); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('dagen van vóór de nieuwe regel houden hun budget', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c);
+  const r = await p.evaluate(async () => { const td = today(), g = addD(td, -1), v = addD(td, -2), dow = x => pk(x).getDay(); put('days', v, { items: [], dt: 'train' });
+    saveSet({ train: { on: true, days: [dow(g), dow(td)], extra: 200 } }); const oud = [gDay(v).kcal, gDay(g).kcal]; render(); const na = [gDay(v).kcal, gDay(g).kcal], nu = gDay(td).kcal, kc = goals().kcal;
+    saveSet({ train: { ...goals().train, on: false, days: [], extra: 500 } }); setDag(g, { tr: [{ id: 'a', type: 'kracht', min: 30, int: 2 }] }); st.date = g; render(); return { oud, na, later: [gDay(v).kcal, gDay(g).kcal], nu: nu - kc, kc, knop: !!document.querySelector('#trkc'), van: goals().train.van === td }; });
+  assert.deepEqual(r.oud, [r.kc + 200, r.kc + 200]); assert.deepEqual(r.na, r.oud); assert.deepEqual(r.later, r.oud); assert.equal(r.nu, 0); assert.equal(r.knop, false); assert.equal(r.van, true); assert.deepEqual(p.fouten, []); await c.close();
+});

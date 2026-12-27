@@ -149,10 +149,13 @@ function schoon(kind,id,data){
   vormVast(kind,o);return o}
 /* een score is 1 tot 5, per halve ster */
 const sterOk=v=>{const n=getalOf(v);return n>=1&&n<=5?Math.round(n*2)/2:0};
+const TROK=['kracht','wandelen','lopen','fietsen','zwemmen','groep','yoga','ander'];
 /* lijsten blijven lijsten, keuzes blijven bekende keuzes: anders loopt een scherm vast */
 function vormVast(kind,o){
   const lijst=(x,...ks)=>ks.forEach(k=>{if(k in x)x[k]=strs(x[k])}),groep=(x,...ks)=>ks.forEach(k=>{if(k in x&&!isObj(x[k]))delete x[k]}),tekst=(x,...ks)=>ks.forEach(k=>{if(k in x&&typeof x[k]!=='string')delete x[k]}),keuze=(x,k,l)=>{if(k in x&&!l.includes(x[k]))delete x[k]};
-  if(kind==='days'){lijst(o,'recDone');keuze(o,'dt',['train','rest']);keuze(o,'tt',['o','m','a'])}
+  if(kind==='days'){lijst(o,'recDone');keuze(o,'dt',['train','rest']);keuze(o,'tt',['o','m','a']);
+    if('ex' in o){const n=getalOf(o.ex);if(n>0&&n<=1500)o.ex=Math.round(n);else delete o.ex}
+    if('tr' in o){o.tr=objs(o.tr).filter(x=>typeof x.id==='string'&&getalOf(x.min)>=1&&getalOf(x.min)<=900).map(x=>{const y={...x,type:TROK.includes(x.type)?x.type:'ander',min:Math.round(getalOf(x.min)),int:[1,2,3].includes(+x.int)?+x.int:2};tekst(y,'naam','note');return y});if(!o.tr.length)delete o.tr}}
   if(kind==='products'&&'un' in o&&!(Array.isArray(o.un)&&o.un.length===2&&o.un.every(x=>typeof x==='string')))delete o.un;
   if(kind==='recipes'&&'stars' in o){const n=sterOk(o.stars);if(n)o.stars=n;else{delete o.stars;delete o.starsAt}}
   if(kind==='shop')tekst(o,'pl');
@@ -160,7 +163,7 @@ function vormVast(kind,o){
   lijst(o,'fav');groep(o,'maatje','wch','taste','quiz','cyc','train','stars');if(o.stars)Object.keys(o.stars).forEach(k=>{const n=sterOk(o.stars[k]);if(n)o.stars[k]=n;else delete o.stars[k]});tekst(o,'shopWeek');
   if('recur' in o)o.recur=objs(o.recur).filter(x=>isObj(x.item)&&['all','wk'].includes(x.days)).map(x=>({...x,item:wasItem(x.item)}));
   if(o.quiz)lijst(o.quiz,'niet','meer','moeilijk');
-  if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a'])}
+  if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a']);if('van' in o.train&&!/^\d{4}-\d\d-\d\d$/.test(o.train.van))delete o.train.van;groep(o.train,'oud');if(o.train.oud&&!Array.isArray(o.train.oud.days))delete o.train.oud}
   if(o.cyc)['len','plen'].forEach(k=>{if(k in o.cyc&&!(getalOf(o.cyc[k])>0))delete o.cyc[k]});
   const m=o.maatje;if(m){lijst(m,'own','msSeen');groep(m,'col','on','look');tekst(m,'petName');if(m.on){lijst(m.on,'acc','room','pacc');tekst(m.on,'out','pet')}if(m.look)tekst(m.look,'skin','hair','style')}}
 /* beschadigde opslag: in het geheugen enkel houden wat klopt; op het toestel wordt niets gewist */

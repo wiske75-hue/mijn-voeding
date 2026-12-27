@@ -228,3 +228,11 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Recept opnieuw opbouwen** (bewerken, opslaan)? Neem `stars` en `starsAt` mee.
 - **Suggesties:** elke rangschikking gebruikt `sterSc`; verzin geen tweede formule.
 - **Dagboek:** `recVanItem` beslist of een item een stappenplan heeft. Hernoem een idee in `ideeen.js` niet zomaar: oude dagboekitems en scores vinden het via zijn naam.
+
+## Trainingslogboek en budget (v52)
+
+- **Los van elkaar:** een training loggen of plannen verandert nooit je calorieën. Extra komt enkel uit `day.ex`, dat jij zelf aanzet.
+- **Dag:** `tr` = lijst van `{id,type,min,int,naam?,note?,t}`, `int` 1 tot 3. `ex` = extra kcal. Wijzig via `setDag`; die ruimt lege velden en lege dagen op.
+- **Vroeger:** dagen vóór `train.van` volgen `train.oud` (automatisch extra). Verander die twee nooit, anders verschuiven oude budgetten.
+- **Budget opvragen?** Altijd `gDay(k)`, nooit zelf optellen.
+- **Coach-rapport:** notities en eigen namen van trainingen gaan er niet in.

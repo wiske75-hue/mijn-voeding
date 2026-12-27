@@ -554,11 +554,6 @@ body.dag #view{touch-action:pan-y}
 
 
 /* ---------- Fase 9: rustdag/training, compacte macro's ---------- */
-.dtype{display:inline-flex;gap:4px;background:rgb(var(--hl) / .08);border-radius:999px;padding:4px;margin:0 0 12px}
-.dtype button{display:inline-flex;align-items:center;gap:8px;border:0;background:none;border-radius:999px;min-height:34px;padding:0 12px;font-weight:700;font-size:var(--t-m);color:var(--onplum2)}
-.dtype button svg{width:16px;height:16px;flex:none}
-.dtype button small{font-weight:700;opacity:.75;font-size:var(--t-xs)}
-.dtype button.sel{background:var(--onplum);color:var(--plum)}
 .macmore{display:flex;flex-wrap:wrap;align-items:center;width:100%;margin-top:12px;border:0;background:rgb(var(--hl) / .07);border-radius:12px;position:relative;text-align:left;color:var(--onplum2);font-size:var(--t-s);font-weight:600}
 .macmore span{display:inline-flex;align-items:center;white-space:nowrap;gap:4px}
 .macmore span i{width:7px;height:7px;border-radius:50%;flex:none}
@@ -931,11 +926,11 @@ nav.tabs button.sel svg{color:var(--acc)}
  .strip button.sel i{background:rgba(242,244,242,.25)}.strip button.sel i em{background:#dae1d8}
  .strip button.sel i.sd{background:rgba(242,244,242,.35)}.strip button.sel i.sd.ok{background:#b9caa4}.strip button.sel i.sd.lo{background:#cfd4ce}
  .strip button i em{background:#8b9b77}
- .hero .seg button.sel,.hero .chips button.sel,.dtype button.sel{background:#2f342e;color:#f2f4f2}
+ .hero .seg button.sel,.hero .chips button.sel{background:#2f342e;color:#f2f4f2}
  .big2 button.sel{background:#46573f;color:#fdfefd}
  .ring2.over .rin span{color:#8f4257}.ring2.near .rin span{color:#56663f}
  .mscene{box-shadow:0 0 0 1px rgba(55,60,53,.08),0 14px 28px -18px rgba(55,60,53,.45)}
- .coach,.macmore,.hchips .pill-on,.wchip,.dtype,.hero .kpi{background:rgba(253,254,253,.72);box-shadow:inset 0 1px 0 #ffffff,0 0 0 1px rgba(55,60,53,.06),0 6px 14px -10px rgba(55,60,53,.3)}
+ .coach,.macmore,.hchips .pill-on,.wchip,.hero .kpi{background:rgba(253,254,253,.72);box-shadow:inset 0 1px 0 #ffffff,0 0 0 1px rgba(55,60,53,.06),0 6px 14px -10px rgba(55,60,53,.3)}
  .hero .icon-btn{color:#272927}
 }
 @media (prefers-color-scheme:dark){
@@ -1322,7 +1317,7 @@ nav.tabs button{letter-spacing:-.02em}
 
 /* v35: eigen ontwerpsysteem (DESIGN.md) – hoekrondingen 8·14·20·28·rond, één actiekleur
    groen = hier kan je iets doen / dit is gekozen; terracotta = calorieën en accenten in tekeningen */
-:is(.strip,.seg,.hero .seg,.hero .chips,.dtype) button.sel,.dtype button[data-dtype=train].sel{background:var(--pri);color:var(--onpri)}
+:is(.strip,.seg,.hero .seg,.hero .chips) button.sel{background:var(--pri);color:var(--onpri)}
 .seg button.sel{box-shadow:none}
 .add{background:var(--sec);color:var(--onsec)}
 .ck.on,.on .ck,.list li.tick .ck{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
@@ -1505,3 +1500,19 @@ nav.tabs button{border-radius:24px}
 #rstap{scroll-margin-top:16px;outline:0}
 .ir .n small svg{width:12px;height:12px;margin:0 4px 0 0}
 @media (max-width:359px){.ster{width:180px}.ster svg{width:36px;height:28px}}
+/* ---------- v52: trainingslogboek ---------- */
+.trh h3{flex:1;min-width:0}
+.trl{list-style:none;margin:0 0 12px;padding:0}
+.trl button{width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.trl b,.trl small{display:block}
+.trl small{color:var(--mut);font-size:var(--t-s);font-weight:600;overflow-wrap:anywhere}
+.trx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;border-radius:12px;background:var(--soft)}
+p.trx{padding:12px 16px}
+.trx .swl{flex:1 1 200px;background:none;padding:12px 16px}
+.trx .stepper{margin:0 12px 12px auto;background:var(--surf)}
+.trx .stepper button{width:48px;height:48px}.trx .stepper b{min-width:52px}
+.trx .stepper button:disabled{opacity:.35}
+.trcard .trmore{margin-top:4px}.trmore summary{min-height:44px}.trmore .seg{margin-top:8px}
+.trmq{margin-top:8px}.trmq button{flex:1 1 0;padding:0}
+#trform .chips button,#trform .seg button{min-height:44px}#trform .seg button{flex:1}
+.trw em{font-style:normal;color:var(--acct);font-size:var(--t-s)}

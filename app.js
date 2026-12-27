@@ -69,11 +69,21 @@ const MC={p:'var(--p)',c:'var(--c)',f:'var(--f)',vz:'var(--vz)'};
 let gC=null,gS=null;
 const goals=()=>{const s=S.settings.main;if(!gC||gS!==s){gC=maakDoelen(s||{});gS=s}return gC};
 const maakDoelen=s=>{const g={...DEF,...s,cyc:{...DEF.cyc,...(s.cyc||{})},train:{on:false,days:[],extra:250,...(s.train||{})}};g.p=g.kcal*g.pp/100/4;g.c=g.kcal*g.pc/100/4;g.f=g.kcal*g.pf/100/9;return g};
-/* trainingsdag: wat meer calorieën, allemaal uit koolhydraten */
-const trDef=k=>{const tr=goals().train;return tr.days.includes(pk(k).getDay())?'train':'rest'};
-const dayType=k=>{if(!goals().train.on)return 'rest';const d=S.days[k];return d&&d.dt?d.dt:trDef(k)};
-function gDay(k){const g=goals();if(dayType(k)!=='train')return g;const ex=+g.train.extra||250;return {...g,kcal:g.kcal+ex,c:g.c+ex/4,isTrain:true,ex}}
-const keepDay=d=>(d.recDone&&d.recDone.length)||(d.water&&d.water.length)||d.dt||d.tt;
+/* Trainingen en budget staan los van elkaar.
+   Dag: tr = je gelogde trainingen, ex = extra calorieën die jij zelf aanzette (als koolhydraten).
+   Tot v51 kreeg een trainingsdag vanzelf extra. Dagen van vóór train.van houden dat, volgens train.oud (de instelling van toen). */
+const trOud=k=>{const t=goals().train;return !t.van?(t.on?t:null):k<t.van&&t.oud&&t.oud.on?t.oud:null};
+const trDef=k=>{const t=trOud(k)||goals().train;return t.on&&t.days.includes(pk(k).getDay())?'train':'rest'};
+const trVan=k=>(S.days[k]&&S.days[k].tr)||[];
+const trPlan=k=>(S.days[k]&&S.days[k].dt)||trDef(k);
+const dayType=k=>trVan(k).length?'train':trPlan(k);
+const extraVan=k=>{const o=trOud(k);return o?(trPlan(k)==='train'?+o.extra||250:0):+(S.days[k]&&S.days[k].ex)||0};
+function gDay(k){const g=goals(),ex=extraVan(k),isTrain=dayType(k)==='train';return ex||isTrain?{...g,kcal:g.kcal+ex,c:g.c+ex/4,isTrain,ex}:g}
+const keepDay=d=>(d.recDone&&d.recDone.length)||(d.water&&d.water.length)||(d.tr&&d.tr.length)||d.ex||d.dt||d.tt;
+/* velden van een dag wijzigen; een leeg veld verdwijnt, een lege dag ook */
+function setDag(k,o){const n={...(S.days[k]||{}),...o};n.items=n.items||[];Object.keys(o).forEach(q=>{if(!n[q]||(q==='tr'&&!n.tr.length))delete n[q]});return n.items.length||keepDay(n)?put('days',k,n):del('days',k)}
+/* eenmalig: de oude instelling vastzetten, zodat voorbije dagen hun budget houden */
+function trVast(){const t=goals().train;if(t.on&&!t.van)saveSet({train:{...t,van:today(),oud:{on:true,days:t.days.slice(),extra:+t.extra||250}}})}
 const quiz=()=>goals().quiz||{};
 const saveSet=o=>put('settings','main',{...(S.settings.main||{}),...o});
 const fixP=p=>{const por=(p.por&&p.por.length?p.por:[{n:'100 g',g:100}]);return {brand:'',cat:'overig',tags:[],...p,vz:+p.vz||0,por}};
@@ -237,6 +247,7 @@ const catSel=(id,v)=>'<select id="'+id+'">'+CATS.map(([c,n])=>'<option value="'+
 /* ---------- Render ---------- */
 let rT,lastTab='';
 function render(){
+  trVast();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===st.tab));
   document.title=({dag:'Vandaag',week:'Week',ideeen:'Recepten',lijst:'Boodschappen',voortgang:'Voortgang'}[st.tab]||'Mijn voeding')+' · Mijn voeding';
   const v=$('#view');
@@ -492,18 +503,18 @@ function viewDay(){
   const chips=(k<=td?'<button class="pill-on'+(wDay?'':' dim')+'" data-wsheet>'+I.scale+(wDay?n1(wDay)+' kg':lastW?'Wegen · laatst '+n1(lastW.v)+' kg':'Gewicht noteren')+'</button>':'')+
     (k<=td?(()=>{const ws=wSum(k),wg=wGoal(),wf=wUsage().fav;return '<span class="wchip'+(ws>=wg?' ok':'')+'"><button class="pill-on'+(ws?'':' dim')+'" data-water aria-label="Water: '+Lt(ws)+' van '+Lt(wg)+' liter. Openen">'+plantSVG(ws/wg,ws>=wg?'bl':'')+Lt(ws)+' / '+Lt(wg)+' L'+(ws>=wg?' ✓':'')+'</button><button class="wq" data-wq aria-label="'+wf+' ml water toevoegen">'+I.plus+wf+'</button></span>'})():'')+
     '<button class="pill-on wkp'+(wo?' over':'')+'" data-budget aria-label="Weekbudget openen"><span class="wkr2"><i style="width:'+Math.min(100,(eat+plan)/wb*100).toFixed(0)+'%"></i></span>Week · '+(wo?n0(eat+plan-wb)+' te veel':'nog '+n0(wb-eat-plan))+'</button>'+
+    '<button class="pill-on'+(trVan(k).length||g.ex?'':' dim')+'" data-trgo aria-label="Naar je training'+(g.ex?', '+n0(g.ex)+' kcal extra op je budget':'')+'">'+I.dumb+(trVan(k).length?trMin(k)+' min':'Training')+(g.ex?' · +'+n0(g.ex)+' kcal':'')+'</button>'+
     (ci?'<button class="cyc" data-cycinfo aria-label="Cyclus: dag '+ci.day+', '+ci.P.n+'"><i style="background:'+ci.P.kleur+'"></i>Cyclusdag '+ci.day+'</button>':'')+
     (mtState().hide?'<button class="pill-on" data-maatje>'+I.seed+''+seeds().bal+' · Mijn Maatje</button>':'');
   const tour=!g.tourDone&&!selOn?'<section class="tour"><h3>Zo werkt het</h3><ul><li><b>'+I.plus+'</b><span>Tik op ＋ om iets toe te voegen, of kies uit Snel toevoegen.</span></li><li><b>−+</b><span>Pas de hoeveelheid aan met − en + naast een item.</span></li><li><b>'+I.l+'</b><span>Veeg een item naar links om het te verwijderen.</span></li><li><b>'+I.swipe+'</b><span>Veeg over het scherm om naar een andere dag te gaan.</span></li><li><b>'+I.check+'</b><span>Houd een item ingedrukt om er meerdere te kiezen.</span></li></ul><button class="btn pri sm" data-tour>Begrepen</button></section>':'';
   return '<section class="hero"><div class="wrap">'+greetHTML(k)+
    '<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>'+label+'<small>'+pk(k).getDate()+' '+MONL[pk(k).getMonth()]+'</small>'+(isFut?'<span class="tag">Gepland</span>':'')+'</h2>'+(k!==td?'<button class="pill-on" data-today>Vandaag</button>':'')+'<button class="icon-btn" data-daymenu aria-label="Meer opties voor deze dag">'+I.dots+'</button><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+maatjeCard(k)+
-   (g.train.on?'<div class="dtype" role="group" aria-label="Soort dag"><button data-dtype="rest" class="'+(g.isTrain?'':'sel')+'" aria-pressed="'+!g.isTrain+'">'+I.moon+'Rustdag</button><button data-dtype="train" class="'+(g.isTrain?'sel':'')+'" aria-pressed="'+!!g.isTrain+'">'+I.dumb+'Training <small>+'+n0(+g.train.extra||250)+'</small></button></div>':'')+
    '<div class="strip">'+strip+'</div>'+
    '<div class="sumcard">'+ringHTML(t,g,rem,over)+'<div class="macros">'+mac+'</div>'+coach+
    '</div>'+
    (chips?'<div class="hchips">'+chips+'</div>':'')+
   '</div></section>'+
-  '<main class="wrap">'+tour+trainCard(k,t)+chCard(k)+slots+(selOn||!empty.length?'':quickCard(k,empty))+
+  '<main class="wrap">'+tour+chCard(k)+slots+(selOn||!empty.length?'':quickCard(k,empty))+(selOn?'':trainCard(k,t))+
   (selOn||!(k<td||(k===td&&new Date().getHours()>=19))?'':dayCard(k))+(selOn?'':(()=>{const notes=[k===td&&bkDue()?'<button class="mrow2" data-bkdo><span class="ico new">'+I.dl+'</span><span class="tx">Tijd voor een back-up?<small>'+(lastBk()?'Je laatste was '+agoTxt(lastBk()):'Je hebt er nog geen')+' · tik om er nu een te maken</small></span><span class="chev">'+I.r+'</span></button>':'',
      rv?'<button class="mrow2" data-review="'+rv+'"><span class="ico new">'+I.spark+'</span><span class="tx">Je weekoverzicht staat klaar<small>Week van '+esc(nice(rv))+'</small></span><span class="chev">'+I.r+'</span></button>':'',insTeaser()].filter(Boolean),more=notes.length-1;
     return '<div class="mini">'+(notes[0]||'')+'<details><summary class="mrow2"><span class="ico">'+I.bolt+'</span><span class="tx">Meer voor deze dag<small>'+(more>0?more+(more===1?' melding':' meldingen')+' · ':'')+ins.length+(ins.length===1?' tip':' tips')+'</small></span><span class="chev">'+I.down+'</span></summary>'+notes.slice(1).join('')+'<ul>'+ins.map(x=>'<li><span>'+esc(x)+'</span></li>').join('')+'</ul></details></div>'})())+'</main>';
@@ -886,7 +897,6 @@ function openQuick(entry){
   if(e){$('#rm').onclick=()=>removeEntry(e.id);$('#cpy').onclick=()=>openCopyTo([e],e.name,false)}
 }
 const weekBudget=mon=>Array.from({length:7},(_,i)=>gDay(addD(mon,i)).kcal).reduce((a,b)=>a+b,0);
-function setDT(k,v){const cur=S.days[k]||{},n={...cur,items:cur.items||[]};if(v===trDef(k))delete n.dt;else n.dt=v;if(!n.items.length&&!keepDay(n))return del('days',k);put('days',k,n)}
 function upsertEntry(date,it){const items=dayItems(date).slice(),ix=items.findIndex(x=>x.id===it.id);if(ix>=0)items[ix]=it;else items.push(it);setDay(date,items)}
 function removeEntry(id){closeSheet();delEntry(id)}
 function delEntry(id){
@@ -1177,10 +1187,10 @@ function openGoals(){
   '<label class="f" for="gmarg">Een dag telt als geslaagd als je binnen</label><select id="gmarg">'+[5,10,15].map(x=>'<option value="'+x+'"'+((+g.streakM||10)===x?' selected':'')+'>'+x+'% van je caloriedoel blijft</option>').join('')+'</select>'+
   '<label class="f">Verdeling van je calorieën (samen 100%)</label><div class="seg" id="pres" style="margin:4px 0 8px">'+PRESETS.map((p,i)=>'<button data-pre="'+i+'">'+p[0]+'</button>').join('')+'</div>'+
   [['pp','Eiwit',g.pp],['pc','Koolhydraten',g.pc],['pf','Vet',g.pf]].map(([k,l,v])=>'<div class="pctrow"><span><b>'+l+'</b><br><small class="note" id="'+k+'g"></small></span><input type="range" id="'+k+'r" min="5" max="70" step="1" value="'+v+'" aria-label="'+l+' procent"><span class="num"><input type="text" id="'+k+'" inputmode="numeric" value="'+v+'" aria-label="'+l+' procent">%</span></div>').join('')+
-  '<h3 style="margin:24px 0 4px">Trainingsdagen</h3><label class="swl"><input type="checkbox" id="trOn"'+(g.train.on?' checked':'')+'><span>Op trainingsdagen meer eten<small>Je kiest per dag Rustdag of Training, bovenaan je dag.</small></span></label>'+
-  '<div id="trBox"'+(g.train.on?'':' class="hid"')+'><label class="f">Mijn vaste trainingsdagen</label><div class="wdays" id="trDays">'+[1,2,3,4,5,6,0].map(d=>'<button data-trd="'+d+'" class="'+(g.train.days.includes(d)?'on':'')+'" aria-pressed="'+g.train.days.includes(d)+'">'+DAYS[d]+'</button>').join('')+'</div>'+
-  '<label class="f" for="trEx">Extra op een trainingsdag</label><select id="trEx">'+[150,250,350,500].map(x=>'<option value="'+x+'"'+(x===(+g.train.extra||250)?' selected':'')+'>+'+x+' kcal (ongeveer +'+Math.round(x/4)+' g koolhydraten)</option>').join('')+'</select>'+
-  '<p class="note">Het extra gaat naar koolhydraten: die geven energie voor je training. Je eiwitdoel blijft gelijk.</p></div>'+
+  '<h3 style="margin:24px 0 4px">Training</h3><label class="swl"><input type="checkbox" id="trOn"'+(g.train.on?' checked':'')+'><span>Ik heb vaste trainingsdagen<small>Op die dagen krijg je eetadvies rond je training. Je calorieën veranderen niet vanzelf.</small></span></label>'+
+  '<div id="trBox"'+(g.train.on?'':' class="hid"')+'><label class="f">Mijn vaste trainingsdagen</label><div class="wdays" id="trDays">'+[1,2,3,4,5,6,0].map(d=>'<button data-trd="'+d+'" class="'+(g.train.days.includes(d)?'on':'')+'" aria-pressed="'+g.train.days.includes(d)+'">'+DAYS[d]+'</button>').join('')+'</div></div>'+
+  '<label class="f" for="trEx">Extra calorieën, als jij ze op een dag aanzet</label><select id="trEx">'+[150,250,350,500].map(x=>'<option value="'+x+'"'+(x===(+g.train.extra||250)?' selected':'')+'>+'+x+' kcal (ongeveer +'+Math.round(x/4)+' g koolhydraten)</option>').join('')+'</select>'+
+  '<p class="note">Het extra gaat naar koolhydraten: die geven energie voor je training. Je eiwitdoel blijft gelijk. Per dag kan je het bedrag nog aanpassen.</p>'+
   '<div id="pctinfo"></div><div class="actions"><button class="btn pri" id="ok">Opslaan</button></div>'+
   '<p class="note">Berekend met de formule van Mifflin-St Jeor, een veelgebruikte schatting. Afvallen: −500 kcal (ongeveer ½ kg per week). Body recompositie: −200 kcal met veel eiwit (2 g per kg), samen met krachttraining. Aankomen: +300 kcal. De app controleert gezonde grenzen: eiwit 0,8–2,5 g per kg, vet 20–40%, koolhydraten minstens 20%.</p>');
   $('#gsex').value=g.sex;$('#gact').value=String(g.act);
@@ -1211,7 +1221,7 @@ function openGoals(){
   $('#trOn').onchange=e=>$('#trBox').classList.toggle('hid',!e.target.checked);
   $('#trDays').onclick=e=>{const b=e.target.closest('[data-trd]');if(!b)return;const d=+b.dataset.trd,i=trD.indexOf(d);if(i>=0)trD.splice(i,1);else trD.push(d);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)};
   show();check();
-  $('#ok').onclick=()=>{saveSet({...prof(),train:{on:$('#trOn').checked,days:trD,extra:+$('#trEx').value},kcal:num($('#gk').value),pp:num($('#pp').value),pc:num($('#pc').value),pf:num($('#pf').value),vz:num($('#gvz').value)||30,wGoal:$('#gwat').value.trim()&&num($('#gwat').value)>=.5?Math.round(num($('#gwat').value)*1000):null,streakM:+$('#gmarg').value});closeSheet();toast('Doelen opgeslagen')};
+  $('#ok').onclick=()=>{saveSet({...prof(),train:{...g.train,on:$('#trOn').checked,days:trD,extra:+$('#trEx').value,van:g.train.van||'2000-01-01'},kcal:num($('#gk').value),pp:num($('#pp').value),pc:num($('#pc').value),pf:num($('#pf').value),vz:num($('#gvz').value)||30,wGoal:$('#gwat').value.trim()&&num($('#gwat').value)>=.5?Math.round(num($('#gwat').value)*1000):null,streakM:+$('#gmarg').value});closeSheet();toast('Doelen opgeslagen')};
 }
 
 /* ---------- Quiz ---------- */
@@ -1289,6 +1299,7 @@ function viewWeek(){
     [['Calorieën','kcal'],['Eiwit','p'],['Vezels','vz'],['Koolhydraten','c'],['Vet','f']].map(([n,k])=>{let c=0,m=0;const ds=wd.map(x=>{if(x.fut||!x.n)return '<i></i>';m++;const gd=gDay(x.d),h=hitG(k,x.t[k],gd[k]);if(h)c++;return '<i class="'+(h?'ok':k==='kcal'&&x.t.kcal<gd.kcal?'lo':'ov')+'"></i>'}).join('');
       return '<div class="drow"><span>'+n+'</span><span class="dd">'+ds+'</span><b>'+(m?c+'/'+m:'–')+'</b></div>'}).join('')+'</div>':'')+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
+  trWeekHTML(mon)+
   '<div class="lnk"><button data-goals>'+I.chart+'<span>Mijn doelen<small>Calorieën en macro\'s aanpassen</small></span>'+I.r+'</button><button data-copyweek>'+I.copy+'<span>Kopieer deze week<small>Naar volgende week, als planning</small></span>'+I.r+'</button></div></main>';
 }
 function copyWeek(){const mon=st.week;let c=0;
@@ -1699,7 +1710,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=51;
+const APPV=52;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1804,11 +1815,11 @@ const cnum=x=>String(Math.round((+x||0)*10)/10).replace('.',',');
 const cq=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?[\d.,]+$/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const csv=rows=>'\ufeff'+rows.map(r=>r.map(cq).join(';')).join('\r\n');
 function exportFiles(from,parts){
-  const g=goals(),tag=today(),ks=Object.keys(S.days).filter(k=>k>=from&&(dayItems(k).length||wSum(k))).sort(),so=s=>SLOTS.findIndex(x=>x[0]===s),files=[];
+  const g=goals(),tag=today(),ks=Object.keys(S.days).filter(k=>k>=from&&(dayItems(k).length||wSum(k)||trVan(k).length)).sort(),so=s=>SLOTS.findIndex(x=>x[0]===s),files=[];
   if(parts.items)files.push({name:'voeding-per-product-'+tag+'.csv',type:'text/csv',text:csv([['Datum','Dag','Moment','Product','Merk','Hoeveelheid','Gram','kcal','Eiwit (g)','Koolhydraten (g)','Vet (g)','Vezels (g)'],
     ...ks.flatMap(k=>dayItems(k).slice().sort((a,b)=>so(a.slot)-so(b.slot)).map(i=>[k,DAYL[pk(k).getDay()],slotName(i.slot),i.name,i.brand||'',i.amt||'',i.g?cnum(i.g):'',cnum(i.kcal),cnum(i.p),cnum(i.c),cnum(i.f),cnum(i.vz)]))])});
-  if(parts.days)files.push({name:'voeding-dagtotalen-'+tag+'.csv',type:'text/csv',text:csv([['Datum','Dag','kcal','Doel kcal','Verschil','Eiwit (g)','Koolhydraten (g)','Vet (g)','Vezels (g)','Water (ml)','Binnen doel','Eiwit gehaald'],
-    ...ks.map(k=>{const t=dayTot(k);const gk=gDay(k).kcal;return [k,DAYL[pk(k).getDay()],cnum(t.kcal),gk,cnum(t.kcal-gk),cnum(t.p),cnum(t.c),cnum(t.f),cnum(t.vz),wSum(k)||'',hitG('kcal',t.kcal,gk)?'ja':'nee',hitG('p',t.p,g.p)?'ja':'nee']})])});
+  if(parts.days)files.push({name:'voeding-dagtotalen-'+tag+'.csv',type:'text/csv',text:csv([['Datum','Dag','kcal','Doel kcal','Verschil','Eiwit (g)','Koolhydraten (g)','Vet (g)','Vezels (g)','Water (ml)','Binnen doel','Eiwit gehaald','Training','Training (min)','Extra kcal'],
+    ...ks.map(k=>{const t=dayTot(k);const gk=gDay(k).kcal;return [k,DAYL[pk(k).getDay()],cnum(t.kcal),gk,cnum(t.kcal-gk),cnum(t.p),cnum(t.c),cnum(t.f),cnum(t.vz),wSum(k)||'',hitG('kcal',t.kcal,gk)?'ja':'nee',hitG('p',t.p,g.p)?'ja':'nee',trVan(k).map(x=>trNaam(x)+' ('+trInt(x)+')'+(x.note?': '+x.note:'')).join(' + '),trMin(k)||'',extraVan(k)||'']})])});
   if(parts.body){const bk=Object.keys(S.body).filter(d=>d>=from).sort();if(bk.length)files.push({name:'metingen-'+tag+'.csv',type:'text/csv',text:csv([['Datum',...MEASURES.map(m=>m[1]+' ('+m[2]+')')],...bk.map(d=>[d,...MEASURES.map(([m])=>S.body[d][m]!=null&&S.body[d][m]!==''?cnum(S.body[d][m]):'')])])})}
   return files;
 }
@@ -1949,7 +1960,7 @@ function openBudget(){
       return extra<=0?'Dat past binnen een gewoon avondmaal: je hoeft niets op te vangen.':others>0?'Dat is ongeveer <b>'+n0(extra)+' kcal meer</b> dan een gewoon avondmaal. Eet de andere '+others+(others===1?' dag':' dagen')+' elk ongeveer <b>'+n0(cut)+' kcal minder</b>, dan klopt je week.':'Dat is ongeveer '+n0(extra)+' kcal meer dan een gewoon avondmaal. Deze week kan je het niet meer spreiden. Geen ramp: één dag maakt het verschil niet.'};
     sheet('Weekbudget',
      '<div class="kpis flat" style="margin:0 0 8px"><div class="kpi"><b>'+n0(used)+'</b><span>gegeten</span></div><div class="kpi"><b>'+n0(Math.max(0,rest))+'</b><span>'+(rest<0?n0(-rest)+' te veel':'over')+'</span></div><div class="kpi"><b>'+n0(wb)+'</b><span>weekbudget</span></div></div>'+
-     (n?'<div class="bgline"><b>Nog '+n0(rest)+' kcal voor '+n+(n===1?' dag':' dagen')+'</b><span>Dat is gemiddeld <b>'+n0(rest/n)+' kcal</b> per dag'+(left[0]===td?' (vandaag inbegrepen)':'')+'. Je gewone dagdoel is '+n0(g.kcal)+(g.train.on?', op trainingsdagen '+n0(g.kcal+(+g.train.extra||250)):'')+'.</span>'+(plan?'<small>Al gepland op de komende dagen: '+n0(plan)+' kcal.</small>':'')+'</div>':
+     (n?'<div class="bgline"><b>Nog '+n0(rest)+' kcal voor '+n+(n===1?' dag':' dagen')+'</b><span>Dat is gemiddeld <b>'+n0(rest/n)+' kcal</b> per dag'+(left[0]===td?' (vandaag inbegrepen)':'')+'. Je gewone dagdoel is '+n0(g.kcal)+(wb>g.kcal*7?', en deze week telt er '+n0(wb-g.kcal*7)+' kcal extra mee':'')+'.</span>'+(plan?'<small>Al gepland op de komende dagen: '+n0(plan)+' kcal.</small>':'')+'</div>':
       '<div class="bgline"><b>Deze week is voorbij</b><span>Je at '+n0(used)+' van '+n0(wb)+' kcal ('+(used>wb?n0(used-wb)+' te veel':n0(wb-used)+' over')+').</span></div>')+
      (n?'<h3 style="margin:16px 0 4px">Etentje of feestje inplannen</h3><p class="note" style="margin-top:0">Kies de dag en schat hoeveel het etentje is. De app rekent uit hoe je het opvangt.</p>'+
       '<div class="chips">'+left.map(d=>'<button data-evd="'+d+'" class="'+(ev.d===d?'sel':'')+'">'+(d===td?'vandaag':DAYS[pk(d).getDay()]+' '+pk(d).getDate())+'</button>').join('')+'</div>'+
@@ -3071,8 +3082,8 @@ function trainPlan(k){
     a:{pre:'Een tussendoortje rond 16 uur, 1 à 2 uur ervoor',post:'Je avondeten na de training',preS:'t',postS:'d'}}[tt];
   return {g,w,tt,pre,post,when,day:r5(w*1.6),perMeal:Math.min(40,Math.max(20,r5(w*.4)))};
 }
-function trainCard(k,t){
-  const g=gDay(k);if(!g.isTrain||k<today())return '';
+function trainAdvies(k,t){
+  const g=gDay(k);if(!g.isTrain||k<today()||(trVan(k).length&&trVan(k).every(x=>TRZACHT.includes(x.type))))return '';
   const P=trainPlan(k),open=st.trOpen,ci=cycInfo(k),pLeft=Math.max(0,g.p-t.p);
   const tips=[];
   if(g.p<P.day-5)tips.push('Voor spierbehoud en -opbouw is ±1,6 g eiwit per kilo een goed minimum: voor jou ±'+P.day+' g per dag. Je eiwitdoel staat nu op '+n0(g.p)+' g; dat kan je bij Mijn doelen verhogen.');
@@ -3081,11 +3092,54 @@ function trainCard(k,t){
   if(ci&&ci.ph==='lut')tips.push('Je zit in je luteale fase: je verbruikt vaak iets meer en kan meer honger hebben. Een extra eiwitrijk tussendoortje past goed.');
   if(ci&&ci.ph==='men')tips.push('Tijdens je menstruatie mag je training lichter. Eet ijzerrijk (rood vlees, linzen, spinazie) samen met vitamine C.');
   if(ci&&(ci.ph==='fol'||ci.ph==='ov'))tips.push('In deze fase heb je vaak de meeste kracht: een goed moment om zwaarder te trainen.');
-  return '<section class="card trcard"><div class="trh"><span class="sico">'+I.dumb+'</span><h3>Trainingsdag<small>Krachttraining · nog '+n0(pLeft)+' g eiwit vandaag</small></h3></div>'+
+  return '<details class="trmore"'+(open?' open':'')+'><summary>Eten rond je training'+I.down+'</summary>'+(pLeft>0&&k===today()?'<p class="note">Vandaag nog '+n0(pLeft)+' g eiwit te gaan.</p>':'')+
    '<div class="seg trt" role="group" aria-label="Wanneer train je?">'+Object.entries(TT).map(([x,[,n]])=>'<button data-trtime="'+x+'" class="'+(P.tt===x?'sel':'')+'" aria-pressed="'+(P.tt===x)+'">'+n+'</button>').join('')+'</div>'+
    '<div class="trrow"><b>Voor</b><div><p>'+P.when.pre+': ±'+P.pre.c+' g koolhydraten en ±'+P.pre.p+' g eiwit, met weinig vet en vezels zodat het licht ligt.</p><small>Bv. banaan met rijstwafels, boterham met honing, witte rijst met kip.</small></div><button class="btn sm" data-trideas="voor">Ideeën</button></div>'+
    '<div class="trrow"><b>Na</b><div><p>'+P.when.post+' (binnen ±2 uur): ±'+P.post.p+' g eiwit en ±'+P.post.c+' g koolhydraten om aan te vullen.</p><small>Bv. kwark met banaan en granola, kip of zalm met aardappel, omelet met een boterham.</small></div><button class="btn sm" data-trideas="na">Ideeën</button></div>'+
-   '<details class="trmore"'+(open?' open':'')+'><summary>Meer tips voor vandaag'+I.down+'</summary><ul>'+tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="note">Algemene richtlijnen voor gezonde volwassenen die aan krachttraining doen. Heb je een medische aandoening, overleg dan met een diëtist.</p></details></section>';
+   '<ul>'+tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="note">Algemene richtlijnen voor gezonde volwassenen die aan krachttraining doen. Heb je een medische aandoening, overleg dan met een diëtist.</p></details>';
+}
+
+/* ---------- Trainingslogboek ---------- */
+const TRTYPE=[['kracht','Krachttraining'],['wandelen','Wandelen'],['lopen','Lopen'],['fietsen','Fietsen'],['zwemmen','Zwemmen'],['groep','Groepsles'],['yoga','Yoga of pilates'],['ander','Iets anders']],TRZACHT=['wandelen','yoga'];
+const TRINT=[['1','Licht','Je kan makkelijk praten.'],['2','Matig','Praten lukt, zingen niet meer.'],['3','Zwaar','Je kan maar een paar woorden na elkaar zeggen, of je spieren geraken echt moe.']];
+const trNaam=x=>x.type==='ander'&&x.naam?x.naam:(TRTYPE.find(y=>y[0]===x.type)||TRTYPE[7])[1];
+const trInt=x=>(TRINT.find(y=>+y[0]===+x.int)||TRINT[1])[1].toLowerCase();
+const trMin=k=>trVan(k).reduce((a,x)=>a+(+x.min||0),0);
+/* de laatste keer dat je iets logde, als vertrekpunt voor de volgende */
+const trLaatst=()=>{const k=Object.keys(S.days).filter(d=>trVan(d).length).sort().pop();return k?trVan(k)[trVan(k).length-1]:null};
+function setExtra(k,v){setDag(k,{ex:v>0?Math.max(50,Math.min(1500,Math.round(v))):0})}
+function trainCard(k,t){
+  const g=gDay(k),L=trVan(k),oud=trOud(k),plan=!L.length&&g.isTrain;
+  return '<section class="card trcard" id="trcard"><div class="trh"><span class="sico">'+I.dumb+'</span><h3>Training<small>'+(L.length?trMin(k)+' min'+(L.length>1?' · '+L.length+' trainingen':''):plan&&!oud?(k<today()?'Was gepland, niet gelogd':'Staat gepland'):'Nog niets gelogd')+'</small></h3><button class="add" data-trnew aria-label="Training loggen">'+I.plus+'</button></div>'+
+   (L.length?'<ul class="trl">'+L.map(x=>'<li><button data-tredit="'+esc(x.id)+'"><b>'+esc(trNaam(x))+'</b><small>'+n0(x.min)+' min · '+trInt(x)+(x.note?' · '+esc(x.note):'')+'</small></button></li>').join('')+'</ul>':'')+
+   (oud?'<p class="note trx">'+(g.ex?'Deze dag kreeg +'+n0(g.ex)+' kcal, volgens je instelling van toen. Dat blijft zo.':'Deze dag had geen extra calorieën. Dat blijft zo.')+'</p>':
+    '<div class="trx"><label class="swl"><input type="checkbox" id="trkc"'+(g.ex?' checked':'')+'><span>Extra calorieën<small>'+(g.ex?'Je budget is '+n0(g.kcal)+' kcal':'Uit. Je budget blijft '+n0(g.kcal)+' kcal')+'</small></span></label>'+
+    (g.ex?'<div class="stepper"><button data-exs="-50" aria-label="50 kcal minder"'+(g.ex<=50?' disabled':'')+'>−</button><b>+'+n0(g.ex)+'</b><button data-exs="50" aria-label="50 kcal meer"'+(g.ex>=1500?' disabled':'')+'>+</button></div>':'')+'</div>')+
+   (plan&&!oud&&k>=today()?'<button class="linkb" data-trrust>Toch een rustdag</button>':'')+trainAdvies(k,t)+'</section>';
+}
+function openTraining(k,id){
+  const oud=trVan(k).find(x=>x.id===id),v=oud||trLaatst(),f={type:v?v.type:'kracht',int:String(v?v.int:2)};
+  sheet(oud?'Training wijzigen':'Training loggen','<form id="trform"><label class="f">Wat deed je?</label><div class="chips" id="trty">'+TRTYPE.map(([x,n])=>'<button type="button" data-trty="'+x+'">'+n+'</button>').join('')+'</div>'+
+   '<div id="trnb"><label class="f" for="trn">Naam</label><input type="text" id="trn" maxlength="40" placeholder="bv. klimmen" value="'+esc(v&&v.naam||'')+'"></div>'+
+   '<label class="f" for="trm">Hoelang? (minuten)</label><input type="text" id="trm" inputmode="numeric" value="'+esc(v?v.min:45)+'"><div class="chips trmq">'+[20,30,45,60,90].map(x=>'<button type="button" data-trm="'+x+'" aria-label="'+x+' minuten">'+x+'</button>').join('')+'</div>'+
+   '<label class="f">Hoe zwaar was het?</label><div class="seg" id="trin">'+TRINT.map(([x,n])=>'<button type="button" data-trin="'+x+'">'+n+'</button>').join('')+'</div><p class="note" id="trinu" style="margin-top:-4px"></p>'+
+   '<label class="f" for="trno">Notitie <small class="note">niet verplicht</small></label><textarea id="trno" rows="2" maxlength="300" placeholder="bv. benen, squat 40 kg">'+esc(oud&&oud.note||'')+'</textarea>'+
+   '<div class="actions"><button class="btn pri big">Training opslaan</button>'+(oud?'<button type="button" class="btn" data-trdel>Verwijderen</button>':'')+'</div></form>',nice(k));
+  const kies=(sel,q,x)=>$('#sh').querySelectorAll(sel).forEach(b=>{const on=b.dataset[q]===String(x);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+  const toon=()=>{kies('[data-trty]','trty',f.type);kies('[data-trin]','trin',f.int);kies('[data-trm]','trm',num($('#trm').value));$('#trnb').classList.toggle('hid',f.type!=='ander');$('#trinu').textContent=TRINT.find(x=>x[0]===f.int)[2]};
+  $('#trm').oninput=toon;toon();
+  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.trty){f.type=d.trty;toon();return}if(d.trin){f.int=d.trin;toon();return}if(d.trm){$('#trm').value=d.trm;toon();return}
+    if('trdel' in d){const voor=trVan(k);setDag(k,{tr:voor.filter(x=>x.id!==id)});closeSheet();toast('Training verwijderd','Ongedaan maken',()=>setDag(k,{tr:voor}))}};
+  $('#trform').onsubmit=e=>{e.preventDefault();const min=Math.round(num($('#trm').value)),naam=$('#trn').value.trim(),note=$('#trno').value.trim();
+    if(!(min>=1&&min<=900)){toast('Vul in hoeveel minuten je trainde, bijvoorbeeld 45');$('#trm').focus();return}
+    const x={id:oud?oud.id:uid(),type:f.type,min,int:+f.int,t:oud?oud.t:Date.now()};if(f.type==='ander'&&naam)x.naam=naam;if(note)x.note=note;
+    setDag(k,{tr:oud?trVan(k).map(y=>y.id===id?x:y):[...trVan(k),x]});closeSheet();buzz();toast('Training opgeslagen')};
+}
+/* logboek van de week, op het tabblad Week */
+function trWeekHTML(mon){
+  const D=Array.from({length:7},(_,i)=>addD(mon,i)).filter(d=>trVan(d).length||(!trOud(d)&&extraVan(d))),n=D.reduce((a,d)=>a+trVan(d).length,0);
+  return '<h2 class="sec">Trainingen</h2>'+(D.length?'<p class="lead">'+(n?n+(n===1?' training':' trainingen')+', samen '+n0(D.reduce((a,d)=>a+trMin(d),0))+' minuten.':'Geen training gelogd.')+' Tik op een dag om hem te openen.</p><div class="lnk trw">'+D.map(d=>'<button data-date="'+d+'" data-gotab="dag">'+I.dumb+'<span>'+DAYL[pk(d).getDay()].replace(/^./,q=>q.toUpperCase())+(extraVan(d)&&!trOud(d)?' <em>+'+n0(extraVan(d))+' kcal</em>':'')+trVan(d).map(x=>'<small>'+esc(trNaam(x))+' · '+n0(x.min)+' min · '+trInt(x)+'</small>').join('')+'</span>'+I.r+'</button>').join('')+'</div>':'<p class="lead">Nog niets gelogd. Je logt een training onderaan je dag, bij Training.</p>');
 }
 
 /* ---------- Coach-rapport voor AI: anoniem, op je klembord ---------- */
@@ -3099,7 +3153,7 @@ function coachReport(N){
   L.push((g.sex==='m'?'Man':'Vrouw')+' · '+g.age+' jaar · '+n0(g.h)+' cm');
   L.push('Doel: '+((DOELEN.find(x=>x[0]===g.doel)||['',g.doel])[1]));
   L.push('Dagdoel: '+n0(g.kcal)+' kcal · eiwit '+n0(g.p)+' g · koolh. '+n0(g.c)+' g · vet '+n0(g.f)+' g · vezels '+n0(g.vz)+' g');
-  if(g.train.on)L.push('Trainingsdagen: '+(g.train.days.length?g.train.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>DAYS[x]).join(', '):'zelf aangeduid')+' (+'+n0(+g.train.extra||250)+' kcal, als koolhydraten)');
+  if(g.train.on)L.push('Vaste trainingsdagen: '+(g.train.days.length?g.train.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>DAYS[x]).join(', '):'zelf aangeduid'));
   if(q.eetstijl||q.smaak)L.push('Voorkeur: '+[q.eetstijl,q.smaak].filter(Boolean).join(', '));
   L.push('','=== AFGELOPEN '+N+' DAGEN ('+nice(from)+' – '+nice(to)+', '+f.length+' dagen ingevuld) ===');
   if(!f.length)L.push('Geen maaltijden ingevuld in deze periode.');
@@ -3108,15 +3162,16 @@ function coachReport(N){
     L.push('  Eiwit '+n0(a.p)+' g'+pc(a.p,g.p)+' · Koolh. '+n0(a.c)+' g'+pc(a.c,g.c)+' · Vet '+n0(a.f)+' g'+pc(a.f,g.f)+' · Vezels '+n0(a.vz)+' g'+pc(a.vz,g.vz));
     L.push('Eiwit per kg lichaamsgewicht: '+n1(a.p/(+g.w||70))+' g');
     L.push('Binnen het caloriedoel: '+f.filter(x=>kcalOk(x.t.kcal,x.gk)).length+' van '+f.length+' dagen · eiwitdoel gehaald: '+f.filter(x=>hitG('p',x.t.p,g.p)).length+' van '+f.length);
-    if(g.train.on){const T=f.filter(x=>x.tr),R=f.filter(x=>!x.tr);
-      if(T.length)L.push('Trainingsdagen ('+T.length+'): gem. '+n0(mean(T,'kcal'))+' kcal (doel '+n0(T[0].gk)+') · eiwit '+n0(mean(T,'p'))+' g · koolh. '+n0(mean(T,'c'))+' g');
-      if(R.length)L.push('Rustdagen ('+R.length+'):      gem. '+n0(mean(R,'kcal'))+' kcal (doel '+n0(g.kcal)+') · eiwit '+n0(mean(R,'p'))+' g · koolh. '+n0(mean(R,'c'))+' g')}
+    if(f.some(x=>x.tr)){const T=f.filter(x=>x.tr),R=f.filter(x=>!x.tr);
+      if(T.length)L.push('Trainingsdagen ('+T.length+'): gem. '+n0(mean(T,'kcal'))+' kcal (doel gem. '+n0(T.reduce((s,x)=>s+x.gk,0)/T.length)+') · eiwit '+n0(mean(T,'p'))+' g · koolh. '+n0(mean(T,'c'))+' g');
+      if(R.length)L.push('Rustdagen ('+R.length+'):      gem. '+n0(mean(R,'kcal'))+' kcal (doel gem. '+n0(R.reduce((s,x)=>s+x.gk,0)/R.length)+') · eiwit '+n0(mean(R,'p'))+' g · koolh. '+n0(mean(R,'c'))+' g')}
     else L.push('Trainingsdagen: niet bijgehouden in de app');
     const sl={};f.forEach(x=>x.it.forEach(i=>{sl[i.slot]=(sl[i.slot]||0)+(+i.kcal||0)}));const tk=Object.values(sl).reduce((s,v)=>s+v,0)||1;
     L.push('Verdeling kcal: '+SLOTS.filter(([s])=>sl[s]).map(([s,n])=>n.toLowerCase()+' '+n0(sl[s]/tk*100)+'%').join(' · '));
     const src=sources(from,to);
     L.push('Grootste eiwitbronnen: '+src.filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,5).map(x=>x.name.toLowerCase()).join(', '));
     L.push('Grootste caloriebronnen: '+src.sort((a,b)=>b.kcal-a.kcal).slice(0,5).map(x=>x.name.toLowerCase()).join(', '))}
+  const lg=days.filter(x=>trVan(x.d).length);if(lg.length){L.push('','=== TRAININGEN ===');lg.forEach(x=>L.push(nice(x.d)+': '+trVan(x.d).map(y=>(y.type==='ander'?'andere training':trNaam(y).toLowerCase())+' '+n0(y.min)+' min, '+trInt(y)).join(' + ')+(extraVan(x.d)?' (+'+n0(extraVan(x.d))+' kcal)':'')));L.push('')}
   const wd=days.filter(x=>x.w>0),wg=wGoal();
   L.push('Water: '+(wd.length?'gem. '+Lt(wd.reduce((s,x)=>s+x.w,0)/wd.length)+' L op '+wd.length+' dagen met water (doel '+Lt(wg)+' L) · doel gehaald op '+wd.filter(x=>x.w>=wg).length+' dagen':'niet bijgehouden'));
   const ms=MEASURES.map(([m,n,u])=>{const r=bodyRows(m).filter(x=>x.d>=from&&x.d<=today());if(!r.length)return null;const a=r[0],b=r[r.length-1];
@@ -3494,7 +3549,8 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.rcard'))e.prev
 
 /* ---------- Klikken ---------- */
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('trmore'))st.trOpen=e.target.open},true);
-document.addEventListener('change',e=>{if(e.target.id==='shopFr'){saveSet({shopFridge:e.target.checked});haveC=null;toast(e.target.checked?'Afgevinkte boodschappen komen voortaan in je koelkast':'Afgevinkte boodschappen blijven uit je koelkast');render()}});
+document.addEventListener('change',e=>{if(e.target.id==='trkc'){const k=st.date;setExtra(k,e.target.checked?+goals().train.extra||250:0);toast('Je budget is '+n0(gDay(k).kcal)+' kcal');buzz();return}
+  if(e.target.id==='shopFr'){saveSet({shopFridge:e.target.checked});haveC=null;toast(e.target.checked?'Afgevinkte boodschappen komen voortaan in je koelkast':'Afgevinkte boodschappen blijven uit je koelkast');render()}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.closest('#sh'))return;
   const d=t.dataset;
@@ -3517,7 +3573,11 @@ document.addEventListener('click',e=>{
   if('rfclear' in d){st.rf=null;st.rq='';st.rcat='';render();return}
   if('macmore' in d){st.macOpen=!st.macOpen;try{localStorage.setItem('mijnvoeding:macopen',st.macOpen?'1':'')}catch(x){}render();return}
   if('daymenu' in d){openDayMenu();return}
-  if(d.dtype){setDT(st.date,d.dtype);const gg=gDay(st.date);toast(d.dtype==='train'?'Trainingsdag: je doel is vandaag '+n0(gg.kcal)+' kcal':'Rustdag: je doel is '+n0(gg.kcal)+' kcal');buzz();return}
+  if('trnew' in d){openTraining(st.date);return}
+  if(d.tredit){openTraining(st.date,d.tredit);return}
+  if('trgo' in d){const c=$('#trcard');if(c){c.scrollIntoView({block:'center',behavior:REDUCED()?'auto':'smooth'});c.querySelector('.add').focus({preventScroll:true})}return}
+  if(d.exs){setExtra(st.date,extraVan(st.date)+ +d.exs);buzz();return}
+  if('trrust' in d){const k=st.date;setDag(k,{dt:'rest'});toast('Rustdag','Ongedaan maken',()=>setDag(k,{dt:''}));return}
   if('pmore' in d){st.pmore=!st.pmore;render();return}
   if('peropen' in d){st.perOpen=true;render();return}
   if('water' in d){openWater();return}
@@ -3567,7 +3627,7 @@ document.addEventListener('click',e=>{
   if('haptic' in d){const on=goals().haptic===false;saveSet({haptic:on});if(on)buzzP(15);toast(on?'Zacht trillen staat aan':'Zacht trillen staat uit');return}
   if('chopen' in d){openChallenge();return}
   if(d.chpick){const mon=monday(today());saveSet({wch:{...(goals().wch||{}),[mon]:d.chpick}});buzzP(10);toast('Uitdaging gekozen: '+CH[d.chpick][0].toLowerCase()+'. Veel plezier!');return}
-  if(d.trtime){const k=st.date,cur=S.days[k]||{items:[]};put('days',k,{...cur,items:cur.items||[],tt:d.trtime});const tr=goals().train;saveSet({train:{...tr,tt:d.trtime}});return}
+  if(d.trtime){const k=st.date;setDag(k,{tt:d.trtime});const tr=goals().train;saveSet({train:{...tr,tt:d.trtime}});return}
   if(d.trideas){st.tab='ideeen';st.iseg='ideeen';st.mood=d.trideas;st.want=null;render();scrollTo(0,0);return}
   if('rster' in d){st.rster=!st.rster;render();return}
   if('rcan' in d){st.rcan=!st.rcan;render();return}
