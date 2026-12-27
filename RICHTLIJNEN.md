@@ -245,3 +245,11 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Weekoverzicht:** `good/bad/notice` blijven tekst; `goodW/badW/noticeW` houden op dezelfde plaats de sleutel van de uitleg.
 - **Tonen wijzigt nooit gegevens:** welke tip je zag, staat in `localStorage`, niet in de instellingen.
 - **Tips:** nieuw id per tip, nooit hergebruiken. Praktische tips hebben geen bron nodig; tips over gezondheid wel. Noem je een product, zet het dan in het vijfde veld (dieet en allergie).
+
+## Gewicht per week (v54)
+
+- **Alleen volle weken tellen:** `gewWeken()` voor elke berekening; `weekAvgs()` bevat ook de lopende week (`open`), enkel om te tonen.
+- **Verschil met de week ervoor:** `weekCh`. Heeft die week geen metingen, dan tonen we geen verschil. Nooit een gat als één week rekenen.
+- **Tempo:** `gewTempo()` = eindstand min beginstand, gedeeld door het echte aantal weken, over hooguit vier weken (ongeveer één cyclus). Geen tweede formule maken.
+- **Dagdoel aanpassen** stellen we pas voor na drie weken op rij in de tijd, met genoeg metingen en een goed ingevuld dagboek, en nooit onder 1.200 (vrouw) of 1.500 kcal (man).
+- Losse metingen zijn nooit de basis van een conclusie. Kleur (goed of minder goed) enkel bij afvallen en aankomen.

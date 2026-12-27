@@ -306,3 +306,28 @@ test('weekoverzicht: noemt dag, maaltijd en training, met uitleg en bron', { ski
   assert.match(r.bad.join(' '), /Het laagst op woensdag/); assert.match(r.bad.join(' '), /Je ontbijt leverde het minst/); assert.match(r.notice.join(' '), /Je trainde 2 keer, samen 140 minuten/); assert.match(r.good.join(' '), /160 minuten matige inspanning/);
   assert.equal(r.badW.length, r.bad.length); assert.equal(r.badW[0], 'eiwit'); assert.ok(r.n2 >= 3); assert.equal(r.heel, true); assert.equal(r.oud, false); assert.deepEqual(p.fouten, []); await c.close();
 });
+test('gewicht per week: volle weken, gaten eerlijk verdeeld, lopende week apart', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 });
+  const r = await p.evaluate(() => { const M = monday(today()), wis = () => Object.keys(S.body).forEach(d => del('body', d)), week = (n, v, x = 3) => { for (let i = 0; i < x; i++) put('body', addD(M, -7 * n + i * 2), { w: v + (i - (x - 1) / 2) * .4 }); }, eet = (n, kcal) => { for (let i = 0; i < 7; i++) setDay(addD(M, -7 * n + i), [{ id: uid(), name: 'Iets', slot: 'o', kcal, p: 20, c: 20, f: 10, vz: 3, amt: '1', t: 1 }]); };
+    saveSet({ doel: 'afvallen', kcal: 1800, sex: 'v', streef: 65, w: 70 }); const uit = {}, rond = t => t && [Math.round(t.kg * 1000) / 1000, t.wk];
+    wis(); uit.leeg = [gewTempo(), gewichtHTML(), weightAdvice().delta];
+    week(2, 70); uit.een = [gewTempo(), weightAdvice().txt]; week(1, 69.5); put('body', M, { w: 75 }); uit.twee = rond(gewTempo()); uit.wacht = weightAdvice().delta; uit.lopend = weekAvgs().filter(x => x.open).length;
+    wis(); week(4, 72); week(3, 71.6); week(1, 70.5); uit.gat = rond(gewTempo()); uit.gatCh = gewWeken().map(x => weekCh(x, gewWeken())).map(x => x == null ? null : Math.round(x * 10) / 10);
+    wis(); [6, 5, 4, 3, 2, 1].forEach(n => week(n, n === 6 ? 90 : 70)); uit.venster = rond(gewTempo()); uit.geenDagboek = weightAdvice().delta;
+    [5, 4, 3, 2, 1].forEach(n => eet(n, 1790)); uit.traag = weightAdvice().delta; [5, 4, 3, 2, 1].forEach(n => eet(n, 2300)); uit.boven = [weightAdvice().delta, /boven je doel/.test(weightAdvice().txt)];
+    [5, 4, 3, 2, 1].forEach(n => eet(n, 1290)); saveSet({ kcal: 1300 }); [5, 4, 3, 2, 1].forEach(n => put('days', addD(M, -7 * n), S.days[addD(M, -7 * n)])); uit.vloer = [weightAdvice().delta, /lager raad ik niet aan/.test(weightAdvice().txt)];
+    saveSet({ kcal: 1800 }); [5, 4, 3, 2, 1].forEach(n => eet(n, 1790)); wis(); [5, 4, 3, 2, 1].forEach(n => week(n, 65 + n)); uit.snel = weightAdvice().delta;
+    wis(); [12, 11, 10].forEach(n => week(n, 70)); uit.oud = [gewTempo().oud, weightAdvice().delta];
+    wis(); [3, 2, 1].forEach(n => week(n, 70, 1)); uit.dun = [gewTempo().dun, weightAdvice().delta];
+    wis(); [4, 3, 2, 1].forEach(n => week(n, 68 + n * .4)); put('body', M, { w: 70 }); st.tab = 'voortgang'; st.pv = 'lichaam'; st.pm = 'w'; render(); const m = $('main').innerHTML; uit.kaart = [m.includes('−0,4 kg'), m.includes('Over 3 weken'), m.includes('Laatste volle week'), m.includes('Waarom?')]; uit.breed = document.documentElement.scrollWidth <= innerWidth;
+    const rev = buildReview(addD(M, -7)); uit.rev = [rev.notice[0], rev.noticeW[0]]; return uit; });
+  assert.deepEqual(r.leeg, [null, '', 0]); assert.equal(r.een[0], null); assert.match(r.een[1], /Nog één volle week/);
+  assert.deepEqual(r.twee, [-.5, 1], 'de lopende week telt niet mee'); assert.equal(r.wacht, 0); assert.equal(r.lopend, 1);
+  assert.deepEqual(r.gat, [-.5, 3]); assert.deepEqual(r.gatCh, [null, -.4, null]); assert.deepEqual(r.venster, [0, 4]); assert.equal(r.geenDagboek, 0);
+  assert.equal(r.traag, -150); assert.deepEqual(r.boven, [0, true]); assert.deepEqual(r.vloer, [0, true]); assert.equal(r.snel, 150); assert.deepEqual(r.oud, [true, 0]); assert.deepEqual(r.dun, [true, 0]);
+  assert.deepEqual(r.kaart, [true, true, true, true]); assert.equal(r.breed, true); assert.match(r.rev[0], /Je gemiddelde gewicht ging van 68,8 naar 68,4 kg \(−0,4 kg/); assert.equal(r.rev[1], 'weeggem');
+  await p.clock.setFixedTime(new Date('2027-01-06T12:00:00')); const wo = () => p.evaluate(() => weekAvgs().map(x => x.open));
+  await p.evaluate(() => { Object.keys(S.body).forEach(d => del('body', d)); put('body', '2027-01-04', { w: 70 }); }); assert.deepEqual(await wo(), [true]);
+  await p.clock.setFixedTime(new Date('2027-01-10T12:00:00')); assert.deepEqual(await wo(), [true]); await p.evaluate(() => put('body', '2027-01-10', { w: 70 })); assert.deepEqual(await wo(), [false], 'zondag telt mee na wegen');
+  await p.clock.setFixedTime(new Date('2027-01-11T12:00:00')); assert.deepEqual(await wo(), [false]); assert.deepEqual(p.fouten, []); await c.close();
+});
