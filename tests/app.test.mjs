@@ -355,3 +355,31 @@ test('eigen verbrande calorieën (horloge) gaan voor op de schatting', { skip },
   assert.equal(await p.evaluate(() => gDay(today()).kcal), 2300); await p.click('[data-tredit]'); assert.equal(await p.inputValue('#trk'), '450'); await p.fill('#trk', ''); await p.click('#trform .btn.pri'); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => ['kcal' in trVan(today())[0], S.days[today()].ex]), [false, 300], 'je dag verandert niet vanzelf');
   await p.click('[data-trnew]'); assert.equal(await p.inputValue('#trk'), '', 'vorige calorieën niet overnemen'); assert.deepEqual(p.fouten, []); await c.close();
 });
+test('zaadjes: oude dagen houden hun waarde, nieuwe dagen gaan rustiger', { skip }, async () => {
+  const c = await nieuw({}), p = (await c.clock.setFixedTime(new Date('2027-01-20T12:00:00')), await openBinnen(c));
+  const r = await p.evaluate(() => { put('settings', 'main', { ...(S.settings.main || {}), kcal: 2000, pp: 25, pc: 45, pf: 30, wgoal: 2 });
+    const g = goals(), it = (slot, pid) => ({ id: uid(), name: 'x', pid, amt: '1', slot, kcal: 1000, p: g.p / 2 + 1, c: 100, f: 20, vz: 5 }), gr = CAT.find(x => x.cat === 'groente').id, fr = CAT.find(x => x.cat === 'fruit').id;
+    const vol = k => put('days', k, { items: [it('o', fr), it('d', gr), it('l'), it('t')], water: [{ ml: 9000, t: 1 }] }), u = {};
+    const e0 = seeds().earned; ['2026-12-26', '2026-12-27', '2026-12-28'].forEach(vol); u.oud = seeds().earned - e0; for (let i = 0; i < 7; i++) vol(addD('2026-12-29', i)); u.nieuw = seeds().earned - e0 - u.oud; u.dag = dagStat('2026-12-30', wGoal()).x; u.over = seeds().toBonus; return u; });
+  assert.equal(r.dag, 4); assert.equal(r.nieuw, 7 * 4 + 5); assert.ok(r.oud >= 3 * 17 + 10, String(r.oud)); assert.equal(r.over, 7); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('maatje: rassen, spaardoel, kamer en één hoed tegelijk; alles overleeft bewaren', { skip }, async () => {
+  const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 }); await p.evaluate(() => { openMaatje('pet'); });
+  await p.click('.mttabs [data-mttab="pet"]'); assert.equal(await p.locator('.mtras button').count(), 8); await p.click('[data-mtras="tuxedo"]'); assert.deepEqual(await p.evaluate(() => mtState().ras), { kat: 'tuxedo' }, 'tuxedo is gratis');
+  await p.click('[data-mtras="mainecoon"]'); assert.deepEqual(await p.evaluate(() => mtState().ras), { kat: 'tuxedo' }, 'enkel passen'); await p.click('[data-mtspaar="mainecoon"]'); assert.match(await p.textContent('.mtdoel'), /maine coon\d+\/30/);
+  const r = await p.evaluate(() => { const u = {}; mtSave({ own: ['muts', 'cap', 'zee', 'bergen'] }); let o = mtAan(mtState().on, mtItem('muts')); o = mtAan(o, mtItem('cap')); u.hoed = o.acc; o = mtAan(mtAan(o, mtItem('zee')), mtItem('bergen')); u.zicht = o.room; u.puur = mtState().on.acc.length;
+    mtSave({ on: o, look: { ...mtState().look, muur: '#dfe8dc', behang: 'baan' } }); const v = JSON.stringify(S.settings.main); u.zelfde = JSON.stringify(schoon('settings', 'main', JSON.parse(v))) === v;
+    const slecht = schoon('settings', 'main', { maatje: { ras: { kat: { a: 1 } }, doel: 5, look: { muur: ['"><script>'] } } }); put('settings', 'main', { ...S.settings.main, maatje: { ...slecht.maatje, ras: { kat: '"><img>' }, look: { muur: '"><img src=x>', behang: 'x' } } }); openMaatje('pet'); u.veilig = !document.querySelector('#sh img') && !mtState().ras.kat && mtState().look.muur === '';
+    /* elk item laat zich tekenen */
+    u.teken = Object.keys(MT).flatMap(cat => MT[cat].map(x => [x[0], mtThumb(cat, x[0], mtState())])).filter(([, s]) => /NaN|undefined/.test(s) || s.length < 200).map(x => x[0]); const ids = Object.values(MT).flat().map(x => x[0]); u.uniek = new Set(ids).size === ids.length; u.breed = document.documentElement.scrollWidth <= innerWidth && document.querySelector('#sh').scrollWidth <= document.querySelector('#sh').clientWidth; return u; });
+  assert.deepEqual(r, { hoed: ['cap'], zicht: ['plant', 'bergen'], puur: 0, zelfde: true, veilig: true, teken: [], uniek: true, breed: true }); assert.deepEqual(p.fouten, []); await c.close();
+});
+test('kalender toont per dag welke doelen gehaald zijn; stempels zijn weg', { skip }, async () => {
+  const c = await nieuw({}), p = (await c.clock.setFixedTime(new Date('2027-01-20T20:30:00')), await openBinnen(c)); await p.setViewportSize({ width: 320, height: 740 });
+  await p.evaluate(() => { put('settings', 'main', { ...(S.settings.main || {}), tourDone: true, kcal: 2000, pp: 25, pc: 45, pf: 30 }); const d = (k, kcal, pr, ml) => put('days', k, { items: [{ id: uid(), name: 'x', amt: '1', slot: 'o', kcal, p: pr, c: 50, f: 20, vz: 5 }], water: ml ? [{ ml, t: 1 }] : [] });
+    d('2027-01-04', 2000, 200, 9000); d('2027-01-05', 3500, 200, 0); d('2027-01-06', 700, 10, 0); d('2027-01-20', 700, 10, 0); d('2027-01-25', 700, 10, 0); st.tab = 'dag'; st.date = today(); render(); });
+  assert.equal(await p.locator('.dk').count(), 0); await p.evaluate(() => openCal()); const lab = d => p.getAttribute('[data-cald="2027-01-' + d + '"]', 'aria-label');
+  assert.match(await lab('04'), /alle doelen gehaald/); assert.match(await lab('05'), /calorieën erboven, eiwit gehaald, water niet gehaald/); assert.match(await lab('06'), /calorieën niet gehaald, eiwit niet/); assert.match(await lab('25'), /gepland/); assert.match(await lab('07'), /niets ingevuld/);
+  assert.equal(await p.locator('.cal .vol').count(), 1); assert.match(await p.textContent('.calsum'), /1×Calorieën2×Eiwit1×Water/); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.cal button')].every(b => b.scrollWidth <= b.clientWidth && b.offsetHeight >= 44)));
+  await p.click('[data-cald="2027-01-04"]'); assert.equal(await p.evaluate(() => st.date), '2027-01-04'); assert.deepEqual(p.fouten, []); await c.close();
+});

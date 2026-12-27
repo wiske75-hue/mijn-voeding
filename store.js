@@ -166,7 +166,7 @@ function vormVast(kind,o){
   if(o.quiz)lijst(o.quiz,'niet','meer','moeilijk');
   if(o.train){if('days' in o.train&&!Array.isArray(o.train.days))delete o.train.days;keuze(o.train,'tt',['o','m','a']);if('van' in o.train&&!/^\d{4}-\d\d-\d\d$/.test(o.train.van))delete o.train.van;groep(o.train,'oud');if(o.train.oud&&!Array.isArray(o.train.oud.days))delete o.train.oud}
   if(o.cyc)['len','plen'].forEach(k=>{if(k in o.cyc&&!(getalOf(o.cyc[k])>0))delete o.cyc[k]});
-  const m=o.maatje;if(m){lijst(m,'own','msSeen');groep(m,'col','on','look');tekst(m,'petName');if(m.on){lijst(m.on,'acc','room','pacc');tekst(m.on,'out','pet')}if(m.look)tekst(m.look,'skin','hair','style')}}
+  const m=o.maatje;if(m){lijst(m,'own','msSeen');groep(m,'col','on','look','ras');tekst(m,'petName','doel');if(m.ras)tekst(m.ras,...Object.keys(m.ras));if(m.on){lijst(m.on,'acc','room','pacc');tekst(m.on,'out','pet')}if(m.look)tekst(m.look,'skin','hair','style','muur','vloer','gordijn','behang')}}
 /* beschadigde opslag: in het geheugen enkel houden wat klopt; op het toestel wordt niets gewist */
 function enkelWatKlopt(){KINDS.forEach(k=>Object.keys(S[k]).forEach(id=>{const d=schoon(k,id,S[k][id]);if(d)S[k][id]=d;else delete S[k][id]}))}
 

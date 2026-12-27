@@ -34,15 +34,26 @@ test('geen droge pasta, rijst of frietjes: er hoort saus of iets smeuïgs bij', 
   const droog = I.RECIPES.filter(r => r.ing.some(([id]) => /^(pasta|pastawit|rijst|rijstwit|noedels|frieten|gnocchi)$/.test(id)) && !SAUS.test(r.name.toLowerCase() + ' ' + r.ing.map(x => x[0]).join(' ') + ' ' + r.extra.join(' ') + ' ' + r.steps.join(' ')));
   assert.deepEqual(droog.map(r => r.name), []);
 });
+test('rassen: elk dier bestaat, unieke namen, tuxedo gratis, elke tekening is geldig', () => {
+  const { RAS, dierSVG } = new Function(lees('dieren.js') + ';return {RAS,dierSVG}')(), dieren = ['kat', 'egel', 'eend', 'konijn', 'hond', 'vos', 'cavia', 'schildpad'];
+  assert.equal(RAS.tuxedo[2], 0); assert.equal(RAS.shihtzu[0], 'hond'); assert.equal(new Set(Object.values(RAS).map(r => r[1])).size, Object.keys(RAS).length);
+  for (const [id, r] of [...Object.entries(RAS), ...dieren.map(d => ['', [d, d, 0, '#c99a6a']])]) for (const ev of [false, true]) {
+    assert.ok(dieren.includes(r[0]) && /^#[0-9a-f]{6}$/.test(r[3]), id);
+    const t = dierSVG({ pet: r[0], ras: id, ev, fur: r[3], vul: r[3], mix: c => c, clip: () => 'x' }); assert.ok(t.svg.length > 300 && t.kop.r > 5, id); assert.doesNotMatch(t.svg, /NaN|undefined|\[object/, id);
+    assert.equal((t.svg.match(/<g/g) || []).length, (t.svg.match(/<\/g>/g) || []).length, id);
+  }
+});
 test('zaadjes worden nooit minder waard dan vroeger', () => {
   const z = new Function('return ' + /const ZA=(\{.*?\});/.exec(app)[1])();
   assert.ok(z.mom >= 2 && z.dag >= 4 && z.eiwit >= 4 && z.water >= 3 && z.reeks <= 3 && z.reeksB >= 10 && z.week >= 25);
+  const n = new Function('return ' + /const ZN=(\{.*?\}),ZVAN='2026-12-29'/.exec(app)[1])();
+  assert.ok(n.dag >= 1 && n.eiwit >= 1 && n.water >= 1 && n.gf >= 1 && n.reeks <= 7 && n.reeksB >= 5 && n.week >= 6);
 });
 
 /* beveiliging (v43) */
 test('geen sleutels of wachtwoorden in de code', () => {
   const re = /eyJ[\w-]{20,}\.[\w-]{10,}|sb_(secret|publishable)_[\w-]{10,}|sk-[\w-]{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|github_pat_|-----BEGIN|[a-z0-9]{20}\.supabase\.co/;
-  for (const f of ['app.js', 'store.js', 'data.js', 'ideeen.js', 'tips.js', 'gerechten.js', 'sw.js', 'index.html', 'README.md', 'supabase.sql']) assert.doesNotMatch(lees(f), re, f);
+  for (const f of ['app.js', 'store.js', 'data.js', 'ideeen.js', 'tips.js', 'gerechten.js', 'dieren.js', 'sw.js', 'index.html', 'README.md', 'supabase.sql']) assert.doesNotMatch(lees(f), re, f);
 });
 test('de databasecode in de app is dezelfde als supabase.sql', () => {
   assert.equal(/const SQL=`([\s\S]*?)`;/.exec(store)[1].trim(), lees('supabase.sql').trim());

@@ -263,3 +263,12 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Verdeling:** `exm` wordt mee bewaard op de dag, zodat voorbije dagen niet veranderen. Zonder `exm` (voor v55) zijn het koolhydraten.
 - **Beloningen** (eiwit gehaald, zaadjes) blijven tegenover het gewone eiwitdoel: extra eten mag een doel niet moeilijker maken.
 - Verbruik is een schatting. Toon het afgerond en zeg dat het een voorstel is.
+
+## Maatje, zaadjes en kalender (v57)
+
+- **Zaadjes:** dagen voor `ZVAN` volgen `ZA`, dagen vanaf `ZVAN` volgen `ZN` (hooguit 4 per dag). Nieuw tempo nodig? Een nieuwe datum erbij, nooit oude waarden verlagen. Prijzen van bestaande spulletjes ook nooit verhogen: het saldo wordt telkens herrekend.
+- **Bedragen in tekst** komen uit `zTar(datum)`, nooit vast getypt.
+- **Rassen** staan in `dieren.js` (`RAS`): dier, naam, prijs, kleur en kenmerken. Een nieuw ras is meestal één regel. De keuze staat in `maatje.ras`, de kleur hoort bij het ras (`mtKleurId`).
+- **Aanzetten** gaat altijd via `mtAan`: die zorgt dat er maar één hoed, bril of uitzicht tegelijk is (`MTGRP`) en geeft een nieuw object terug.
+- **Kamer** (muur, behang, vloer, gordijn), kapsels en kleuren blijven gratis.
+- **Geen stempels of dagkaartjes.** Terugkijken gebeurt in de kalender: vlam = calorieën, halter = eiwit, druppel = water. Vorm en vaste plaats dragen de betekenis, niet enkel de kleur; het label leest het voor.

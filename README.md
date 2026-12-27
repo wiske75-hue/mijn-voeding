@@ -50,7 +50,7 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Recepten zonder foto krijgen een getekend gerechtje (kom, bord, wrap, soep, pannetje…) in de kleuren van de ingrediënten. Lang indrukken op een receptkaart toont een voorbeeld zonder te openen.
 - Speels: je maatje springt op als je iets invult en krijgt sterretjes bij je eiwitdoel. Mijlpalen (7 en 30 dagen ingevuld, 10 keer eiwit, 25 keer water, 5 recepten geproefd) geven een uniek spulletje en een kleine viering. Seizoensspulletjes zoals een kerstmuts of strohoed.
 - Weekuitdaging: kies elke week één uit drie (bv. drie keer vis). Gelukt = 25 zaadjes, niet gelukt = niets aan de hand.
-- Waterplantje dat groeit met elk glas, bloembak en plakboek met dagkaartjes op Voortgang, proefboekje bij Recepten.
+- Waterplantje dat groeit met elk glas, bloembak op Voortgang, kalender met symbolen voor gehaalde doelen, proefboekje bij Recepten.
 - Wat eten we?: swipe door ideeën die passen bij wat je nog over hebt (de app onthoudt wat je lekker vindt), Verras me met drie rollen, Maak mijn dag af (precies passende combinatie) en een weekmenu met dobbelsteen. Filters Alles in huis, Klaar in 15 min en Kliekjes van gisteren. Elk idee toont hoe het je dag aanvult.
 - Een maaltijd of suggestie op je dag kan je altijd nog aanpassen: tik erop en maak per ingrediënt meer of minder, laat iets weg, doe er iets bij of wijzig het aantal porties. Bij een suggestie kan dat ook meteen met "Eerst aanpassen".
 - Details: getallen tellen zacht op, zacht trillen (uit te zetten bij Instellingen), veerkrachtige knoppen, een begroeting, een scherm dat meekleurt met het uur en seizoensvlokjes. Alles staat stil bij "minder beweging".
