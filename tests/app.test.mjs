@@ -361,7 +361,7 @@ test('zaadjes: oude dagen houden hun waarde, nieuwe dagen gaan rustiger', { skip
     const g = goals(), it = (slot, pid) => ({ id: uid(), name: 'x', pid, amt: '1', slot, kcal: 1000, p: g.p / 2 + 1, c: 100, f: 20, vz: 5 }), gr = CAT.find(x => x.cat === 'groente').id, fr = CAT.find(x => x.cat === 'fruit').id;
     const vol = k => put('days', k, { items: [it('o', fr), it('d', gr), it('l'), it('t')], water: [{ ml: 9000, t: 1 }] }), u = {};
     const e0 = seeds().earned; ['2026-12-26', '2026-12-27', '2026-12-28'].forEach(vol); u.oud = seeds().earned - e0; for (let i = 0; i < 7; i++) vol(addD('2026-12-29', i)); u.nieuw = seeds().earned - e0 - u.oud; u.dag = dagStat('2026-12-30', wGoal()).x; u.over = seeds().toBonus; return u; });
-  assert.equal(r.dag, 4); assert.equal(r.nieuw, 7 * 4 + 5); assert.ok(r.oud >= 3 * 17 + 10, String(r.oud)); assert.equal(r.over, 7); assert.deepEqual(p.fouten, []); await c.close();
+  assert.equal(r.dag, 6); assert.equal(r.nieuw, 7 * 6 + 5); assert.ok(r.oud >= 3 * 17 + 10, String(r.oud)); assert.equal(r.over, 3); assert.deepEqual(p.fouten, []); await c.close();
 });
 test('maatje: rassen, spaardoel, kamer en één hoed tegelijk; alles overleeft bewaren', { skip }, async () => {
   const c = await nieuw({}), p = await openBinnen(c); await p.setViewportSize({ width: 320, height: 740 }); await p.evaluate(() => { openMaatje('pet'); });

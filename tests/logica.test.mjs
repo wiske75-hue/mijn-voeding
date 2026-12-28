@@ -47,7 +47,7 @@ test('zaadjes worden nooit minder waard dan vroeger', () => {
   const z = new Function('return ' + /const ZA=(\{.*?\});/.exec(app)[1])();
   assert.ok(z.mom >= 2 && z.dag >= 4 && z.eiwit >= 4 && z.water >= 3 && z.reeks <= 3 && z.reeksB >= 10 && z.week >= 25);
   const n = new Function('return ' + /const ZN=(\{.*?\}),ZVAN='2026-12-29'/.exec(app)[1])();
-  assert.ok(n.dag >= 1 && n.eiwit >= 1 && n.water >= 1 && n.gf >= 1 && n.reeks <= 7 && n.reeksB >= 5 && n.week >= 6);
+  assert.ok(n.dag >= 2 && n.eiwit >= 2 && n.water >= 1 && n.gf >= 1 && n.reeks <= 5 && n.reeksB >= 5 && n.week >= 10);
 });
 
 /* beveiliging (v43) */

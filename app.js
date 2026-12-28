@@ -1837,7 +1837,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=57;
+const APPV=58;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2799,7 +2799,7 @@ const itPids=i=>i.pid?[i.pid]:(i.parts||[]).map(p=>p.pid||p.id).filter(Boolean);
 /* zaadjes: het saldo wordt altijd opnieuw uit je dagen berekend. Dagen voor ZVAN volgen ZA, dagen vanaf ZVAN volgen ZN (rustiger, v57).
    Verlaag ZA en ZN nooit en verschuif ZVAN niet, anders verdwijnt wat iemand al gespaard had. Een nieuw tempo = een nieuwe datum erbij. */
 const ZA={mom:2,dag:4,eBijna:2,eiwit:4,slok:1,water:3,groen:1,fruit:1,reeks:3,reeksB:10,week:25,start:25,gf:0};
-const ZN={mom:0,dag:1,eBijna:0,eiwit:1,slok:0,water:1,groen:0,fruit:0,reeks:7,reeksB:5,week:6,gf:1},ZVAN='2026-12-29',zTar=k=>k>=ZVAN?ZN:ZA;
+const ZN={mom:0,dag:2,eBijna:1,eiwit:2,slok:0,water:1,groen:0,fruit:0,reeks:5,reeksB:5,week:10,gf:1},ZVAN='2026-12-29',zTar=k=>k>=ZVAN?ZN:ZA;
 /* één dag: enkel opnieuw rekenen als die dag, je doelen of je producten veranderden */
 let dgC=new WeakMap(),dgS='',dgG=null;
 function dagStat(k,wg){
@@ -2807,7 +2807,7 @@ function dagStat(k,wg){
   const d=S.days[k];if(!d)return null;const h=dgC.get(d);if(h)return h;
   const its=d.items||[],sl=new Set(its.map(i=>i.slot)),full=sl.size>=2,Z=zTar(k);let x=Math.min(4,sl.size)*Z.mom+(full?Z.dag:0),ph=false;
   if(its.length){const t=dayTot(k),g=gDay(k);ph=hitG('p',t.p,goals().p);if(ph)x+=Z.eiwit;else if(t.p>=goals().p*.75)x+=Z.eBijna;
-    const ct=new Set(its.flatMap(itPids).map(p=>(prod(p)||{}).cat));if(ct.has('groente'))x+=Z.groen;if(ct.has('fruit'))x+=Z.fruit;if(ct.has('groente')&&ct.has('fruit'))x+=Z.gf}
+    const ct=new Set(its.flatMap(itPids).map(p=>(prod(p)||{}).cat));if(ct.has('groente'))x+=Z.groen;if(ct.has('fruit'))x+=Z.fruit;if(ct.has('groente')||ct.has('fruit'))x+=Z.gf}
   const w=wSum(k),wh=w>0&&w>=wg;x+=wh?Z.water:w>0?Z.slok:0;
   const r={x,full,ph,wh,n:its.length,rids:its.filter(i=>i.rid).map(i=>i.rid)};dgC.set(d,r);return r;
 }
@@ -3213,7 +3213,7 @@ function openMaatje(tab){
   const tit=tr&&mtItem(tr),buy=tit&&!mtOwned(st0,tr)&&tit.p<0?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>Dit kan je niet kopen: je verdient het met de mijlpaal "'+esc(MS.find(x=>x[0]===tit.m.ms)[1])+'".</small></span></div>':tit&&!mtOwned(st0,tr)?'<div class="mtbuy"><span><b>'+esc(tit.n)+'</b><small>'+(sd.bal>=tit.p?'Zo ziet het eruit. Vrijspelen?':'Nog '+(tit.p-sd.bal)+' zaadjes te gaan.')+'</small></span>'+(sd.bal>=tit.p?'<button class="btn pri" data-mtbuy="'+tr+'">'+I.seed+tit.p+' · Vrijspelen</button>':st0.doel===tr?'<button class="btn" data-mtspaar="">Niet meer sparen</button>':'<button class="btn pri" data-mtspaar="'+tr+'">Spaar hiervoor</button>')+'</div>':'';
   sheet('Mijn Maatje','<div class="mtprev">'+sceneSVG({id:'m',dark:isDark(),...n,col:st0.col,look:st0.look,out:on.out,acc:on.acc,pet:on.pet,ras,room:on.room,pacc:on.pacc})+'<span class="pts">'+I.seed+''+sd.bal+' zaadjes</span></div>'+doelHTML(st0,sd)+
    '<div class="seg mttabs">'+MTCAT.map(([c,l])=>'<button data-mttab="'+c+'" class="'+(T===c?'sel':'')+'">'+l+'</button>').join('')+'</div>'+body+buy+
-   '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note">'+(today()>=ZVAN?'<li>Dag ingevuld (2 of meer momenten): 1</li><li>Eiwitdoel gehaald: 1</li><li>Waterdoel gehaald: 1</li><li>Groente én fruit gegeten: 1</li><li>Elke 7 ingevulde dagen, ook niet na elkaar: 5 extra (nog '+sd.toBonus+(sd.toBonus===1?' dag':' dagen')+')</li><li>Weekuitdaging gelukt: '+zTar(monday(today())).week+'</li>':'<li>Vandaag geldt nog het oude tempo. Vanaf '+nice(ZVAN)+' groeien zaadjes trager: hooguit 4 per dag, met een extraatje per 7 ingevulde dagen en per weekuitdaging.</li>')+'<li>Alles wat je al gespaard of gekocht had, blijft van jou.</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
+   '<details class="more mtinfo"><summary><span>Zo verdien je zaadjes</span><small>vandaag al '+sd.today+'</small><i class="chev">'+I.down+'</i></summary><ul class="note">'+(today()>=ZVAN?'<li>Dag ingevuld (2 of meer momenten): 2</li><li>Eiwitdoel gehaald: 2, bijna gehaald: 1</li><li>Waterdoel gehaald: 1</li><li>Groente of fruit gegeten: 1</li><li>Elke 5 ingevulde dagen, ook niet na elkaar: 5 extra (nog '+sd.toBonus+(sd.toBonus===1?' dag':' dagen')+')</li><li>Weekuitdaging gelukt: '+zTar(monday(today())).week+'</li>':'<li>Vandaag geldt nog het oude tempo. Vanaf '+nice(ZVAN)+' groeien zaadjes trager: hooguit 6 per dag, met een extraatje per 5 ingevulde dagen en per weekuitdaging.</li>')+'<li>Alles wat je al gespaard of gekocht had, blijft van jou.</li><li>Je kan zaadjes nooit kwijtraken, ook niet als je een dag overslaat.</li></ul></details>',
    (pn?pn+' en jij':'Je maatje en je diertje')+' · '+n.txt);
   $('#sh').scrollTop=y;const cp=$('#sh .mtcol');if(cp&&mtUI.scroll){mtUI.scroll=false;cp.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})}
   const pi=$('#mtpn');if(pi)pi.addEventListener('change',e=>{mtSave({petName:e.target.value.trim().slice(0,20)});toast('Naam opgeslagen');openMaatje()});

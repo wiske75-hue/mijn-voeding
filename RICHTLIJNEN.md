@@ -266,7 +266,7 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 
 ## Maatje, zaadjes en kalender (v57)
 
-- **Zaadjes:** dagen voor `ZVAN` volgen `ZA`, dagen vanaf `ZVAN` volgen `ZN` (hooguit 4 per dag). Nieuw tempo nodig? Een nieuwe datum erbij, nooit oude waarden verlagen. Prijzen van bestaande spulletjes ook nooit verhogen: het saldo wordt telkens herrekend.
+- **Zaadjes:** dagen voor `ZVAN` volgen `ZA`, dagen vanaf `ZVAN` volgen `ZN` (hooguit 6 per dag, gewoon invullen geeft er 2; een ras van 20 is zo haalbaar in ongeveer een week, ook als niet elk doel lukt). Nieuw tempo nodig? Een nieuwe datum erbij, nooit oude waarden verlagen. Prijzen van bestaande spulletjes ook nooit verhogen: het saldo wordt telkens herrekend.
 - **Bedragen in tekst** komen uit `zTar(datum)`, nooit vast getypt.
 - **Rassen** staan in `dieren.js` (`RAS`): dier, naam, prijs, kleur en kenmerken. Een nieuw ras is meestal één regel. De keuze staat in `maatje.ras`, de kleur hoort bij het ras (`mtKleurId`).
 - **Aanzetten** gaat altijd via `mtAan`: die zorgt dat er maar één hoed, bril of uitzicht tegelijk is (`MTGRP`) en geeft een nieuw object terug.
