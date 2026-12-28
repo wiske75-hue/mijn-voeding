@@ -57,6 +57,7 @@ seed:'<svg class="seed" viewBox="0 0 24 24" aria-hidden="true" fill="none" strok
  dumb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
 };
@@ -578,7 +579,7 @@ let addCtx=null;
 function openAdd(slot){
   addCtx={qh:null,slot,date:st.date,tab:usage().rec.length?'recent':favs().length?'fav':'alles',parsed:null,q:'',sel:new Map(),multi:false,added:[],online:null,onlineQ:''};
   sheet('Toevoegen aan '+slotName(slot).toLowerCase(),
-   '<div class="sbox">'+I.search+'<input type="search" id="q" placeholder="Zoek, of typ: 2 sneden brood met kaas…" autocomplete="off" enterkeyhint="done" aria-label="Zoek een product, of typ wat je at"><button class="sbtn" id="tScan" aria-label="Barcode scannen">'+I.scan+'</button><button class="sbtn" id="tLabel" aria-label="Foto van het etiket">'+I.cam+'</button></div>'+
+   '<div class="sbox">'+I.search+'<input type="search" id="q" placeholder="bv. brood met kaas, koffie" autocomplete="off" enterkeyhint="done" aria-label="Zoek een product, of typ wat je at"><button class="sbtn" id="tScan" aria-label="Barcode scannen">'+I.scan+'</button><button class="sbtn" id="tLabel" aria-label="Foto van het etiket">'+I.cam+'</button></div>'+
    '<div class="tools"><button class="btn" id="tNew">'+I.plus+'Nieuw product</button><button class="btn" id="tQuick">'+I.bolt+'Snel calorieën</button></div>'+
    '<div id="parse"></div><div id="tsug"></div>'+
    '<div class="seg sc" id="addtabs" style="margin:12px 0 0"></div>'+
@@ -640,7 +641,7 @@ function fillRes(){
     if(ps2.length)h+='<li class="grp">Producten</li>'+ps2.map(x=>rowHTML(x.k)).join('');
     if(qs.length&&!addCtx.multi)h+='<li class="grp">Eerder snel ingevuld</li>'+qs.map(k=>rowHTML(k)).join('');
     if(!ms.length&&!ps.length&&!qs.length&&!P)h+='<li class="grp">Niets gevonden in je eigen lijst.</li>';
-    if(q.length>=3){
+    if(q.length>=3&&!P){
       if(addCtx.online&&addCtx.onlineQ===q){h+='<li class="grp">Online gevonden (Open Food Facts België)</li>'+(addCtx.online.length?addCtx.online.map((p,i)=>'<li>'+(addCtx.multi?'<button class="ckb" data-osel="'+i+'" aria-label="Kies '+esc(p.name)+'">'+ck(false)+'</button>':'')+'<button class="r" data-opick="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="kc">'+n0(p.kcal)+' kcal/100 g</span><small>'+(p.brand?esc(p.brand)+' · ':'')+'per 100 g</small></button>'+(addCtx.multi?'':'<button class="qadd" data-oq="'+i+'" aria-label="Meteen toevoegen: '+esc(p.name)+'">'+I.plus+'</button>')+'</li>').join(''):'<li class="grp">Geen resultaten online.</li>')}
       else h+='<li style="border:0"><button class="btn" id="online" style="margin-top:12px">Zoek online: “'+esc(addCtx.q.trim())+'”</button></li>';
     }
@@ -663,32 +664,66 @@ function fillRes(){
   $('#addgo').textContent=multi?'Verder':'Klaar';
 }
 /* ---------- Typen wat je at: "2 sneden brood met kaas" ---------- */
-const NUMW={een:1,'één':1,half:.5,halve:.5,anderhalf:1.5,anderhalve:1.5,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,paar:2};
+const NUMW={een:1,'één':1,half:.5,halve:.5,anderhalf:1.5,anderhalve:1.5,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,twaalf:12,paar:2};
 const NLU={g:['g',1],gr:['g',1],gram:['g',1],kg:['g',1000],kilo:['g',1000],ml:['g',1],cl:['g',10],dl:['g',100],l:['g',1000],liter:['g',1000],
- snee:['snee',35],sneden:['snee',35],sneetje:['snee',35],sneetjes:['snee',35],boterham:['snee',35],boterhammen:['snee',35],
+ snee:['snee',35],sneden:['snee',35],sneetje:['snee',35],sneetjes:['snee',35],
  plak:['plak',20],plakken:['plak',20],plakje:['plak',20],plakjes:['plak',20],
  stuk:['stuk',0],stuks:['stuk',0],stukje:['stuk',0],stukjes:['stuk',0],
- bakje:['bakje',150],bakjes:['bakje',150],potje:['bakje',150],pot:['bakje',150],
- el:['eetlepel',15],eetlepel:['eetlepel',15],eetlepels:['eetlepel',15],
- tl:['theelepel',5],theelepel:['theelepel',5],theelepels:['theelepel',5],koffielepel:['theelepel',5],
- glas:['glas',200],glazen:['glas',200],glaasje:['glas',150],beker:['glas',250],tas:['glas',200],kopje:['glas',150],
- portie:['portie',0],porties:['portie',0],handje:['handje',25],handjes:['handje',25],handvol:['handje',25],
- kom:['kom',250],kommetje:['kom',200],schaaltje:['kom',150]};
+ bakje:['bakje',150],bakjes:['bakje',150],potje:['bakje',150],potjes:['bakje',150],pot:['bakje',150],
+ el:['eetlepel',15],eetlepel:['eetlepel',15],eetlepels:['eetlepel',15],lepel:['eetlepel',15],lepels:['eetlepel',15],
+ tl:['theelepel',5],theelepel:['theelepel',5],theelepels:['theelepel',5],koffielepel:['theelepel',5],koffielepels:['theelepel',5],
+ glas:['glas',200],glazen:['glas',200],glaasje:['glas',150],glaasjes:['glas',150],beker:['glas',250],bekers:['glas',250],
+ tas:['tas',200],tassen:['tas',200],tasje:['tas',150],kop:['tas',200],koppen:['tas',200],kopje:['tas',150],kopjes:['tas',150],mok:['tas',250],
+ blik:['blikje',330],blikje:['blikje',330],blikjes:['blikje',330],flesje:['flesje',330],flesjes:['flesje',330],
+ portie:['portie',0],porties:['portie',0],bord:['portie',0],bordje:['portie',0],borden:['portie',0],pak:['portie',0],pakje:['portie',0],
+ handje:['handje',25],handjes:['handje',25],handvol:['handje',25],bol:['bol',50],bollen:['bol',50],bolletje:['bol',50],bolletjes:['bol',50],
+ kom:['kom',250],kommetje:['kom',200],kommetjes:['kom',200],schaaltje:['kom',150],beetje:['beetje',10],scheutje:['scheutje',15],scheut:['scheutje',20],klontje:['klontje',5],klontjes:['klontje',5]};
+/* gewone woorden → product. Enkel voor wat je typt; recepten hebben hun eigen lijst (SYN). Derde veld: gewicht per stuk als dat afwijkt */
+const NLW=[
+ [/^(wit brood|witbrood|witte (boterham(men)?|toast))$/,'witbrood'],[/^((bruin|volkoren|grijs|meergranen|spelt) ?)?(brood|boterham(men|metjes?|mekes?)?|toast(jes?)?)$/,'brood'],
+ [/^((hard|wit|bruin|klein|kaiser) ?)?(broodjes?|pistolet(s|jes?|tekes?)?)$/,'pistolet'],[/^(zachte? )?(sandwich(es|kes?|jes?)?|melkbroodjes?)$/,'sandwich'],[/^(stokbrood|baguette)$/,'stokbrood'],
+ [/^((zwarte?|sterke|decaf|deca) )?(koffie(tje|s|tjes)?|espresso('?s)?|lungo('?s)?|americano('?s)?)( zwart)?$/,'koffie'],[/^(cappuccino('?s)?|latte|latte macchiato|koffie verkeerd|flat white)$/,'cappuc'],[/^((groene|zwarte|verse) )?[a-z]*thee(tje|s|tjes)?$/,'thee'],
+ [/^(choco|chocopasta|chocoladepasta|hazelnootpasta|nutella)$/,'chocop'],[/^(filet )?(am[eé]ricain|pr[eé]par[eé]|martino)$/,'americain'],[/^((gekookte|rauwe|gerookte) )?(hesp|ham)(enworst)?$/,'ham'],
+ [/^((jonge|oude|belegen|jong belegen|goudse|geraspte) )?(kaas|kaasjes?|gouda)$/,'kaas'],[/^(kip|kippenborst|kipfilets?|kippenwit)$/,'kip'],[/^(kalkoen|kalkoenham|kalkoenfilet)$/,'kalkoen'],[/^platte ?kaas$/,'plattek'],[/^(smeerkaas|roomkaas|philadelphia)$/,'smeerk'],
+ [/^([a-zé]*(confituur|jam)|marmelade)$/,'confit'],[/^hagelslag$/,'hagel'],[/^(salami|cervelaat)$/,'salami'],[/^(pat[eé]|leverpastei|leverworst)$/,'pate'],[/^(boter|minarine|margarine)$/,'boter'],
+ [/^((gekookte?|gebakken|hardgekookte?|zachtgekookte?) )?(ei|eieren|eitjes?)$|^(spiegel|roer)ei(eren|tjes?)?$/,'ei'],[/^omelet(je|ten)?$/,'ei',110],[/^((groene|gemengde) )?(sla|salade|slaatje)$/,'sla'],[/^mayo(naise)?$/,'mayo'],
+ [/^(coca[- ]?)?cola$/,'cola'],[/^((coca[- ]?)?cola|pepsi) (zero|light|max)$/,'colaz'],[/^(fruitsap|(vers )?sinaas(appel)?sap|verse? sinaasappelsap)$/,'sinsap'],[/^appelsap$/,'appelsap'],[/^(chocomelk|chocolademelk|c[eé]c[eé]mel)$/,'chocom'],
+ [/^(pint(jes?|en)?|pils(je|jes)?)$/,'bier',250],[/^(biertjes?|bier)$/,'bier'],[/^((rode|witte|ros[eé]) )?wijn(tje)?$/,'wijn'],[/^[a-z]*soep(je)?$/,'soep'],
+ [/^(friet(en|je|jes)?|frit(es|jes)|patat(je)?)$/,'frieten'],[/^(spaghetti|pasta) (bolognaise|bolognese|bolo)$/,'bolo'],[/^lasagne$/,'lasagne'],[/^(frikandel(len)?|curryworst(en)?)$/,'frika'],[/^(garnaal|kaas|vlees)?kroket(ten|je|jes)?$/,'kroket'],[/^pannenkoek(en|je|jes)?$/,'pannek'],
+ [/^(koek(je|jes|en)?|speculoos(jes?)?|speculaas(jes?)?)$/,'speculoos',7.5],[/^(suiker)?wafel(s|tjes?)?$/,'wafel'],[/^(peperkoek|ontbijtkoek)$/,'peperk'],[/^beschuit(en|jes?)?$/,'beschuit'],[/^(cornflakes|ontbijtgranen)$/,'cornfl'],[/^muesli$/,'muesli'],
+ [/^(melk)?chocola(de)?$/,'melkch'],[/^(pure|zwarte) chocola(de)?$/,'choco'],[/^(chips|chipjes)$/,'chips'],[/^(roomijs|ijs|ijsjes?)$/,'ijsje'],[/^(gemengde )?(noten|nootjes|notenmix|studentenhaver)$/,'notenmix'],[/^((natuur|magere|volle) ?)?yoghurt(je|jes)?$/,'yoghurt'],[/^croissants?$/,'croissant']];
+const WATERW=/^((plat|bruis|spuit|bruisend|mineraal|kraantjes|kraan) ?)?water(tje)?$|^spa( (blauw|rood))?$/;
+/* boterhammen, broodjes…: wat erop komt, telt per stuk (gram) */
+const BASIS=/^(boterham(men|metjes?|mekes?)?|broodjes?|pistolet(s|jes?|tekes?)?|sandwich(es|kes?|jes?)?|toast(jes?)?|wraps?|beschuit(en|jes?)?)$/,OPBROOD=new Set(['brood','witbrood','pistolet','sandwich','stokbrood','wrap','pita','beschuit','croissant','rijstwafel','brioche']);
+const BELEG={kaas:20,ham:20,kalkoen:20,kip:30,americain:30,salami:15,pate:20,smeerk:15,kruidenkaas:15,plattek:30,cottage:30,geitenk:20,mozzvol:30,mozza:30,gruyere:20,chocop:15,pinda:15,confit:15,honing:10,hagel:15,boter:5,mayo:5,mosterd:5,ketchup:5,cocktails:5,looksaus:5,tartaar:5,hummus:20,pesto:10,gerzalm:25,zalm:25,tonijn:30,ei:55,avocado:35,tomaat:30,sla:10,komkommer:20,rucola:10,radijs:20,banaan:60,wortel:20,augurk:10,ui:10,spek:20};
+const INKOFFIE={melk:30,suiker:5,honing:10,kookroom:15,slagroom:15,citroen:10,speculoos:7.5};
+const VULW=new Set('ik,at,eet,heb,had,dronk,drink,gegeten,gedronken,vanmorgen,vanochtend,vanmiddag,vanavond,vandaag,straks,dan,nog,ook,daarna,erbij,erop,op,daarop,lekker,lekkere,wat,het,de,mijn,als'.split(','));
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function findProd(t){
+function findProd(t){const b=besteProd(t,prods());return b&&b.p}
+function besteProd(t,L){
   t=t.trim().replace(/[.!?]+$/,'');if(t.length<2)return null;
   const forms=[t];if(/eren$/.test(t))forms.push(t.slice(0,-4));if(/en$/.test(t))forms.push(t.slice(0,-2));if(/'?s$/.test(t))forms.push(t.replace(/'?s$/,''));
   const u=usage();let best=null;
-  for(const p of prods()){
+  for(const p of L){
     const nm=p.name.toLowerCase(),un=(p.un||[]).map(x=>x.toLowerCase());let sc=0;
     for(const f of forms){if(f.length<2)continue;
       if(nm===f||un.includes(f))sc=Math.max(sc,100);
       else if(new RegExp('(^|[\\s(])'+reEsc(f)+'($|[\\s),])').test(nm))sc=Math.max(sc,80-(nm.length-f.length)*.4);
       else if(nm.startsWith(f)||(f.length>=4&&nm.includes(f)))sc=Math.max(sc,66-(nm.length-f.length)*.4);
       else if(nm.length>=4&&(f.endsWith(nm)||new RegExp('(^|\\s)'+reEsc(nm)+'($|\\s)').test(f)))sc=Math.max(sc,58)}
-    if(sc)sc+=Math.min(12,(u.cnt['p:'+p.id]||0)*2)+(S.fridge[p.id]?2:0);
-    if(sc>=50&&(!best||sc>best.sc))best={p,sc}}
-  return best&&best.p;
+    const kaal=sc;if(sc)sc+=Math.min(12,(u.cnt['p:'+p.id]||0)*2)+(S.fridge[p.id]?2:0);
+    if(sc>=50&&(!best||sc>best.sc))best={p,sc,kaal}}
+  return best;
+}
+/* wat je typt → product. Een eigen product dat je vaker neemt, gaat voor op het gewone. id = de soort, voor beleg en melk in de koffie */
+function zoekNL(t){
+  const forms=[...new Set([t,ingBase(t),t.replace(/(et|t|p|k)?jes?$/,''),t.replace(/jes?$/,'')])].filter(f=>f.length>1),u=usage(),n=id=>u.cnt['p:'+id]||0;
+  let w=null;for(const f of forms){const h=NLW.find(([re])=>re.test(f));if(h){w={id:h[1],g:h[2]};break}}
+  if(!w)for(const f of forms){const h=SYN.find(([re])=>re.test(f));if(h){w={id:h[1]};break}}
+  const e=besteProd(t,prods().filter(p=>!p.isCat));if(e&&(e.kaal===100||(e.kaal>=70&&n(e.p.id)>(w?n(w.id):0))))return {p:e.p,id:w?w.id:e.p.id,vol:e.kaal===100};
+  if(w&&prod(w.id))return {p:prod(w.id),id:w.id,g:w.g,vol:true};
+  for(const f of forms){const b=besteProd(f,prods());if(b)return {p:b.p,id:b.p.id,vol:b.kaal===100}}
+  return null;
 }
 function nlAmount(p,q,unit){
   const unitIx=p.un&&p.uw?p.por.findIndex(x=>Math.abs(x.g-p.uw)<.01):-1;
@@ -703,44 +738,87 @@ function nlAmount(p,q,unit){
   if(unitIx>=0)return {g:q*p.uw,u:unitIx,q};
   return {g:q*p.por[0].g,u:0,q};
 }
+/* de zin in losse stukken: op komma, "en", "met", + en bij elk nieuw aantal ("2 appels een koffie") */
+function nlDelen(raw){
+  let s=' '+String(raw||'').toLowerCase().replace(/[’`´]/g,"'").replace(/\n+/g,', ').replace(/\s+/g,' ').trim()+' ';
+  s=s.replace(/(?:(\d+)\s?)?([½¼¾⅓⅔])/g,(x,n,f)=>String((+n||0)+Math.round(FRC[f]*100)/100)).replace(/(^|\s)(\d)\/(\d)(?=\s)/g,(x,b,n,d)=>+d?b+Math.round(n/d*100)/100:x);
+  /* productnamen waar zelf "en", "met", een komma of een cijfer in staat, blijven heel */
+  for(const p of prods()){const nm=p.name.toLowerCase();if(nm.length>3&&(/\s(en|met|&|\+)\s|,|\d/.test(nm)||BASIS.test(nm.split(' ')[0])&&nm.includes(' '))&&s.includes(' '+nm))s=s.replace(new RegExp(' '+reEsc(nm)+'(?=[\\s,])','g'),' '+nm.replace(/ /g,'\u0001').replace(/,/g,'\u0002'))}
+  s=s.replace(/ (?:een )?(?:broodje )?smos( met)?(?= )/g,' 125 g stokbrood met sla en tomaat en mayonaise en ').replace(/ (?:(\d+|een) )?croques?( monsieurs?)?(?= )/g,(x,n)=>{const c=+n||1;return ' '+2*c+' boterhammen met '+c+' plak hesp en '+c+' plak kaas'});
+  s=s.replace(/ (peper en zout|zout en peper)(?=[ ,])/g,' ').replace(/ zonder [^,]*?(?=,| en | met |\d| $)/g,' ').replace(/ (bij|als|voor) (het |mijn )?(ontbijt|lunch|middageten|avondeten|vieruurtje|tussendoortje)(?=[ ,])/g,' ')
+   .replace(/(\d),(\d)/g,'$1.$2').replace(/(\d+(?:\.\d+)?) ?(?:à|a|-|–|tot) ?(\d+(?:\.\d+)?)(?= )/g,(x,a,b)=>String((+a + +b)/2)).replace(/(\d) ?x(?= )/g,'$1').replace(/[,;]|\.(?= )/g,' , ').replace(/ [+&] ?/g,' , ').replace(/ (plus|en ook|en dan|en daarna|samen met)(?= )/g,' , ');
+  const T=s.split(/\s+/).filter(t=>t&&!VULW.has(t)),uit=[];let c=[],sep=',',vol=false;
+  const isN=t=>t!=null&&(/^\d+(\.\d+)?$/.test(t)||Object.hasOwn(NUMW,t)),isGew=(t,n)=>/^\d+(\.\d+)?(g|gr|gram|kg|ml|cl|dl|l)$/.test(t)||/^\d+(\.\d+)?$/.test(t)&&/^(g|gr|gram|kg|kilo|ml|cl|dl|l|liter)$/.test(n||'');
+  const weg=nx=>{if(c.length)uit.push({t:c.join(' '),sep});c=[];sep=nx;vol=false};
+  for(let i=0;i<T.length;i++){const t=T[i],n=T[i+1];
+    if(t===','||t==='en'||t==='met'){if(c.length)weg(t);else if(t!=='en')sep=t;continue}
+    if(c.length&&(isN(t)||isGew(t,n))&&!isN(c[c.length-1])&&c[c.length-1]!=='van'){
+      if(isGew(t,n)&&!isN(c[0])&&!isGew(c[0],c[1])){c.push(t);if(/^[\d.]+$/.test(t)){c.push(n);i++}vol=true;continue}
+      weg(',')}
+    else if(vol)weg(',');
+    c.push(t);if(BASIS.test(t)&&n&&!['en','met',',','brood','van'].includes(n)&&!isN(n))weg('met')}
+  weg(',');
+  return uit.map(x=>({...x,t:x.t.replace(/\u0001/g,' ').replace(/\u0002/g,',')}));
+}
 function parseNL(raw){
-  const s=raw.toLowerCase().replace(/\s+/g,' ').trim();
-  if(!/\d|(^|\s)(een|één|half|halve|anderhalf|anderhalve|twee|drie|vier|vijf|zes|paar)\s|\smet\s|,|\sen\s|\+/.test(s+' '))return null;
-  const parts=s.split(/\s*(?:,|;|\+|&|\smet\s|\sen\s)\s*/).map(x=>x.trim()).filter(Boolean),ok=[],miss=[];
-  for(const txt of parts){
+  const D=nlDelen(raw),ok=[],miss=[];let water=0,ctx=null,aantal=false;
+  for(let i=0;i<D.length;i++){const {t:txt,sep}=D[i];
     let t=txt,q=null,unit=null,m;
-    if((m=t.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/))){q=num(m[1]);t=m[2]}
-    else if((m=t.match(/^(\S+)\s+(.+)$/))&&NUMW[m[1]]!=null){q=NUMW[m[1]];t=m[2]}
-    if((m=t.match(/^(halve|half)\s+(.+)$/))){q=(q||1)*.5;t=m[2]}
-    if((m=t.match(/^([a-zé]+)\.?\s+(.+)$/))&&NLU[m[1]]){unit=NLU[m[1]];t=m[2]}
-    t=t.replace(/^(van|de|het|een)\s+/,'').trim();if(!t)continue;
-    const p=findProd(t);if(!p){miss.push(txt);continue}
-    ok.push({p,...nlAmount(p,q,unit)});
+    if((m=t.match(/^(\d+(?:\.\d+)?)\s*(.*)$/))&&m[2]&&!/^[%+]/.test(m[2])){q=+m[1];t=m[2]}
+    while((m=t.match(/^(\S+)\s+(.+)$/))&&Object.hasOwn(NUMW,m[1])){q=q==null?NUMW[m[1]]:m[1]==='paar'?2:q*NUMW[m[1]];t=m[2]}
+    if((m=t.match(/^([a-zé]+)\.?\s+(.+)$/))&&Object.hasOwn(NLU,m[1])){unit=NLU[m[1]];t=m[2]}
+    else if((m=t.match(/^(.+?)(\svan)?\s(\d+(?:\.\d+)?)\s*(g|gr|gram|kg|kilo|ml|cl|dl|l|liter)$/))){t=m[1];q=(q||1)*m[3];unit=NLU[m[4]]}
+    t=t.replace(/^(van|de|het|een)\s+/,'').trim();
+    if(!t||/^(peper|zout|kruiden|azijn|ijsblokjes|suikervrij|volkoren|wit|bruin|zwart|gezond)$/.test(t))continue;
+    if(q!=null||unit)aantal=true;
+    if(WATERW.test(t)){water+=Math.round((q==null?1:q)*(unit&&unit[1]||200));ctx=null;continue}
+    const z=zoekNL(t);
+    /* "sla tomaat": elk woord is op zich een product, het geheel niet */
+    const W=t.split(' ');if(!(z&&z.vol)&&W.length>1&&W.length<5&&W.every(x=>{const y=zoekNL(x);return y&&y.vol})){D.splice(i+1,0,...W.slice(1).map(x=>({t:x,sep:'en'})));D[i]={t:txt.slice(0,txt.length-t.length)+W[0],sep};i--;continue}
+    if(!z){miss.push(t);continue}
+    const p=z.p,vrij=q==null&&!unit,b=ctx&&vrij&&(ctx.s==='brood'?BELEG[z.id]:sep!==','?INKOFFIE[z.id]:0);
+    if(b){const g=Math.round(b*ctx.n*10)/10,ix=p.uw?p.por.findIndex(x=>Math.abs(x.g-p.uw)<.01):-1;ok.push({p,...(ix>=0&&g%p.uw===0?{g,u:ix,q:g/p.uw}:{g,u:'g',q:g})});continue}
+    if(unit&&unit[0]==='kom'&&(/\(droog\)/.test(p.name)||['havermout','granola','muesli','cornfl'].includes(z.id)))unit=NLU.portie;
+    const a=z.g&&(!unit||unit[0]==='stuk')?{g:z.g*(q==null?1:q),u:'g',q:z.g*(q==null?1:q)}:nlAmount(p,q,unit);if(!(a.g>0))continue;if(a.g>5000){miss.push(t);continue}
+    ok.push({p,id:z.id,om:/^omelet/.test(t),...a});
+    if(OPBROOD.has(z.id)){const n=a.u!=='g'?a.q:Math.max(1,Math.round(a.g/50));ctx={s:'brood',n:z.id==='wrap'?n*2:n}}
+    else if(z.id==='koffie'||z.id==='thee')ctx={s:'kop',n:a.u!=='g'?a.q:Math.max(1,Math.round(a.g/200))};
+    else if(!(ctx&&sep!==','&&BELEG[z.id]))ctx=null;
   }
-  return ok.length?{ok,miss}:null;
+  /* "omelet met 3 eieren": de eieren zijn de omelet */
+  const om=ok.findIndex(x=>x.om);if(om>=0&&ok.some((x,i)=>i!==om&&x.id==='ei'))ok.splice(om,1);
+  return (ok.length||water)&&(aantal||D.length>1)?{ok,miss,water}:null;
 }
 function parseHTML(P){
-  const its=P.ok.map(x=>entryP(x.p,x.g,x.u,x.q,addCtx.slot));P.items=its;
+  const its=P.ok.map(x=>entryP(x.p,x.g,x.u,x.q,addCtx.slot)),n=its.length+(P.water?1:0);P.items=its;
   return '<div class="parse"><small>Zo begrijp ik het</small>'+its.map(i=>'<div class="pl"><span>'+esc(i.name)+'<small>'+esc(i.amt)+'</small></span><b class="kc">'+n0(i.kcal)+' kcal</b></div>').join('')+
-   P.miss.map(m=>'<div class="pl miss">Niet gevonden: “'+esc(m)+'”. Zoek het hieronder.</div>').join('')+
-   '<button class="btn pri wide" data-nladd>'+I.plus+(its.length===1?'Toevoegen':'Alle '+its.length+' toevoegen')+' · '+n0(tot(its).kcal)+' kcal</button></div>';
+   (P.water?'<div class="pl"><span>Water<small>'+n0(P.water)+' ml, telt bij je water</small></span></div>':'')+
+   P.miss.map(m=>'<div class="pl miss">“'+esc(m)+'” ken ik nog niet.'+(m===P.miss[0]?' Ik zoek het meteen na het toevoegen.':'')+'</div>').join('')+
+   '<button class="btn pri wide" data-nladd>'+I.plus+(n===1?'Toevoegen':'Alle '+n+' toevoegen')+(its.length?' · '+n0(tot(its).kcal)+' kcal':'')+'</button></div>';
 }
 function addParsed(){
-  const P=addCtx.parsed;if(!P||!P.items||!P.items.length)return;
-  const its=P.items.map(i=>({...i,id:uid(),slot:addCtx.slot}));setDay(addCtx.date,[...dayItems(addCtx.date),...its]);
+  const P=addCtx.parsed;if(!P||!P.items||!(P.items.length||P.water))return;
+  const its=P.items.map(i=>({...i,id:uid(),slot:addCtx.slot}));if(its.length)setDay(addCtx.date,[...dayItems(addCtx.date),...its]);
+  if(P.water)addWater(addCtx.date,P.water,true);
   its.forEach(i=>addCtx.added.push({k:'nl:'+i.id,id:i.id,kcal:i.kcal}));buzz();
-  addCtx.q='';$('#q').value='';fillRes();toast(nItems(its.length)+' toegevoegd aan '+SLOTL[addCtx.slot]);
+  /* wat ik niet kende, staat meteen klaar om op te zoeken */
+  const rest=P.miss[0]||'';addCtx.q=rest;$('#q').value=rest;fillRes();
+  toast((its.length?nItems(its.length)+' toegevoegd aan '+SLOTL[addCtx.slot]:n0(P.water)+' ml water toegevoegd')+(P.miss.length?'. Nog te zoeken: '+P.miss.join(', '):''));
 }
 
 /* Open Food Facts, met België als land */
-const fetchT=(u,ms,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...(o||{}),signal:c.signal}).finally(()=>clearTimeout(t))};
+/* gratis diensten zijn soms traag: na WACHT stoppen we altijd. De klok loopt door tot ook de inhoud binnen is (lees), niet enkel het eerste teken van leven. */
+const WACHT=6000,straks=ms=>performance.now()+ms;
+async function haal(u,eind,o,lees){const c=new AbortController(),t=setTimeout(()=>c.abort(),Math.max(0,eind-performance.now()));try{return await lees(await fetch(u,{...(o||{}),signal:c.signal}))}finally{clearTimeout(t)}}
 const OFF_FIELDS='code,product_name,product_name_nl,product_name_fr,brands,nutriments,serving_quantity,categories_tags';
 async function searchOnline(){
   const q=addCtx.q.trim();$('#online').textContent='Zoeken…';$('#online').disabled=true;$('#online').classList.add('laadt');
   const ol=$('#online').closest('li');if(ol)ol.insertAdjacentHTML('afterend',[1,2,3].map(i=>'<li class="skel" aria-hidden="true" style="--i:'+i+'"><i></i><i></i></li>').join(''));
-  try{const r=await fetchT('https://be.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&lc=nl&page_size=25&fields='+OFF_FIELDS,12000);
-    if(!r.ok)throw new Error('off '+r.status);const j=await r.json();addCtx.online=(j.products||[]).map(p=>offToProd(p,p.code)).filter(Boolean);addCtx.onlineQ=q.toLowerCase();fillRes()}
-  catch(e){toast(navigator.onLine===false?'Online zoeken lukt niet zonder internet.':'Open Food Facts antwoordt nu niet. Probeer het zo meteen opnieuw.');const ob=$('#online');if(ob){ob.disabled=false;ob.classList.remove('laadt');ob.textContent='Opnieuw proberen'}}
+  try{if(navigator.onLine===false)throw new Error('offline');const j=await haal('https://be.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&lc=nl&page_size=25&fields='+OFF_FIELDS,straks(WACHT),null,r=>{if(!r.ok)throw new Error('off '+r.status);return r.json()});
+    if(!$('#online'))return;addCtx.online=(j.products||[]).map(p=>offToProd(p,p.code)).filter(Boolean);addCtx.onlineQ=q.toLowerCase();fillRes()}
+  catch(e){const li=$('#online')&&$('#online').closest('li');if(!li)return;$('#sh').querySelectorAll('#res .skel').forEach(x=>x.remove());
+    li.innerHTML='<div class="warn" role="status">'+(navigator.onLine===false?'Je hebt nu geen internet. Online zoeken lukt dan niet.':'Open Food Facts antwoordt nu niet.')+' Neem de waarden over van de verpakking, dan kan je meteen verder.<div class="actions"><button class="btn pri" id="offzelf">Zelf invullen</button><button class="btn" id="online">Opnieuw zoeken</button></div></div>';
+    $('#online').onclick=searchOnline;$('#offzelf').onclick=()=>openProductForm(null,pid=>openAmount(pid),{name:q})}
 }
 function offCat(tags){tags=tags||[];const m=[['fruit',['en:fruits','en:fresh-fruits','en:berries']],['groente',['en:vegetables','en:fresh-vegetables','en:salads']],['zuivel',['en:dairies','en:cheeses','en:yogurts','en:milks','en:eggs','en:fermented-milk-products']],['eiwit',['en:meats','en:fishes','en:seafood','en:meat-alternatives','en:poultries','en:legumes','en:hams','en:prepared-meats']],['granen',['en:breads','en:cereals-and-potatoes','en:pastas','en:breakfast-cereals','en:rices','en:cereals-and-their-products']],['noten',['en:nuts','en:spreads','en:seeds','en:nut-butters','en:peanut-butters']],['snack',['en:snacks','en:sweet-snacks','en:chocolates','en:biscuits','en:confectioneries','en:desserts','en:salty-snacks']],['saus',['en:sauces','en:condiments','en:fats','en:vegetable-oils','en:dressings']],['drank',['en:beverages','en:waters','en:coffees','en:teas']]];
   for(const [c,l] of m)if(l.some(x=>tags.includes(x)))return c;return 'overig'}
@@ -752,7 +830,11 @@ function offToProd(p,code){
   const tags=[];const ct=p.categories_tags||[];if(ct.some(x=>/dair|chees|yogurt|milk/.test(x)))tags.push('lact');if(ct.some(x=>/meat|poultr|ham/.test(x)))tags.push('vlees');if(ct.some(x=>/fish|seafood/.test(x)))tags.push('vis');
   return {name,brand:String(p.brands||'').split(',')[0].trim(),kcal:per(kcal,950),p:per(n.proteins_100g,100),c:per(n.carbohydrates_100g,100),f:per(n.fat_100g,100),vz:per(n.fiber_100g,100),por,code:/^\d{6,14}$/.test(code)?String(code):'',src:'off',cat:offCat(ct),tags};
 }
-function saveOff(p){const id=p.code?'off'+p.code:'u'+uid();if(!S.products[id])put('products',id,p);return id}
+/* wat al op je toestel staat, gaat altijd voor: zo blijft je eigen verbetering staan, ook als je opnieuw scant.
+   Nullen vooraan tellen niet mee (de ene scanner leest 12 cijfers, de andere 13). Staat de code er twee keer in, dan wint de laatst gewijzigde. */
+const codeK=c=>String(c||'').replace(/\D/g,'').replace(/^0+/,'');
+const vindCode=c=>{const k=codeK(c);return k?prods().filter(x=>x.code&&codeK(x.code)===k).sort((a,b)=>((M.products||{})[b.id]||0)-((M.products||{})[a.id]||0))[0]||null:null};
+function saveOff(p){const al=p.code&&vindCode(p.code);if(al)return al.id;const id=p.code?'off'+p.code:'u'+uid();if(!S.products[id])put('products',id,p);return id}
 function lastAmount(pid){const u=usage().last['p:'+pid];return u&&u.u!=null?{u:u.u,q:u.q}:u&&u.g?{u:'g',q:u.g}:null}
 
 function openReview(){
@@ -806,6 +888,7 @@ function openAmount(pid,entry){
     const slot=$('#slotSel')?$('#slotSel').value:ctx.slot;
     sheet(p.name,
      '<div class="amt"><strong id="ak"></strong><div class="g" id="ag"></div><div class="mac" id="am"></div></div>'+
+     (!entry&&!editVals&&p.src==='off'&&!lastAmount(p.id)?'<div class="offchk"><span>Klopt dit met het etiket? <b>'+n0(p.kcal)+' kcal</b> en <b>'+n1(p.p)+' g eiwit</b> per 100 g</span><button class="fr" id="offfix">Verbeteren</button></div>':'')+
      '<div class="atools"><button class="pillb'+(isFav('p:'+p.id)?' on':'')+'" id="favb" aria-pressed="'+isFav('p:'+p.id)+'">'+(isFav('p:'+p.id)?I.starF+'Favoriet':I.star+'Favoriet maken')+'</button>'+recSel(recV)+'<button class="pillb" id="pedit">'+I.pen+'Naam of categorie</button></div>'+
      '<div class="qchips" id="qc">'+choices().map(c=>'<button data-c=\''+JSON.stringify({u:c.u,q:c.q})+'\'>'+esc(c.l)+'</button>').join('')+'</div>'+
      '<div class="qty"><button id="qm" aria-label="Minder">−</button><input type="text" id="qty" inputmode="decimal" min="0" step="any" aria-label="Hoeveelheid"><button id="qp" aria-label="Meer">+</button></div>'+
@@ -831,7 +914,7 @@ function openAmount(pid,entry){
     $('#qty').addEventListener('input',()=>{cur.q=$('#qty').value;upd()});
     $('#unit').addEventListener('change',()=>{const nu=$('#unit').value,g=grams();cur.u=nu==='g'?'g':+nu;cur.q=cur.u==='g'?Math.round(g):(Math.round(g/p.por[cur.u].g*2)/2||1);$('#qty').value=cur.q;upd()});
     if(editVals)['kcal','p','c','f','vz'].forEach(k=>$('#v_'+k).addEventListener('input',e=>{p[k]=num(e.target.value);upd()}));
-    else $('#editv').onclick=()=>{editVals=true;detOpen=true;draw()};
+    else{const verbeter=()=>{editVals=true;detOpen=true;draw();$('#v_kcal').scrollIntoView({block:'center'});$('#v_kcal').select()};$('#editv').onclick=verbeter;if($('#offfix'))$('#offfix').onclick=verbeter}
     $('#addpor').onclick=()=>{const n=$('#pn2').value.trim(),g=num($('#pg2').value);if(!n||!(g>0)){toast('Vul een naam en het gewicht in gram in');return}
       p.por.push({n,g});saveProd();cur.u=p.por.length-1;cur.q=1;draw();toast('Portie "'+n+'" opgeslagen')};
     $('#sh').querySelectorAll('[data-delpor]').forEach(b=>b.onclick=()=>{const ix=+b.dataset.delpor,oud=p.por[ix];cur.q=Math.round(grams())||100;cur.u='g';p.por.splice(ix,1);saveProd();draw();toast('Portie "'+oud.n+'" verwijderd','Ongedaan maken',()=>{p.por.splice(ix,0,oud);saveProd();if(dlg.open&&$('#unit')&&$('#sh').textContent.includes(p.name)){cur.q=Math.round(grams())||100;cur.u='g';draw()}})});
@@ -971,15 +1054,20 @@ const loadImg=file=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObje
 function toCanvas(img,max){const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv}
 async function lookCode(c,onFound){
   c=String(c||'').trim();if(!c)return;if(!/^\d{6,14}$/.test(c)){toast('Dit is geen barcode van een product. Vul het product zelf in.');openProductForm(null,onFound);return}
-  const p=prods().find(x=>x.code&&x.code===c);
+  const p=vindCode(c);
   if(p){toast('Gevonden: '+p.name);onFound(p.id);return}
-  sheet('Product opzoeken','<p role="status">Barcode <b>'+esc(c)+'</b> wordt opgezocht in Open Food Facts…</p><ul class="skelcard" aria-hidden="true">'+[1,2,3].map(i=>'<li class="skel" style="--i:'+i+'"><i></i><i></i></li>').join('')+'</ul>');
+  if(navigator.onLine===false){openProductForm(null,onFound,{code:c,fout:'offline'});return}
+  sheet('Product opzoeken','<p role="status">Barcode <b>'+esc(c)+'</b> wordt opgezocht in Open Food Facts…</p><ul class="skelcard" aria-hidden="true">'+[1,2,3].map(i=>'<li class="skel" style="--i:'+i+'"><i></i><i></i></li>').join('')+'</ul><div class="actions"><button class="btn" id="offzelf">Niet wachten, zelf invullen</button></div>');
+  /* sluit je het venster of vul je zelf in, dan springt er later niets meer open */
+  let weg=false;onClose=()=>{weg=true};$('#offzelf').onclick=()=>openProductForm(null,onFound,{code:c,fout:'zelf'});
+  let fout='weg',naam='',id='';
   try{
-    const r=await fetchT('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?lc=nl&fields='+OFF_FIELDS,12000);
-    const j=r.ok?await r.json():null,np=j&&j.status===1?offToProd(j.product,c):null;
-    if(np){const id=saveOff(np);toast('Gevonden: '+np.name+(np.brand?' ('+np.brand+')':''));onFound(id);return}
-  }catch(e){toast(navigator.onLine===false?'Zonder internet kan ik de barcode niet opzoeken. Vul het product zelf in.':'Open Food Facts antwoordt nu niet. Vul het product zelf in.')}
-  openProductForm(null,onFound,{code:c});
+    const j=await haal('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?lc=nl&fields='+OFF_FIELDS,straks(WACHT),null,r=>{if(!r.ok&&r.status!==404)throw new Error('off '+r.status);return r.ok?r.json():null});
+    if(weg)return;const np=j&&j.status===1?offToProd(j.product,c):null;
+    if(np){id=saveOff(np);toast('Gevonden en opgeslagen: '+np.name+(np.brand?' ('+np.brand+')':''))}
+    else if(j&&j.status===1&&j.product){naam=String(j.product.product_name_nl||j.product.product_name_fr||j.product.product_name||'').trim().slice(0,200);if(naam)fout='leeg'}
+  }catch(e){fout='traag'}
+  if(weg)return;if(id)onFound(id);else openProductForm(null,onFound,{code:c,fout,name:naam});
 }
 
 /* ---------- Foto van het etiket: tekst lezen en waarden invullen ---------- */
@@ -1110,7 +1198,7 @@ function openProductForm(id,onSaved,pre){
   const cat=id&&p.isCat;
   sheet(id?'Product bewerken':'Nieuw product',
    (klad?'<div class="okbox kladb" style="margin-top:0"><span>Wat je eerder invulde, staat er nog.</span><button class="fr" id="kladx">Leeg beginnen</button></div>':'')+
-   (pre.code&&!id&&!pre.fromLabel?'<p class="calc" style="margin-top:0">Barcode <b>'+esc(pre.code)+'</b> is niet gevonden. Vul de waarden één keer in, of maak een foto van het etiket: daarna herkent de app hem meteen.</p>':'')+
+   (pre.code&&!id&&!pre.fromLabel?'<div class="calc" style="margin-top:0" role="status">'+({offline:'Je hebt nu geen internet, dus ik kan barcode <b>'+esc(pre.code)+'</b> niet opzoeken.',traag:'Open Food Facts antwoordt nu niet, dus ik kan barcode <b>'+esc(pre.code)+'</b> niet opzoeken.',leeg:'Dit product staat in Open Food Facts, maar zonder voedingswaarden.',zelf:'Barcode <b>'+esc(pre.code)+'</b> staat al ingevuld.'}[pre.fout]||'Barcode <b>'+esc(pre.code)+'</b> is niet gevonden.')+' Vul de waarden één keer in, of maak een foto van het etiket. Daarna herkent de app het product meteen, ook zonder internet.'+(['traag','offline','zelf'].includes(pre.fout)?'<div><button class="linkb" id="pweer">Opnieuw opzoeken</button></div>':'')+'</div>':'')+
    (pre.fromLabel?'<p class="okbox" style="margin-top:0">'+pre.fromLabel+' van de 5 waarden gelezen van je foto. Controleer ze even met het etiket en vul aan wat ontbreekt.</p>':'')+
    '<label class="f" for="pn">Wat is het?</label><input type="text" id="pn" value="'+esc(p.name)+'" placeholder="bijv. Griekse yoghurt">'+
    '<div class="frow"><div><label class="f" for="pb">Merk</label><input type="text" id="pb" value="'+esc(p.brand||'')+'" placeholder="mag leeg"></div><div><label class="f" for="pcat">Categorie</label>'+catSel('pcat',p.cat)+'</div></div>'+
@@ -1125,6 +1213,7 @@ function openProductForm(id,onSaved,pre){
       $('#kladx').onclick=()=>{kladWis();openProductForm(null,onSaved,pre)}}
     const bewaar=()=>{const v={};PKV.forEach(k=>v[k]=$('#'+k).value);if(['pn','pb','pk','pp','pc','pf','pvz','pcode'].some(k=>v[k].trim()))try{localStorage.setItem(LPK,JSON.stringify({t:Date.now(),v}))}catch(e){}else kladWis()};
     $('#sh').querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',bewaar);x.addEventListener('change',bewaar)});if(pre.code||pre.fromLabel||pre.name)bewaar();
+    if($('#pweer'))$('#pweer').onclick=()=>{bewaar();lookCode(pre.code,onSaved)};
     $('#plbl').onclick=()=>{bewaar();openLabel(onSaved,true)}}
   $('#ok').onclick=()=>{const v=s=>num($(s).value),name=$('#pn').value.trim();if(!name){toast('Geef het product een naam');$('#pn').focus();return}
     if(!v('#pk')&&!$('#ok').dataset.zero){$('#ok').dataset.zero=1;$('#ok').textContent='Toch opslaan zonder calorieën';toast('Je vulde geen calorieën in. Klopt dat?');$('#pk').focus();return}
@@ -1313,7 +1402,7 @@ function viewWeek(){
       return '<div class="drow"><span>'+n+'</span><span class="dd">'+ds+'</span><b>'+(m?c+'/'+m:'–')+'</b></div>'}).join('')+'</div>':'')+
   (avg?'<h2 class="sec">Macro\'s gemiddeld</h2><div class="wbars">'+mb+'</div><p class="note">Eiwit '+n0(avg.p*4/avg.kcal*100)+'% · koolhydraten '+n0(avg.c*4/avg.kcal*100)+'% · vet '+n0(avg.f*9/avg.kcal*100)+'% van je calorieën (doel '+g.pp+' / '+g.pc+' / '+g.pf+'%).</p>':'')+
   trWeekHTML(mon)+
-  '<div class="lnk"><button data-goals>'+I.chart+'<span>Mijn doelen<small>Calorieën en macro\'s aanpassen</small></span>'+I.r+'</button><button data-copyweek>'+I.copy+'<span>Kopieer deze week<small>Naar volgende week, als planning</small></span>'+I.r+'</button></div></main>';
+  '<div class="lnk"><button data-pick="week">'+I.cal+'<span>Weekmenu vullen<small>Een avondeten voor elke dag</small></span>'+I.r+'</button><button data-goals>'+I.chart+'<span>Mijn doelen<small>Calorieën en macro\'s aanpassen</small></span>'+I.r+'</button><button data-copyweek>'+I.copy+'<span>Kopieer deze week<small>Naar volgende week, als planning</small></span>'+I.r+'</button></div></main>';
 }
 function copyWeek(){const mon=st.week;let c=0;
   for(let i=0;i<7;i++){const src=addD(mon,i),dst=addD(mon,i+7),its=dayItems(src);if(its.length){c+=its.length;setDay(dst,[...dayItems(dst),...its.map(x=>({...x,id:uid()}))])}}
@@ -1733,6 +1822,8 @@ function dagTip(anders){
   return x;
 }
 const tipHTML=()=>{const x=dagTip();return '<section class="card dtip"><h3>Tip van vandaag</h3><p>'+esc(x[2])+'</p>'+whyHTML(x[3])+'<button class="linkb" data-tipnieuw>Andere tip</button></section>'};
+/* een weekmenu maak je één keer per week: onderaan Ideeën en bij Week */
+const weekLink='<div class="wklink"><button class="linkb" data-pick="week">Weekmenu vullen</button></div>';
 function viewIdeas(){
   const k=st.date,rem=remaining(k),ci=cycInfo(k),fr=Object.keys(S.fridge).filter(id=>prod(id));sugCache=[];sugCyc=false;
   const A=fr.length?fridgeIdeas(rem,ci):[],B=recipeIdeas(rem,ci),inHouse=B.filter(r=>r.miss.length<=1),N=8;
@@ -1741,12 +1832,11 @@ function viewIdeas(){
   const zk=Object.keys(inHuis()).map(id=>prod(id)).filter(p=>p.cat==='eiwit'||p.cat==='groente').map(p=>kort(p.id)).sort((a,b)=>hsh(a+sugN+k)-hsh(b+sugN+k)).slice(0,2).join(' ')||'snel gezond avondeten';
   let i=0;const q=goals().quiz;
   return '<section class="hero"><div class="wrap">'+isegHTML()+'<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>Waar heb je zin in?<small>'+(rem.kcal>0?'nog '+n0(rem.kcal)+' kcal over':'je zit op je doel')+' · '+esc(nice(k))+'</small></h2><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
-  '<div class="big2"><button data-want="snack" class="'+(st.want==='snack'?'sel':'')+'">Snack<small>klein tussendoortje</small></button><button data-want="maaltijd" class="'+(st.want==='maaltijd'?'sel':'')+'">Maaltijd<small>ontbijt, lunch of diner</small></button></div>'+
-  '<div class="chips scroll">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar'],['huis','Alles in huis'],['15','Klaar in 15 min'],['kliek','Kliekjes']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
+  '<div class="doe2"><button class="hoofd" data-pick="finish">'+I.ok+'<b>Maak mijn dag af</b><small>past bij wat je over hebt</small></button><button data-pick="swipe"><span class="pti sw" aria-hidden="true"><i></i><i></i><i></i></span><b>Inspireer me</b><small>swipe door ideeën</small></button></div>'+
+  '<div class="chips scroll" aria-label="Filter de ideeën">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar'],['huis','Alles in huis'],['15','Klaar in 15 min'],['kliek','Kliekjes']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v&&(v||!st.want)?'sel':'')+'">'+n+'</button>'+(v?'':[['snack','Snack'],['maaltijd','Maaltijd']].map(([w,l])=>'<button data-want="'+w+'" class="'+(st.want===w?'sel':'')+'">'+l+'</button>').join(''))).join('')+'</div>'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="btn sm" data-fridgeopen>Mijn koelkast · '+fr.length+'</button>'+(ci?'<button class="cyc" data-cycinfo><i style="background:'+ci.P.kleur+'"></i>'+ci.P.n+'</button>':'')+'</div></div></section>'+
   '<main class="wrap">'+(q?'':'<button class="banner" data-quiz>'+I.spark+'<span>Doe de korte quiz, dan worden de ideeën persoonlijker</span>'+I.r+'</button>')+
-  '<div class="ptiles"><button data-pick="swipe"><span class="pti sw"><i></i><i></i><i></i></span><b>Wat eten we?</b><small>swipe door ideeën</small></button><button data-pick="slot"><span class="pti sl">'+I.spark+'</span><b>Verras me</b><small>drie voorstellen</small></button><button data-pick="finish"><span class="pti fi">'+I.ok+'</span><b>Maak mijn dag af</b><small>precies passend</small></button><button data-pick="week"><span class="pti wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><b>Weekmenu</b><small>gooi de dobbelsteen</small></button></div>'+
-  (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+'</main>':'')+(st.mood==='kliek'?'':
+  (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+weekLink+'</main>':'')+(st.mood==='kliek'?'':
   nuHTML(k,{A,B})+
   (()=>{const L=canMake();if(!L.length)return '';const nA=L.filter(x=>x.hv.all).length;
     return '<h2 class="sec">Nu te maken uit je receptenboek</h2><p class="lead">'+(nA?nA+(nA===1?' recept kan':' recepten kan')+' je meteen maken, zonder extra boodschappen.':'Hiervoor mis je nog maar één of twee dingen.')+'</p><div class="carousel rcar">'+L.map(x=>recCardHTML(x,x.hv)).join('')+'</div>'})()+
@@ -1755,7 +1845,7 @@ function viewIdeas(){
   '<div class="sech"><h2 class="sec">Om eens te maken</h2><button class="btn sm" data-sugnew aria-label="Andere ideeën tonen">'+I.spark+'Andere</button></div><p class="lead">Wat je mist, zet je met één tik op je boodschappenlijst.</p>'+
   (other.length?'<div class="carousel">'+other.slice(0,N).map(s=>sugCard(s,i++)).join('')+'</div>':'<div class="card">Geen extra ideeën voor deze keuze.</div>')+
   '<h2 class="sec">Zoek op het internet</h2><p class="lead">Zie je iets lekkers? Kopieer de link en plak hem bij Recepten. Dan staat het in jouw boek.</p><div class="weblinks">'+[['Dagelijkse Kost','dagelijksekost.vrt.be'],['Libelle Lekker','libelle-lekker.be'],['Allerhande','ah.be/allerhande'],['Overal','']].map(([n,h])=>'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(zoekWeb((h?'site:'+h+' ':'')+'recept '+zk))+'">'+I.link+n+'</a>').join('')+'</div><p class="note">Zoekt nu op: '+esc(zk)+'.</p>'+
-  '<p class="note">Hoeveelheden zijn afgerond op hele sneden, stuks of 5 gram. Voedingswaarden zijn gemiddelden.</p></main>');
+  '<p class="note">Hoeveelheden zijn afgerond op hele sneden, stuks of 5 gram. Voedingswaarden zijn gemiddelden.</p>'+weekLink+'</main>');
 }
 function addSug(ix){
   const s=sugCache[ix];if(!s)return;
@@ -1837,7 +1927,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=59;
+const APPV=60;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2297,7 +2387,7 @@ const SYN=[[/^(look|lookteentjes?|knoflookteentjes?)$/,'knoflook'],[/^rode (ajui
  [/^(stoofvlees|runderstoofvlees|rundsstoofvlees|stoofvlees van het rund|runderlappen|sukadelappen|klapstuk)$/,'stoofvl'],[/^(biefstuk|steak|entrecote|rib-?eye|ossenhaas|rundvlees)$/,'biefstuk'],
  [/^(varkenshaas|varkensfilet|varkenshaasje)$/,'varkhaas'],[/^(tomatenpuree|tomatenconcentraat)$/,'tompuree'],[/^(rode currypasta|groene currypasta|gele currypasta|currypasta)$/,'currypasta'],
  [/^(ahornsiroop|maple ?syrup|agavesiroop|agavesiroop)$/,'ahorn'],[/^(kokosmelk|light kokosmelk)$/,'kokosmelk'],[/^(gerookte zalm|zalmsnippers)$/,'gerzalm'],[/^(zalmfilets?|zalm)$/,'zalm'],
- [/^(sojasaus|soja saus|soyasaus|soya saus|ketjap( manis)?|tamari|oestersaus|vissaus|teriyakisaus)$/,'sojasaus'],[/^(honing)$/,'honing'],[/^(karnemelk|buttermilk)$/,'karnemelk'],[/^(zoete )?chili ?saus$/,'chilisaus'],[/^(frieten|friet|frites|kreukelfriet|patat|ovenfrieten)$/,'frieten'],[/^(brioche|briochebrood(jes)?|briochebroodjes|brioche ?broodjes?|brioche brood)$/,'brioche'],[/^(kwark|magere kwark)$/,'kwark']];
+ [/^(sojasaus|soja saus|soyasaus|soya saus|ketjap( manis)?|tamari|oestersaus|vissaus|teriyakisaus)$/,'sojasaus'],[/^(honing)$/,'honing'],[/^(karnemelk|buttermilk)$/,'karnemelk'],[/^(zoete )?chili ?saus$/,'chilisaus'],[/^(frieten|friet|frites|kreukelfriet|patat|ovenfrieten)$/,'frieten'],[/^(brioche|briochebrood(jes)?|briochebroodjes|brioche ?broodjes?|brioche brood)$/,'brioche'],[/^(kwark|magere kwark)$/,'kwark'],[/^wit(te)? ?brood$/,'witbrood']];
 const TOOLRE=/(folie|bakpapier|ovenschaal|kookring|handmixer|staafmixer|mixer|blender|keukenmachine|springvorm|bakvorm|cakevorm|muffinvorm|taartvorm|quichevorm|ovenrooster|bakplaat|spuitzak|spuitfles|prikkers|stokjes|mandoline|\brasp\b|\bgarde\b|deegroller|\bwok\b|koekenpan|grillpan|braadpan|kookpot|vergiet|\bzeef\b|airfryer|slowcooker|vijzel|thermometer|ijsjesvorm|ramekin|weckpot|bakblik|keukentouw|snijplank|wafelijzer|dunschiller)/i;
 const isToolLine=x=>{const l=String(x).toLowerCase();return TOOLRE.test(l)&&!/^\d+\s*(g|gr|gram|ml|cl|dl|el|tl)\b/.test(l)&&l.length<70};
 function ingBase(n){
@@ -2570,13 +2660,13 @@ function ldToDraft(r,url){
   return d;
 }
 /* websites laten zich meestal niet rechtstreeks lezen: dan via een gratis leesdienst (alleen de link van het recept gaat mee) */
-let gtSlow=false;
-async function getText(u,ms,hd){gtSlow=false;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);const r=await fetch(u,{signal:c.signal,headers:hd||{}});clearTimeout(t);if(!r.ok)return null;const h=await r.text();
-  if(!h||h.length<400)return null;if(/Target URL returned error|You don't have permission to access|Access Denied|Just a moment\.\.\.|Attention Required|verify you are human|Please wait while your request is being verified|captcha/i.test(h.slice(0,3000)))return 'BLOCKED';return h}catch(e){gtSlow=!!(e&&e.name==='AbortError');return null}}
-async function fetchPage(url){
-  let h=await getText(url,6000);if(h&&h!=='BLOCKED')return {html:h};
-  const j=await getText('https://r.jina.ai/'+url,30000,{'X-Return-Format':'html'});const jSlow=gtSlow;if(j&&j!=='BLOCKED'&&/<(html|body|div|script)/i.test(j))return {html:j};
-  if(j!=='BLOCKED'&&!jSlow){h=await getText('https://r.jina.ai/'+url,20000);if(h&&h!=='BLOCKED')return {md:h}}
+async function getText(u,eind,hd){try{const h=await haal(u,eind,{headers:hd||{}},r=>r.ok?r.text():null);
+  if(!h||h.length<400)return null;if(/Target URL returned error|You don't have permission to access|Access Denied|Just a moment\.\.\.|Attention Required|verify you are human|Please wait while your request is being verified|captcha/i.test(h.slice(0,3000)))return 'BLOCKED';return h}catch(e){return null}}
+/* eind = één tijdslimiet voor alle pogingen samen */
+async function fetchPage(url,eind){
+  let h=await getText(url,Math.min(eind,straks(1500)));if(h&&h!=='BLOCKED')return {html:h};
+  const j=await getText('https://r.jina.ai/'+url,eind,{'X-Return-Format':'html'});if(j&&j!=='BLOCKED'&&/<(html|body|div|script)/i.test(j))return {html:j};
+  if(j!=='BLOCKED'&&performance.now()<eind-500){h=await getText('https://r.jina.ai/'+url,eind);if(h&&h!=='BLOCKED')return {md:h}}
   return null;
 }
 function parseJSONsafe(s){try{return JSON.parse(s)}catch(e){try{return JSON.parse(s.replace(/[\u0000-\u001f]+/g,' '))}catch(e2){return null}}}
@@ -2586,8 +2676,8 @@ function htmlText(doc){
   const h=body.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<li\b[^>]*>/gi,'\n- ').replace(/<(p|h\d|div|tr|section|article|ul|ol|dt|dd|figcaption|label|table|header|main)\b[^>]*>/gi,'\n').replace(/<\/(p|li|h\d|div|tr|section|article|ul|ol|dt|dd|figcaption|label|table)>/gi,'\n').replace(/<[^>]+>/g,' ');
   const ta=document.createElement('textarea');ta.innerHTML=h;return ta.value.split('\n').map(x=>x.replace(/[ \t\u00a0]+/g,' ').trim()).filter(Boolean).join('\n');
 }
-async function fromURL(url){
-  const pg=await fetchPage(url);if(!pg)return null;
+async function fromURL(url,eind){
+  const pg=await fetchPage(url,eind);if(!pg)return null;
   if(pg.md){const d=parseRecipeText(pg.md);d.url=url;return d.ingT?d:null}
   const doc=new DOMParser().parseFromString(pg.html,'text/html');
   const find=o=>{if(!o||typeof o!=='object')return null;if(Array.isArray(o)){for(const x of o){const r=find(x);if(r)return r}return null}
@@ -2614,15 +2704,15 @@ const isTT=u=>/(^|\.)tiktok\.com$/i.test((()=>{try{return new URL(u).hostname}ca
 function ttTitle(t){let l=(t.split('\n').map(cleanLine).find(x=>x&&!/^#/.test(x))||'');
   l=l.replace(/(\s#[\wÀ-ÿ]+)+/g,'').replace(/\b(recept|recipe|ingredi[eë]nten)\b\s*[:!.]*\s*$/i,'').replace(/[(\[]?(⬇|👇|↓)[)\]]?/g,'').trim();
   l=l.replace(/^(recept|recipe)\s*[:\-–]?\s+/i,'');const m=l.match(/^(.{8,80}?)[.!?]+\s+\S/);if(m)l=m[1];l=l.replace(/[\s:!.,\-–]+$/,'').replace(/!+/g,'');return l.length>=3&&!RSEC.ing.test(l)?capF(l.slice(0,90)):''}
-async function fromTikTok(url){
-  const h=await getText('https://r.jina.ai/'+url,35000,{'X-Return-Format':'html'});
+async function fromTikTok(url,eind){
+  const h=await getText('https://r.jina.ai/'+url,eind,{'X-Return-Format':'html'});
   let cap='',img='',who='',m;
   if(h&&h!=='BLOCKED'&&(m=h.match(/<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/))){
     const j=parseJSONsafe(m[1]);const it=j&&j.__DEFAULT_SCOPE__&&j.__DEFAULT_SCOPE__['webapp.video-detail'];const s=it&&it.itemInfo&&it.itemInfo.itemStruct;
     if(s){cap=Array.isArray(s.contents)&&s.contents.length?s.contents.map(c=>c&&c.desc||'').join('\n'):(s.desc||'');
       if(!/\n/.test(cap))cap=cap.replace(/\s{2,}/g,'\n');
       const v=s.video||{};img=v.originCover||v.cover||(s.imagePost&&s.imagePost.cover&&s.imagePost.cover.imageURL&&s.imagePost.cover.imageURL.urlList&&s.imagePost.cover.imageURL.urlList[0])||'';who=s.author&&(s.author.nickname||s.author.uniqueId)||''}}
-  if(!cap){const md=await getText('https://r.jina.ai/'+url,30000);const a=md&&md!=='BLOCKED'&&md.match(/!\[Image \d+:\s*([^\]]{40,})\]/);if(a)cap=a[1].replace(/\s{2,}/g,'\n')}
+  if(!cap&&performance.now()<eind-500){const md=await getText('https://r.jina.ai/'+url,eind);const a=md&&md!=='BLOCKED'&&md.match(/!\[Image \d+:\s*([^\]]{40,})\]/);if(a)cap=a[1].replace(/\s{2,}/g,'\n')}
   if(!cap)return null;
   cap=cap.replace(/(^|\s)#[\wÀ-ÿ]+/g,'$1');
   cap=cap.split('\n').map(l=>{const ps=l.replace(/[.\s]+$/,'').split(/\s*[,;]\s+/);return ps.length>=3&&ps.filter(x=>isQtyStart(cleanLine(x))).length>=ps.length*.6?ps.join('\n'):l}).join('\n');
@@ -2697,50 +2787,50 @@ function convTemps(s){return s.replace(/(\d{3})\s*(?:°|º|degrees?)\s*F(ahrenhe
 const TRC=new Map();let trDev=null;
 async function trMyMemory(seg,src){
   const k=src+'|'+seg;if(TRC.has(k))return TRC.get(k);
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(seg)+'&langpair='+src+'|nl',{signal:c.signal});clearTimeout(t);
-  if(!r.ok)throw new Error(r.status===429?'quota':'net');const j=await r.json();
+  const j=await haal('https://api.mymemory.translated.net/get?q='+encodeURIComponent(seg)+'&langpair='+src+'|nl',straks(WACHT),null,r=>{if(!r.ok)throw new Error(r.status===429?'quota':'net');return r.json()});
   const tx=j&&j.responseData&&j.responseData.translatedText;
   if(!tx||j.quotaFinished||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(tx)||+j.responseStatus>=400)throw new Error(/USED ALL|quota/i.test(tx||'')||j.quotaFinished||+j.responseStatus===429?'quota':'net');
   const out=deHTML(tx);TRC.set(k,out);return out}
 function segs(l){if(new TextEncoder().encode(l).length<=450)return [l];const out=[];let cur='';for(const s of l.split(/(?<=[.!?;])\s+/)){if(cur&&new TextEncoder().encode(cur+' '+s).length>450){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)out.push(cur);
   return out.flatMap(x=>new TextEncoder().encode(x).length<=450?[x]:x.match(/.{1,150}(\s|$)/g)||[x])}
+const within=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('traag')),ms))]);
 async function trLines(lines,src){
   const need=[...new Set(lines.filter(l=>l&&/\p{L}{2,}/u.test(l)))];const map=new Map();
   let how='';
-  const within=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('traag')),ms))]);
   try{if(trDev!==false&&self.Translator&&Translator.availability){const av=await within(Translator.availability({sourceLanguage:src,targetLanguage:'nl'}),3000);
     if(av==='available'||av==='downloadable'||av==='downloading'){const t=await within(Translator.create({sourceLanguage:src,targetLanguage:'nl'}),av==='available'?5000:20000);
-      for(const l of need)map.set(l,await within(t.translate(l),8000));how='toestel';trDev=true}else trDev=false}}catch(e){map.clear();how='';trDev=false}
+      for(const l of need){const k=src+'|'+l;if(!TRC.has(k))TRC.set(k,await within(t.translate(l),8000));map.set(l,TRC.get(k))}how='toestel';trDev=true}else trDev=false}}catch(e){map.clear();how='';trDev=false}
   if(!how){how='mymemory';let i=0;const all=need.map(l=>({l,s:segs(l),o:[]}));const jobs=all.flatMap(a=>a.s.map((s,k)=>({a,s,k})));let err=null;
     const run=async()=>{while(i<jobs.length&&!err){const j=jobs[i++];try{j.a.o[j.k]=await trMyMemory(j.s,src)}catch(e){err=e}}};
     await Promise.all([run(),run(),run()]);if(err)throw err;all.forEach(a=>map.set(a.l,a.o.join(' ')))}
   return lines.map(l=>map.has(l)?map.get(l):l)}
-async function toDutch(d){
+/* duurt het langer dan ms, dan tonen we het recept onvertaald. Wat al klaar was, blijft onthouden: een tweede keer gaat sneller. */
+async function toDutch(d,ms){
   const src=langOf([d.name,d.ingT,d.stepsT,d.tipsT].join('\n'));if(src==='nl')return null;
   const ing=(d.ingT||'').split('\n').map(l=>{const t=l.trim();if(!t)return {pre:'',name:''};if(/:$/.test(t))return {pre:'',name:t,head:1};return splitForeignIng(t)});
   const steps=(d.stepsT||'').split('\n').map(convTemps),tips=(d.tipsT||'').split('\n').map(convTemps),tools=(d.toolsT||'').split('\n');
   const L=[d.name||''].concat(ing.map(x=>x.name),steps,tips,tools);
-  let TR;try{TR=await trLines(L,src)}catch(e){d.ingT=ing.map(x=>x.pre?x.pre+' '+x.name:x.name).join('\n');d.stepsT=steps.join('\n');d.tipsT=tips.join('\n');throw e}
+  let TR;try{TR=await within(trLines(L,src),ms)}catch(e){d.ingT=ing.map(x=>x.pre?x.pre+' '+x.name:x.name).join('\n');d.stepsT=steps.join('\n');d.tipsT=tips.join('\n');throw e}
   let i=0;
   const nm=TR[i++];const ingN=ing.map(x=>{let t=TR[i++]||'';if(x.head)return t.replace(/[\s:：.]*$/,':');if(!x.pre)return t;return x.pre+' '+(t.charAt(0).toLowerCase()+t.slice(1))});
   const st=steps.map(()=>TR[i++]),tp=tips.map(()=>TR[i++]),to=tools.map(()=>TR[i++]);
   d.name=capF((nm||'').trim());d.ingT=ingN.join('\n');d.stepsT=st.join('\n');d.tipsT=tp.join('\n');d.toolsT=to.map(x=>capF((x||'').trim())).join('\n');
   if(!d._cat){const c=catTitle(d.name)||catOf(d.name);if(c)d.cat=c}
   d.tags=[...new Set([...(d.tags||[]),...tagsOf(d.name)])];d._lang=src;return src}
-async function importRecipe(raw){const r=await importRecipe0(raw);
-  if(r.how!=='nolink'&&(r.d.ingT||r.d.stepsT)){try{await toDutch(r.d)}catch(e){r.d._trFail=e&&e.message==='quota'?'quota':'net';r.d._lang=langOf([r.d.name,r.d.ingT,r.d.stepsT].join('\n'))}}
+async function importRecipe(raw,ms,stap){const r=await importRecipe0(raw,straks(ms));
+  if(r.how!=='nolink'&&(r.d.ingT||r.d.stepsT)){if(stap&&langOf([r.d.name,r.d.ingT,r.d.stepsT,r.d.tipsT].join('\n'))!=='nl')stap();try{await toDutch(r.d,WACHT)}catch(e){r.d._trFail=e&&e.message==='quota'?'quota':'net';r.d._lang=langOf([r.d.name,r.d.ingT,r.d.stepsT].join('\n'))}}
   return r}
-async function importRecipe0(raw){
+async function importRecipe0(raw,eind){
   const s=String(raw||'').trim(),um=s.match(/https?:\/\/[^\s<>"]+/);
   if(um&&s.replace(um[0],'').trim().length<200){
     const url=um[0].replace(/[).,]+$/,'');
-    if(isTT(url)){const d=await fromTikTok(url);if(d)return {d,how:d._hasRec?'tiktok':'ttnorec'};const x=blankDraft();x.url=url;return {d:x,how:'nolink',tt:true}}
-    const d=await fromURL(url);if(d)return {d,how:'link'};
+    const net=navigator.onLine!==false;
+    if(isTT(url)){const d=net&&await fromTikTok(url,eind);if(d)return {d,how:d._hasRec?'tiktok':'ttnorec'};const x=blankDraft();x.url=url;return {d:x,how:'nolink',tt:true,offline:!net,url}}
+    const d=net&&await fromURL(url,eind);if(d)return {d,how:'link'};
     const x=blankDraft();x.url=url;const rest=s.replace(um[0],'').trim();
     if(rest.length>3)x.name=rest.split('\n')[0].slice(0,90);
     else{try{const sl=decodeURIComponent(new URL(url).pathname).split('/').filter(Boolean).pop()||'';const w=sl.replace(/\.(html?|php|aspx?)$/,'').replace(/^r-r?\d+$/i,'').replace(/[-_]+/g,' ').replace(/\s\d{3,}$/,'').replace(/^\d+\s/,'').trim();if(w.split(' ').length>=2)x.name=capF(w.replace(/\s+recept$/,''))}catch(e){}}
-    return {d:x,how:'nolink'};
+    return {d:x,how:'nolink',offline:!net,url};
   }
   const d=parseRecipeText(s);if(um&&!d.url)d.url=um[0];return {d,how:'text'};
 }
@@ -2890,7 +2980,7 @@ function bloomHTML(){
 /* proefboekje */
 const tasted=()=>dstats().rids;
 
-/* ---------- Wat eten we? swipe-kiezer, verras me, maak mijn dag af, weekmenu ---------- */
+/* ---------- Inspireer me (swipe-kaarten), maak mijn dag af, weekmenu ---------- */
 const taste=()=>goals().taste||{};
 function fitLine(m,k){const g=gDay(k),rem=remaining(k),left=Math.round(rem.kcal-m.kcal),pp=Math.round((g.p-rem.p+m.p)/(g.p||1)*100);
   return 'Vult je eiwit tot '+Math.min(pp,199)+'% · '+(left>=0?'laat nog '+n0(left)+' kcal over':n0(-left)+' kcal boven je doel')}
@@ -2916,7 +3006,7 @@ function pickCardHTML(x,k,cls){return '<article class="pk'+(cls?' '+cls:'')+'"><
 function openSwipe(){
   const k=st.date;let L=pickPool(k).slice(0,24),i=0;
   const draw=()=>{const rest=L.slice(i,i+3);
-    sheet('Wat eten we?',rest.length?'<p class="lead" style="margin-top:0">Veeg naar rechts als je er zin in hebt, naar links voor "vandaag niet".</p><div class="pstack">'+rest.map((x,j)=>pickCardHTML(x,k,'d'+j)).reverse().join('')+'<span class="pyes" aria-hidden="true">Lekker</span><span class="pno" aria-hidden="true">Vandaag niet</span></div><div class="pbtns"><button class="pbn no" data-pno aria-label="Vandaag niet">'+I.x+'</button><button class="pbn yes" data-pyes aria-label="Lekker, kiezen">'+I.ok+'</button></div><p class="note" style="text-align:center">'+(L.length-i)+' ideeën over · ik onthoud wat je graag eet</p>':'<div class="card empty">'+ILL.bowl+'<b>Dat waren ze allemaal</b><p>Kies andere filters bij Ideeën, of probeer "Verras me".</p></div>','Op basis van wat je vandaag nog over hebt');
+    sheet('Inspireer me',rest.length?'<p class="lead" style="margin-top:0">Veeg naar rechts als je er zin in hebt, naar links voor "vandaag niet".</p><div class="pstack">'+rest.map((x,j)=>pickCardHTML(x,k,'d'+j)).reverse().join('')+'<span class="pyes" aria-hidden="true">Lekker</span><span class="pno" aria-hidden="true">Vandaag niet</span></div><div class="pbtns"><button class="pbn no" data-pno aria-label="Vandaag niet">'+I.x+'</button><button class="pbn yes" data-pyes aria-label="Lekker, kiezen">'+I.ok+'</button></div><p class="note" style="text-align:center">'+(L.length-i)+' ideeën over · ik onthoud wat je graag eet</p>':'<div class="card empty">'+ILL.bowl+'<b>Dat waren ze allemaal</b><p>Kies een andere filter bij Ideeën, of kijk later nog eens.</p></div>','Op basis van wat je vandaag nog over hebt');
     const top=$('#sh .pk.d0');if(!top)return;let sx=null,dx=0;
     const fly=dir=>{top.style.transition='transform .32s ease-in,opacity .32s';top.style.transform='translateX('+dir*130+'%) rotate('+dir*18+'deg)';top.style.opacity='0';buzzP(8);
       const x=L[i];setTimeout(()=>{if(dir>0){closeSheet();useCard(x,k)}else{const T=taste();saveSet({taste:{...T,[x.name]:Math.max(-3,(T[x.name]||0)-1)}});i++;draw()}},REDUCED()?0:300)};
@@ -2928,21 +3018,11 @@ function openSwipe(){
   };
   draw();
 }
-/* C2 verras me: drie rollen die één voor één stoppen */
-function openSlot(){
-  const k=st.date,P=pickPool(k).slice(0,18);if(P.length<3){toast('Te weinig ideeën voor deze keuze. Kies andere filters.');return}
-  const pick=[0,1,2].map(j=>P[(j*5+Math.floor(Math.random()*5))%P.length]).filter((x,j,a)=>a.indexOf(x)===j);while(pick.length<3)pick.push(P[pick.length]);
-  const reel=(j)=>{const seq=[];for(let n=0;n<8;n++)seq.push(P[(n*3+j*7)%P.length]);seq.push(pick[j]);return '<div class="reel"><div class="strip2" style="--n:'+(seq.length-1)+';--d:'+(1.1+j*.45)+'s">'+seq.map(x=>'<span>'+dishSVG(x.name,x.cat,x.ings)+'</span>').join('')+'</div></div>'};
-  sheet('Verras me','<div class="slot3">'+[0,1,2].map(reel).join('')+'</div><div class="slotpick">'+pick.map((x,j)=>'<button class="slp" data-slp="'+j+'" style="--j:'+j+'"><b>'+esc(x.name)+'</b><small>'+n0(x.m.kcal)+' kcal · '+n0(x.m.p)+' g eiwit</small><small class="pkf">'+esc(fitLine(x.m,k))+'</small></button>').join('')+'</div><div class="actions"><button class="btn" data-slagain>'+I.spark+'Nog eens draaien</button></div>','Drie voorstellen die passen bij je dag');
-  buzzP([6,40,6,40,6]);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#sh').querySelectorAll('.strip2').forEach(s=>s.classList.add('go'))));
-  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.slp!=null){closeSheet();useCard(pick[+b.dataset.slp],k)}if('slagain' in b.dataset)openSlot()};
-}
 /* C5 maak mijn dag af */
 function openFinish(){
   const k=st.date,rem=remaining(k),g=gDay(k);
   if(rem.kcal<150){sheet('Maak mijn dag af','<div class="card empty">'+ILL.bowl+'<b>Je dag is al mooi gevuld</b><p>Je hebt nog '+n0(Math.max(0,rem.kcal))+' kcal over'+(rem.p>5?' en nog '+n0(rem.p)+' g eiwit. Een kwark, skyr of glas melk vult dat mooi aan.':'. Geniet ervan!')+'</p></div>');return}
-  const S1=pickPool(k,'snack').slice(0,14),M1=pickPool(k,'maaltijd').slice(0,14),sc=(a)=>{const kc=a.reduce((s,x)=>s+x.m.kcal,0),p=a.reduce((s,x)=>s+x.m.p,0);return Math.abs(kc-rem.kcal)/rem.kcal+Math.max(0,rem.p-p)/Math.max(rem.p,10)*1.4+(kc>rem.kcal*1.08?.6:0)};
+  const S1=pickPool(k,'snack').slice(0,14),M1=pickPool(k,'maaltijd').slice(0,14),sc=(a)=>{const kc=a.reduce((s,x)=>s+x.m.kcal,0),p=a.reduce((s,x)=>s+x.m.p,0);return Math.abs(kc-rem.kcal)/rem.kcal+Math.max(0,rem.p-p)/Math.max(rem.p,10)*1.4+(kc>rem.kcal*1.08?.6:0)+['c','f'].reduce((s,z)=>s+Math.max(0,a.reduce((t,x)=>t+(+x.m[z]||0),0)-rem[z])/Math.max(rem[z],15)*.15,0)};
   let best=null;const tryC=a=>{const v=sc(a);if(!best||v<best.v)best={a,v}};
   M1.forEach(m=>{tryC([m]);S1.forEach(s=>tryC([m,s]))});S1.forEach(s=>{tryC([s]);S1.forEach(t=>{if(t!==s)tryC([s,t])})});
   if(!best){toast('Geen combinatie gevonden. Zet een filter uit en probeer opnieuw.');return}
@@ -3610,10 +3690,33 @@ function ingPreview(d){
     (L.some(i=>!i.head)?'<button class="btn sm" data-ringe style="margin:8px 0 0">'+I.pen+'Hoeveelheden aanpassen</button>':'')+
     '<p class="note" style="margin:8px 0 0">Automatische kenmerken: '+(recAuto(R,N).join(', ')||'nog geen')+'.</p>';
 }
+/* de link lukte niet binnen de tijd: meteen verder kunnen met de tekst */
+const misHTML=m=>'<div class="warn mis" role="status" style="margin:0 0 12px"><b>'+(m.offline?'Je hebt nu geen internet.':m.tt?'Dit filmpje kon ik niet op tijd lezen.':'Deze website kon ik niet op tijd lezen.')+'</b> '+
+  (m.tt?'Kopieer het onderschrift in TikTok (houd je vinger op de tekst en kies Kopiëren) en plak het hieronder.':'Kopieer de tekst van het recept op de website en plak die hieronder.')+' De link is bewaard.'+
+  '<div class="actions">'+(webURL(m.url)?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(webURL(m.url))+'">'+I.link+(m.tt?'Open het filmpje':'Open de website')+'</a>':'')+'<button class="btn sm" id="rimpweer"'+(m.bezig?' disabled':'')+'>'+(m.bezig?'Ik blijf het proberen…':m.op?'Nog eens proberen':'Blijf het proberen')+'</button></div>'+(m.bezig?'<small>Je kan intussen gewoon verder werken.</small>':'')+'</div>';
+/* op vraag langer proberen, zonder iets te blokkeren. Heb je intussen zelf iets ingevuld, dan blijft dat staan. */
+async function blijfProberen(d){const m=d._mis;if(!m||m.bezig)return;m.bezig=true;const b=$('#rimpweer');if(b){b.disabled=true;b.textContent='Ik blijf het proberen…'}
+  const leeg=()=>recDraft===d&&dlg.open&&$('#rimp')&&!$('#rimp').value.trim()&&!d.ingT.trim()&&!d.stepsT.trim();
+  let r=null;try{r=await importRecipe(m.url,30000)}catch(e){}
+  m.bezig=false;m.op=true;if(!leeg()){const b=$('#rimpweer');if(b&&recDraft===d){b.disabled=false;b.textContent='Nog eens proberen'}return}
+  if(r&&r.how!=='nolink'){const n=d.name;d._mis=null;recInvullen(d,r);if(n.trim())d.name=n}else d._mis={...m,offline:navigator.onLine===false};
+  drawRecipeForm()}
+/* het ingelezen recept in het formulier zetten, met een verslagje */
+function recInvullen(d,res){const {d:nd,how,tt,offline,url}=res;
+    const keep={id:d.id,photo:d.photo,map:d.map};Object.assign(d,nd,keep,{tags:d.tags.length?d.tags:nd.tags,img:nd._img||d.img||'',url:nd.url||d.url||'',name:nd.name||d.name||''});
+    const lines=k=>(d[k]||'').split('\n').filter(x=>x.trim()&&!/:$/.test(x.trim())).length;
+    d._mis=how==='nolink'?{tt,offline,url}:null;if(how==='nolink'){d._ok=false;d._msg=''}
+    else if(!d.name&&!d.ingT&&!d.stepsT){d._ok=false;d._msg='Ik vond geen recept in deze tekst. Staan de ingrediënten elk op een eigen regel?'}
+    else{const ni=lines('ingT'),ns=lines('stepsT'),nt=lines('toolsT'),L=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(x=>x&&!x.head),nk=L.filter(i=>i.pid).length,miss=[];
+      if(!d.name)miss.push('naam');if(!ni)miss.push('ingrediënten');if(!ns)miss.push('bereiding');if(!nd.time)miss.push('tijd');
+      d._ok=how!=='ttnorec'&&!d._trFail&&!miss.includes('ingrediënten')&&!miss.includes('bereiding');
+      d._msg=(d._trFail?'<b>Dit recept staat in '+esc(LANGN[d._lang]||'een andere taal')+'. Vertalen lukte nu niet</b> ('+(d._trFail==='quota'?'de gratis vertaaldienst zit vandaag aan zijn limiet':'geen verbinding met de vertaaldienst')+'). Probeer later opnieuw met de knop hieronder.<div class="actions"><button class="btn" id="rtrgo">Opnieuw vertalen</button></div>':'')+(how==='ttnorec'?'<b>Het onderschrift van dit filmpje bevat geen volledig recept.</b> Waarschijnlijk staan de ingrediënten enkel in het filmpje zelf of in de reacties. Ik heb bewaard wat ik vond. Vul de ingrediënten aan, of plak ze hierboven als je ze ergens als tekst vindt.<br><br>':'')+'<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):how==='tiktok'||how==='ttnorec'?' van TikTok'+(nd._who?' ('+esc(nd._who)+')':''):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d._lang&&!d._trFail&&'Vertaald uit '+(LANGN[d._lang]||'een andere taal'),d.img&&(nd._tt?'Foto uit het filmpje':'Foto van de website')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
+    if(d.img&&!d.photo){const iu=d.img;grabImg(iu,d.id).then(ok=>{if(ok&&recDraft===d){d.photo=true;d.img='';if(dlg.open&&$('#rn'))drawRecipeForm()}})}
+}
 function drawRecipeForm(){
   const d=recDraft;if(!d)return;const isNew=!S.recipes[d.id];
   sheet(isNew?'Nieuw recept':'Recept bewerken',
-   (isNew?'<div class="imp"><label class="f" for="rimp" style="margin-top:0">Inlezen uit een link of tekst</label><textarea id="rimp" rows="3" placeholder="Plak hier een link (website of TikTok) of de volledige tekst van een recept…"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:12px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
+   (isNew?'<div class="imp">'+(d._mis?misHTML(d._mis):'')+'<label class="f" for="rimp" style="margin-top:0">'+(d._mis?'Plak hier de tekst van het recept':'Inlezen uit een link of tekst')+'</label><textarea id="rimp" rows="'+(d._mis?5:3)+'" placeholder="'+(d._mis?'Ingrediënten en bereiding, gewoon alles samen…':'Plak hier een link (website of TikTok) of de volledige tekst van een recept…')+'"></textarea><button class="btn acc" id="rimpgo">'+I.spark+'Inlezen</button>'+(d._msg?'<div class="'+(d._ok?'okbox':'warn')+'" style="margin:12px 0 0">'+d._msg+'</div>':'')+'</div>':'')+
    (()=>{const lg=d._trFail?'nl':langOf([d.name,d.ingT,d.stepsT,d.tipsT].join('\n'));return lg!=='nl'?'<div class="warn trbar" style="margin:0 0 12px">Dit recept staat in '+esc(LANGN[lg]||'een andere taal')+'.<div class="actions" style="padding-bottom:0"><button class="btn acc" id="rtrgo">'+I.spark+'Vertaal naar het Nederlands</button></div></div>':''})()+
    '<div class="rphoto c-'+esc(d.cat)+'"'+(d.photo?' data-foto="'+esc(d.id)+'"':d.img?' data-img="'+esc(d.img)+'"':'')+'><label class="btn sm light">'+I.cam+(d.photo?'Andere foto':'Foto toevoegen')+'<input type="file" accept="image/*" id="rfile" hidden></label>'+(d.photo||d.img?'<button class="btn sm light" id="rfdel">Foto verwijderen</button>':'')+'</div>'+
    '<label class="f" for="rn">Naam</label><input type="text" id="rn" value="'+esc(d.name)+'" placeholder="bv. Pasta met spinazie en kip">'+
@@ -3634,24 +3737,15 @@ function drawRecipeForm(){
   $('#rfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await fotoPut(d.id,await shrinkPhoto(f));d.photo=true;drawRecipeForm()}catch(x){toast('Deze foto kon ik niet openen. Kies een andere, of maak een nieuwe.')}};
   if($('#rfdel'))$('#rfdel').onclick=()=>{if(d.photo){d.photo=false;d._delFoto=true}else d.img='';drawRecipeForm()};
   if($('#rtrgo'))$('#rtrgo').onclick=async()=>{const b=$('#rtrgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met vertalen…';
-    try{const lg=await toDutch(d);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.';toast(lg?'Vertaald. Kijk het na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.')}
+    try{const lg=await toDutch(d,20000);d._trFail='';d._ok=true;d._msg=lg?'<b>Vertaald uit '+esc(LANGN[lg]||'een andere taal')+'.</b> Kijk alles even na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.';toast(lg?'Vertaald. Kijk het na en tik op Recept opslaan.':'Dit recept staat al in het Nederlands.')}
     catch(e){toast(e&&e.message==='quota'?'De vertaaldienst zit vandaag aan zijn limiet. Probeer morgen opnieuw.':'Vertalen lukte niet. Is er internet?');freeBusy();return}
     drawRecipeForm()};
+  if($('#rimpweer'))$('#rimpweer').onclick=()=>blijfProberen(d);
   if($('#rimpgo'))$('#rimpgo').onclick=async()=>{const v=$('#rimp').value.trim();if(!v){toast('Plak eerst een link of tekst');return}
-    const b=$('#rimpgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje. Even geduld.':'Ik lees de website. Dit kan tot een halve minuut duren.')+'</p><div class="skelrec" aria-hidden="true"><i class="ph"></i><i class="tt"></i>'+[64,52,70,46].map(w=>'<i style="width:'+w+'%"></i>').join('')+'</div>');
-    let res;try{res=await importRecipe(v)}catch(e){if(recDraft!==d)return;freeBusy();toast('Inlezen lukte niet door een onverwachte fout. Probeer het opnieuw, of plak de tekst van het recept.');return}
-    if(recDraft!==d)return;const {d:nd,how,tt}=res;
-    const keep={id:d.id,photo:d.photo,map:d.map};Object.assign(d,nd,keep,{tags:d.tags.length?d.tags:nd.tags,img:nd._img||d.img||'',url:nd.url||d.url||'',name:nd.name||d.name||''});
-    const lines=k=>(d[k]||'').split('\n').filter(x=>x.trim()&&!/:$/.test(x.trim())).length;
-    if(how==='nolink'&&tt){d._ok=false;d._msg='Dit TikTok-filmpje kon ik niet openen. Misschien is het privé of verwijderd, of is er even geen verbinding. De link is bewaard. Kopieer het onderschrift in TikTok (houd je vinger op de tekst onder het filmpje en kies Kopiëren) en plak het hierboven.'}
-    else if(how==='nolink'){d._ok=false;d._msg='Deze website kon ik niet lezen. De link is bewaard. Kopieer de tekst van het recept op de website (houd je vinger op de tekst, kies Alles selecteren en dan Kopiëren) en plak die hierboven. Dan vul ik de rest in.'}
-    else if(!d.name&&!d.ingT&&!d.stepsT){d._ok=false;d._msg='Ik vond geen recept in deze tekst. Staan de ingrediënten elk op een eigen regel?'}
-    else{const ni=lines('ingT'),ns=lines('stepsT'),nt=lines('toolsT'),L=d.ingT.split('\n').map(l=>parseIng(l,d.map)).filter(x=>x&&!x.head),nk=L.filter(i=>i.pid).length,miss=[];
-      if(!d.name)miss.push('naam');if(!ni)miss.push('ingrediënten');if(!ns)miss.push('bereiding');if(!nd.time)miss.push('tijd');
-      d._ok=how!=='ttnorec'&&!d._trFail&&!miss.includes('ingrediënten')&&!miss.includes('bereiding');
-      d._msg=(d._trFail?'<b>Dit recept staat in '+esc(LANGN[d._lang]||'een andere taal')+'. Vertalen lukte nu niet</b> ('+(d._trFail==='quota'?'de gratis vertaaldienst zit vandaag aan zijn limiet':'geen verbinding met de vertaaldienst')+'). Probeer later opnieuw met de knop hieronder.<div class="actions"><button class="btn" id="rtrgo">Opnieuw vertalen</button></div>':'')+(how==='ttnorec'?'<b>Het onderschrift van dit filmpje bevat geen volledig recept.</b> Waarschijnlijk staan de ingrediënten enkel in het filmpje zelf of in de reacties. Ik heb bewaard wat ik vond. Vul de ingrediënten aan, of plak ze hierboven als je ze ergens als tekst vindt.<br><br>':'')+'<b>Ingelezen'+(how==='link'?' van '+esc(hostOf(d.url)):how==='tiktok'||how==='ttnorec'?' van TikTok'+(nd._who?' ('+esc(nd._who)+')':''):'')+'</b><ul class="impl">'+[d.name&&'Naam: '+esc(d.name),'Soort: '+esc(slotName(d.cat)),'Porties: '+esc(d.por),nd.time&&'Tijd: '+esc(d.time)+' min',ni&&ni+' ingrediënten'+(nk<ni?' ('+nk+' herkend, de rest koppel je hieronder)':', allemaal herkend'),nt&&nt+' benodigdheden',ns&&ns+(ns===1?' stap':' stappen'),lines('tipsT')&&lines('tipsT')+' tips',d._lang&&!d._trFail&&'Vertaald uit '+(LANGN[d._lang]||'een andere taal'),d.img&&(nd._tt?'Foto uit het filmpje':'Foto van de website')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(miss.length?'Niet gevonden: '+miss.join(', ')+'. Vul dat zelf aan.':'Kijk alles even na en tik op Recept opslaan.')}
-    if(d.img&&!d.photo){const iu=d.img;grabImg(iu,d.id).then(ok=>{if(ok&&recDraft===d){d.photo=true;d.img='';if(dlg.open&&$('#rn'))drawRecipeForm()}})}
-    drawRecipeForm()};
+    const b=$('#rimpgo');b.dataset.busy=b.innerHTML;b.disabled=true;b.textContent='Bezig met inlezen…';if(/^https?:\/\//.test(v)&&v.length<300)b.insertAdjacentHTML('afterend','<p class="note" style="margin:8px 0 0;text-align:center">'+(/tiktok\.com/i.test(v)?'Ik lees het TikTok-filmpje.':'Ik lees de website.')+' Dit duurt hooguit 6 seconden.</p><div class="skelrec" aria-hidden="true"><i class="ph"></i><i class="tt"></i>'+[64,52,70,46].map(w=>'<i style="width:'+w+'%"></i>').join('')+'</div>');
+    let res;try{res=await importRecipe(v,WACHT,()=>{const n=$('.imp p.note');if(recDraft===d&&n)n.textContent='Gelezen. Nu nog even vertalen, hooguit 6 seconden.'})}catch(e){if(recDraft!==d)return;freeBusy();toast('Inlezen lukte niet door een onverwachte fout. Probeer het opnieuw, of plak de tekst van het recept.');return}
+    if(recDraft!==d)return;recInvullen(d,res);if(!dlg.open||!$('#rimp'))return;
+    drawRecipeForm();if(d._mis)$('#rimp').focus({preventScroll:true})};
   $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
     if(q.rc){d.cat=q.rc;$('#rcs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));upd();return}
     if(q.rtg){const i=d.tags.indexOf(q.rtg);if(i>=0)d.tags.splice(i,1);else d.tags.push(q.rtg);b.classList.toggle('sel',i<0);return}
@@ -3834,11 +3928,11 @@ document.addEventListener('click',e=>{
   if(d.adjust){const g=goals();saveSet({kcal:g.kcal+ +d.adjust});toast('Dagdoel is nu '+n0(g.kcal+ +d.adjust)+' kcal');return}
   if(d.syncw){saveSet({w:+d.syncw});toast('Gewicht bijgewerkt. Kijk bij je doelen of je het advies wilt overnemen.','Doelen',openGoals);return}
   if(d.want!=null){st.want=st.want===d.want?null:d.want;render();return}
-  if(d.mood!=null){st.mood=d.mood;render();return}
+  if(d.mood!=null){st.mood=d.mood;if(!d.mood)st.want=null;render();return}
   if('fridgeopen' in d){openFridge();return}
   if('coachrep' in d){openCoachRep(14);return}
   if('maatje' in d){openMaatje(goals().maatje?null:'look');return}
-  if(d.pick){const f={swipe:openSwipe,slot:openSlot,finish:openFinish,week:()=>{wkMenu=null;openWeekMenu()}}[d.pick];if(f)f();return}
+  if(d.pick){const f={swipe:openSwipe,finish:openFinish,week:()=>{wkMenu=null;openWeekMenu()}}[d.pick];if(f)f();return}
   if(d.kliek){const y=addD(st.date,-1),i=dayItems(y).find(x=>x.id===d.kliek);if(i){addWithUndo(st.date,[copyIt(i,i.slot)],'Restje staat op je dag');buzzP(10)}return}
   if('haptic' in d){const on=goals().haptic===false;saveSet({haptic:on});if(on)buzzP(15);toast(on?'Zacht trillen staat aan':'Zacht trillen staat uit');return}
   if('chopen' in d){openChallenge();return}

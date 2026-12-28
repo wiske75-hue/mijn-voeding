@@ -279,3 +279,12 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **`updated_at` beslist enkel wie wint.** De databank weigert een oudere versie over een nieuwere, en de app haalt altijd eerst op en verstuurt daarna.
 - **SQL gewijzigd?** Pas `supabase.sql` en `SQL` samen aan, test op een echte Postgres (`PGTEST="-h … -U …" node --test tests/databank.test.mjs`), ook op een databank met de vorige code, en geef in `nlErr` een duidelijke melding als de oude code nog draait.
 - **Wat de databank weigert** (te groot) houdt de rest niet tegen en blijft in de rij.
+
+## Typen, gratis diensten, gescande producten en ideeën (v60)
+
+- **Tijdslimiet:** elke vraag aan een gratis dienst gaat via `haal(u, eind, …)`, met `eind = straks(WACHT)` (6 seconden). Eén `eind` voor alle pogingen samen, en de klok loopt tot de inhoud binnen is. Nooit een losse `fetch` achter een laadscherm.
+- **Lukt het niet:** meteen een uitweg op hetzelfde scherm. Barcode: productformulier met de code al ingevuld. Link: tekstveld, link bewaard. Zeg eerlijk wat er scheelt (geen internet, geen antwoord, niet gevonden). Langer proberen mag enkel op vraag, op de achtergrond, en overschrijft nooit wat iemand zelf invulde.
+- **Gescande producten:** `saveOff` bewaart meteen op het toestel, `vindCode` zoekt altijd eerst daar. Een product dat er al staat, wordt nooit overschreven door Open Food Facts. Scan je iets nieuws, dan vraagt `.offchk` één keer of het klopt.
+- **Typen:** `nlDelen` knipt de zin, `zoekNL` vindt het product, `parseNL` rekent. Gewone woorden staan in `NLW` (los van `SYN`, dat is voor recepten). Hoeveelheden voor beleg (`BELEG`) en melk of suiker in de koffie (`INKOFFIE`) gelden per boterham of tas. Nieuw woord? Zet er een zin bij in `tests/hulp.test.mjs`.
+- **Ideeën:** twee hoofdknoppen, niet meer. Iets dat je zelden doet, komt onderaan of in een ander scherm (`weekLink`).
+- **Namen** bovenaan een bestand moeten uniek zijn over alle bestanden heen: een functie in `app.js` met de naam van een functie in `store.js` neemt die over en dan opent de app niet meer.

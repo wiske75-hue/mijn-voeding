@@ -955,9 +955,45 @@ const CAT2=[
 ['pita','Pitabroodje',265,9,53,1.5,2.5,'1 pitabroodje',65,'granen','glut'],
 ['falafel','Falafel',250,8,24,13,6,'4 balletjes',90,'eiwit','ijzer'],
 ['vissticks','Vissticks',210,13,19,9,1.2,'4 vissticks',120,'eiwit','vis glut'],
-['worst','Verse worst',270,16,2,22,0,'1 worst',100,'eiwit','vlees']
+['worst','Verse worst',270,16,2,22,0,'1 worst',100,'eiwit','vlees'],
+/* gewone dagelijkse dingen, zodat typen in gewone woorden werkt (v60). Laatste veld: eenheid, enkelvoud|meervoud */
+['koffie','Koffie',1,0.1,0,0,0,'1 tas',150,'drank',''],
+['thee','Thee',1,0,0.2,0,0,'1 tas',200,'drank',''],
+['cappuc','Cappuccino',38,2.5,3.5,1.6,0,'1 tas',180,'drank','lact'],
+['cola','Cola',42,0,10.6,0,0,'1 glas',200,'drank',''],
+['colaz','Cola zero',0,0,0,0,0,'1 glas',200,'drank',''],
+['sinsap','Sinaasappelsap',43,0.7,9.5,0.1,0.2,'1 glas',200,'drank','vitc'],
+['appelsap','Appelsap',46,0.1,11,0.1,0.1,'1 glas',200,'drank',''],
+['chocom','Chocomelk',75,3.4,11,1.8,0.5,'1 glas',200,'drank','lact'],
+['witbrood','Witbrood',265,9,49,3,2.7,'1 snee',35,'granen','glut','snee|sneden'],
+['pistolet','Pistolet',275,9,55,1.8,3,'1 pistolet',60,'granen','glut','pistolet|pistolets'],
+['sandwich','Zachte sandwich',290,9,50,6,2.5,'1 sandwich',50,'granen','glut lact','sandwich|sandwiches'],
+['croissant','Croissant',410,8,45,21,3,'1 croissant',50,'granen','glut lact','croissant|croissants'],
+['beschuit','Beschuit',400,12,74,5,4,'1 beschuit',10,'granen','glut','beschuit|beschuiten'],
+['cornfl','Cornflakes',378,7,84,0.9,3,'1 portie',30,'granen','glut'],
+['muesli','Muesli',368,10,62,7,8,'1 portie',40,'granen','glut noot'],
+['bolo','Spaghetti bolognaise',135,7,17,4,1.5,'1 bord',400,'granen','glut vlees'],
+['lasagne','Lasagne',143,7.5,12,7,1,'1 portie',350,'granen','glut lact vlees'],
+['pannek','Pannenkoek',197,6,27,7,1,'1 pannenkoek',70,'granen','glut lact ei','pannenkoek|pannenkoeken'],
+['americain','Filet américain (préparé)',220,14,3,17,0.3,'1 portie',50,'eiwit','vlees ei'],
+['salami','Salami',420,21,1.5,37,0,'3 sneetjes',15,'eiwit','vlees'],
+['pate','Paté',320,13,4,28,0,'1 plakje',30,'eiwit','vlees'],
+['frika','Frikandel',247,12,7,19,1,'1 frikandel',70,'eiwit','vlees glut','frikandel|frikandellen'],
+['kroket','Kroket',248,8,22,14,1,'1 kroket',65,'eiwit','glut lact','kroket|kroketten'],
+['plattek','Platte kaas (halfvol)',75,8,4,3,0,'1 bakje',150,'zuivel','lact'],
+['smeerk','Smeerkaas',240,11,6,19,0,'1 portie',20,'zuivel','lact'],
+['chocop','Choco (chocoladepasta)',545,6,57,31,3,'1 eetlepel',20,'noten','noot lact'],
+['confit','Confituur',245,0.4,60,0.1,1,'1 eetlepel',20,'noten',''],
+['hagel','Hagelslag',450,6,66,18,5,'1 eetlepel',15,'noten',''],
+['notenmix','Gemengde noten',610,18,15,53,7,'1 handje',25,'noten','noot magn'],
+['melkch','Melkchocolade',540,7,57,31,2,'2 blokjes',20,'snack','lact'],
+['chips','Chips',535,6,52,33,4,'1 handje',25,'snack',''],
+['wafel','Suikerwafel',455,6,55,23,1.5,'1 wafel',55,'snack','glut lact ei','wafel|wafels'],
+['ijsje','Roomijs',209,3.5,24,11,0.5,'1 bolletje',50,'snack','lact','bolletje|bolletjes'],
+['peperk','Peperkoek',313,3.5,70,1.5,3,'1 snee',25,'snack','glut','snee|sneden'],
+['soep','Groentesoep',36,1.2,5,1,1.2,'1 kom',250,'groente','']
 ];
-CAT2.forEach(([id,name,kcal,p,c,f,vz,n,g,cat,tags])=>CAT.push({id,name,brand:'',kcal,p,c,f,vz,por:[{n,g}],code:'',side:cat==='saus',cat,un:null,uw:0,st:1,tags:tags?tags.split(' '):[],isCat:true}));
+CAT2.forEach(([id,name,kcal,p,c,f,vz,n,g,cat,tags,un])=>CAT.push({id,name,brand:'',kcal,p,c,f,vz,por:[{n,g}],code:'',side:cat==='saus',cat,un:un?un.split('|'):null,uw:un?g:0,st:1,tags:tags?tags.split(' '):[],isCat:true}));
 /* kenmerken die in de oude lijst ontbraken: nodig om allergieën uit de quiz te respecteren */
 Object.entries({lact:'geitenk burrata mozzvol mascarp cremefr kookroom slagroom gruyere bladerdeeg',glut:'pastawit bulgur gnocchi stokbrood bladerdeeg pizzadeeg paneermeel bier speculoos',noot:'pistache walnoot cashew pindas hazelnoot'}).forEach(([t,ids])=>ids.split(' ').forEach(id=>{const p=CAT.find(x=>x.id===id);if(p&&!p.tags.includes(t))p.tags.push(t)}));
 /* smaakmakers schalen niet mee: een lepel saus blijft een lepel saus */
