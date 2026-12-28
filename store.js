@@ -176,7 +176,10 @@ function sleutelFout(k){k=String(k||'').trim();if(/^sb_secret_/i.test(k))return 
   if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k))try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'?'':'geheim'}catch(e){}return 'vorm'}
 const projectURL=u=>{try{const x=new URL(String(u).trim());return x.protocol==='https:'&&!x.username&&!x.password?x.origin:''}catch(e){return ''}};
 const LEIG='mijnvoeding:eigenaar';   // van welk account zijn de gegevens op dit toestel
-const SQL=`-- Mijn voeding: opslag voor synchronisatie. Je mag deze code gerust opnieuw uitvoeren; je gegevens blijven staan.
+const SQL=`-- Mijn voeding: opslag voor synchronisatie.
+-- Plak alles in Supabase bij SQL Editor en klik op Run. Opnieuw uitvoeren mag altijd: je gegevens blijven staan.
+
+-- 1. De tabel: elk onderdeel van de app is één rij van één gebruiker.
 create table if not exists public.docs (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   kind text not null,
@@ -186,9 +189,30 @@ create table if not exists public.docs (
   updated_at timestamptz not null default now(),
   primary key (user_id, kind, id)
 );
-create index if not exists docs_user_updated on public.docs (user_id, updated_at);
 
--- Slot op de tabel: zonder regel hieronder kan niemand iets lezen of wijzigen.
+-- 2. Volgnummer van de server. Zo mist een toestel nooit iets, ook niet als een ander toestel lang offline was.
+create sequence if not exists public.docs_seq as bigint;
+alter table public.docs add column if not exists seq bigint not null default nextval('public.docs_seq');
+alter table public.docs alter column seq drop default;
+create unique index if not exists docs_user_seq on public.docs (user_id, seq);
+drop index if exists public.docs_user_updated;
+
+-- 3. De nieuwste wijziging wint: een oudere versie overschrijft nooit een nieuwere.
+create or replace function public.docs_bewaak() returns trigger language plpgsql set search_path = '' as $$
+begin
+  -- Eén toestel tegelijk per gebruiker, zodat volgnummers altijd in de juiste volgorde zichtbaar worden.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.user_id::text, 0));
+  if tg_op = 'UPDATE' and new.updated_at < old.updated_at then
+    return null;
+  end if;
+  new.seq := pg_catalog.nextval('public.docs_seq');
+  return new;
+end $$;
+revoke all on function public.docs_bewaak() from public, anon, authenticated;
+drop trigger if exists docs_bewaak on public.docs;
+create trigger docs_bewaak before insert or update on public.docs for each row execute function public.docs_bewaak();
+
+-- 4. Slot op de tabel (Row Level Security): zonder regel hieronder kan niemand iets lezen of wijzigen.
 alter table public.docs enable row level security;
 alter table public.docs force row level security;
 
@@ -199,23 +223,33 @@ do $$ declare r record; begin
   end loop;
 end $$;
 
--- Wie niet ingelogd is, mag niets. Wie ingelogd is, enkel lezen, toevoegen, wijzigen en verwijderen.
+-- Wie niet ingelogd is, mag niets. Wie ingelogd is: lezen, toevoegen en wijzigen. Echt verwijderen doet de app nooit.
 revoke all on public.docs from public, anon, authenticated;
-grant select, insert, update, delete on public.docs to authenticated;
+revoke all on sequence public.docs_seq from public, anon, authenticated;
+grant select, insert, update on public.docs to authenticated;
+grant usage on sequence public.docs_seq to authenticated;
 
 -- Je ziet en wijzigt enkel je eigen rijen.
 create policy "eigen data lezen" on public.docs for select to authenticated using ((select auth.uid()) = user_id);
 create policy "eigen data toevoegen" on public.docs for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "eigen data wijzigen" on public.docs for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-create policy "eigen data verwijderen" on public.docs for delete to authenticated using ((select auth.uid()) = user_id);
 
--- Enkel wat de app kent, en niets dat onredelijk groot is.
+-- 5. Enkel wat de app kent, en niets dat onredelijk groot is.
 alter table public.docs drop constraint if exists docs_geldig;
 alter table public.docs add constraint docs_geldig check (
   kind in ('days','products','meals','fridge','settings','shop','body','reviews','cycle','recipes')
   and length(id) between 1 and 200
   and (data is null or (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 1000000))
-) not valid;`;
+) not valid;
+
+-- 6. Controle: hieronder verschijnt of alles goed staat.
+select case when c.relrowsecurity and c.relforcerowsecurity
+    and (select count(*) from pg_policies where schemaname = 'public' and tablename = 'docs') = 3
+    and not has_table_privilege('anon', 'public.docs', 'select, insert, update, delete')
+    and exists (select 1 from pg_trigger where tgrelid = c.oid and tgname = 'docs_bewaak' and tgenabled <> 'D')
+  then 'Klaar. Alles staat goed en je gegevens zijn afgeschermd.'
+  else 'Er ging iets mis. Voer de code nog eens helemaal uit.' end as resultaat
+from pg_class c where c.oid = 'public.docs'::regclass;`;
 
 /* wat de app zelf invulde (voorbeeldrecepten, weekinstelling) telt als oud: alles wat online staat, gaat voor */
 function automatischIsOud(){
@@ -232,13 +266,13 @@ const Sync={
   wie(){return this.user&&this.cfg?this.cfg.url+'|'+this.user.id:''},
   kijkEigenaar(){let e=null;try{e=localStorage.getItem(LEIG)}catch(x){}const w=this.wie();this.ander=!!(w&&e&&e!==w);if(w&&!e)this.neemEigenaar();return !this.ander},
   neemEigenaar(){try{localStorage.setItem(LEIG,this.wie())}catch(x){}this.ander=false},
-  async meenemen(){this.neemEigenaar();this.cfg.pulled=null;this.save();this.allesInRij();await this.now()},
+  async meenemen(){this.neemEigenaar();this.cfg.seq=null;delete this.cfg.pulled;this.save();this.allesInRij();await this.now()},
   allesInRij(){queue=[];qIdx=new Set();KINDS.forEach(k=>{Object.keys(S[k]).concat(Object.keys(T[k])).forEach(id=>qAdd(k,id))});wachtrijVuil=true},
   async init(){
     this.load();if(!this.cfg||!this.cfg.url||!this.cfg.key)return;
     if(sleutelFout(this.cfg.key)==='geheim'){this.forget();toast('Je koppeling gebruikte een geheime sleutel. Die heb ik van dit toestel gewist. Koppel opnieuw met de publieke sleutel en maak in Supabase een nieuwe geheime sleutel.');return}
     if(!projectURL(this.cfg.url)){this.err='De Project URL klopt niet';setStatus();return}
-    try{const L=await this.lib();this.sb=L.createClient(this.cfg.url,this.cfg.key,{auth:{persistSession:true,storageKey:'mijnvoeding:auth',detectSessionInUrl:false}});
+    try{const L=await this.lib();this.sb=L.createClient(this.cfg.url,this.cfg.key,{auth:{persistSession:true,storageKey:'mijnvoeding:auth',detectSessionInUrl:false},global:{fetch:(u,o={})=>fetch(u,o.signal||!AbortSignal.timeout?o:{...o,signal:AbortSignal.timeout(45000)})}});
       /* een link kan je nooit in het account van iemand anders inloggen; tokens in het adres worden gewist */
       if(/access_token=|refresh_token=|[?&]code=/.test(location.hash+location.search))history.replaceState(null,'',location.pathname);
       const {data}=await this.sb.auth.getSession();this.user=data.session?data.session.user:null;
@@ -253,38 +287,46 @@ const Sync={
     if(!navigator.onLine){this.err='Offline: wordt later gesynchroniseerd';setStatus();return}
     this.busy=true;setStatus();
     try{
-      /* eerste keer met dit account: eerst ophalen, zodat een nieuw toestel nooit iets over je gegevens online heen schrijft */
-      let max;if(!this.cfg.pulled){automatischIsOud();max=await this.haal(uid);await this.stuur(uid)}else{await this.stuur(uid);max=await this.haal(uid)}
-      await allesBewaard();this.cfg.pulled=max;this.save();this.err='';this.last=new Date();
+      /* altijd eerst ophalen, dan pas versturen: zo schrijft een toestel nooit iets ouds over iets nieuws heen.
+         cfg.seq = tot waar we de volgnummers van de server al hebben. pulled = van voor v59, dan halen we één keer alles op. */
+      if(!this.cfg.seq&&!this.cfg.pulled)automatischIsOud();
+      const max=await this.haal(uid),mis=await this.stuur(uid);
+      await allesBewaard();this.cfg.seq=max;delete this.cfg.pulled;this.save();this.last=new Date();
+      this.err=mis?(mis===1?'1 onderdeel is':mis+' onderdelen zijn')+' te groot om te synchroniseren; de rest is gelijk':'';
     }catch(e){this.err='Synchroniseren mislukt: '+nlErr(e)}
     this.busy=false;setStatus();
+    if(queue.length&&!this.err)this.soon();   // wat tijdens het versturen wijzigde
   },
   async stuur(uid){
-    // 1. eigen wijzigingen versturen
-    const seen=new Set(),rows=[],verstuurd=new Map();
-    for(const [k,id] of queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);
+    // eigen wijzigingen versturen; geeft terug hoeveel onderdelen de databank weigerde
+    const seen=new Set(),rows=[],verstuurd=new Map();let mis=0;
+    for(const [k,id] of queue){const key=qKey(k,id);if(seen.has(key))continue;seen.add(key);
       const deleted=!(id in S[k]);const t=deleted?(T[k][id]||Date.now()):(M[k][id]||Date.now());
-      verstuurd.set(key,tijdVan(k,id));rows.push({user_id:uid,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString()})}
-    for(let i=0;i<rows.length;i+=400){const {error}=await this.sb.from('docs').upsert(rows.slice(i,i+400),{onConflict:'user_id,kind,id'});if(error)throw error}
+      rows.push({user_id:uid,kind:k,id,data:deleted?null:S[k][id],deleted,updated_at:new Date(t).toISOString(),tijd:tijdVan(k,id)})}
+    const weg=L=>this.sb.from('docs').upsert(L.map(({tijd,...r})=>r),{onConflict:'user_id,kind,id'}),klaar=r=>verstuurd.set(qKey(r.kind,r.id),r.tijd);
+    for(let i=0;i<rows.length;i+=400){const L=rows.slice(i,i+400),{error}=await weg(L);if(!error){L.forEach(klaar);continue}
+      if(error.code!=='23514')throw error;
+      /* één onderdeel dat de databank weigert (te groot), mag de rest niet tegenhouden */
+      for(const r of L){const {error:e}=await weg([r]);if(!e)klaar(r);else if(e.code==='23514')mis++;else throw e}}
     /* wat intussen opnieuw gewijzigd is, blijft in de rij */
-    queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;},
+    queue=queue.filter(([k,id])=>verstuurd.get(qKey(k,id))!==tijdVan(k,id));qReindex();wachtrijVuil=true;return mis},
   async haal(uid){
-    // 2. wijzigingen van andere toestellen ophalen
-    const since=this.cfg.pulled||'1970-01-01T00:00:00Z';let from=0,max=since,changed=false;
+    // wijzigingen van andere toestellen ophalen
+    let max=this.cfg.seq||0,changed=false;
     for(;;){
-      const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at').eq('user_id',uid).gt('updated_at',since).order('updated_at').range(from,from+999);
+      const {data,error}=await this.sb.from('docs').select('kind,id,data,deleted,updated_at,seq').eq('user_id',uid).gt('seq',max).order('seq').limit(1000);
       if(error)throw error;
       if(!this.user||this.user.id!==uid)throw new Error('session missing');
+      if(!data.length)break;
       for(const r of data){if(!KINDS.includes(r.kind)||!okId(r.kind,r.id))continue;const rt=Date.parse(r.updated_at);if(!Number.isFinite(rt))continue;
-        const nw=r.deleted?null:schoon(r.kind,r.id,r.data);if(!r.deleted&&!nw){if(r.updated_at>max)max=r.updated_at;continue}const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
-        if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=nw;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}
-        if(r.updated_at>max)max=r.updated_at}
-      if(data.length<1000)break;from+=1000}
+        const nw=r.deleted?null:schoon(r.kind,r.id,r.data);if(!r.deleted&&!nw)continue;const lt=Math.max(M[r.kind][r.id]||0,T[r.kind][r.id]||0);
+        if(rt>lt){if(r.deleted){delete S[r.kind][r.id];delete M[r.kind][r.id];T[r.kind][r.id]=rt}else{S[r.kind][r.id]=nw;M[r.kind][r.id]=rt;delete T[r.kind][r.id]}markeer(r.kind,r.id);changed=true}}
+      const n=+data[data.length-1].seq;if(!(n>max))throw new Error('docs.seq');max=n}
     if(changed)onChange();return max},
   async signIn(email,pw){const {error}=await this.sb.auth.signInWithPassword({email,password:pw});if(error)throw error},
   async signUp(email,pw){const {data,error}=await this.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;return data},
   async signOut(){try{await this.sb.auth.signOut({scope:'local'})}catch(e){}this.user=null;this.ander=false;setStatus()},
-  async connect(url,key){this.cfg={url:projectURL(url),key:key.trim(),pulled:null};this.save();
+  async connect(url,key){this.cfg={url:projectURL(url),key:key.trim(),seq:null};this.save();
     /* alles wat al op dit toestel staat, gaat mee bij de eerste synchronisatie */
     this.allesInRij();await saveNow().catch(()=>{});this.sb=null;this.user=null;await this.init()},
   forget(){try{localStorage.removeItem('mijnvoeding:auth')}catch(e){}this.ander=false;this.cfg=null;queue=[];qIdx=new Set();wachtrijVuil=true;saveNow().catch(()=>{});try{localStorage.removeItem(LC)}catch(e){}this.sb=null;this.user=null;setStatus()}
@@ -301,7 +343,7 @@ setInterval(()=>{if(document.visibilityState==='visible')Sync.now()},60000);
 
 /* Foutmeldingen van Supabase en het netwerk in gewoon Nederlands */
 function nlErr(e){const m=String(e&&(e.message||e.error_description||e.msg)||e||'');
-  const L=[[/invalid login credentials/i,'het e-mailadres of wachtwoord klopt niet'],[/email not confirmed/i,'bevestig eerst je e-mailadres via de mail die je kreeg'],
+  const L=[[/docs.*seq|column \S*seq\S* does not exist/i,'je databank gebruikt nog de vorige code; kopieer de SQL-code hieronder en voer ze opnieuw uit (stap 2)'],[/invalid login credentials/i,'het e-mailadres of wachtwoord klopt niet'],[/email not confirmed/i,'bevestig eerst je e-mailadres via de mail die je kreeg'],
    [/already registered|already been registered|user already exists/i,'er bestaat al een account met dit e-mailadres; kies Inloggen'],[/password should be at least|weak password/i,'kies een langer wachtwoord (minstens 8 tekens)'],
    [/invalid format|invalid email|unable to validate email/i,'dat e-mailadres is niet geldig'],[/rate limit|too many|for security purposes/i,'even te veel pogingen; wacht een minuut en probeer opnieuw'],
    [/jwt expired|refresh token|session.*(expired|missing)/i,'je sessie is verlopen; log opnieuw in'],[/invalid api key|no api key|apikey/i,'de sleutel klopt niet; kijk de publieke sleutel (anon) na'],

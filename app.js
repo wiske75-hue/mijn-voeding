@@ -1837,7 +1837,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=58;
+const APPV=59;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -1861,23 +1861,33 @@ function viewMore(){
      '<label class="mlb filebtn"><span class="ico">'+I.up+'</span><span class="tx">Back-up terugzetten<small>Eerst zie je wat erin zit</small></span><input type="file" id="bkup" accept="application/json,.json"></label>'+
      (Voor.er?'<button id="bkundo"><span class="ico">'+I.rep+'</span><span class="tx">Toestand van vóór het terugzetten<small>Zet terug wat er stond voor je laatste import</small></span></button>':'')+'</div></div>'+
      '<div class="card"><h3 style="margin:0 0 8px">Synchroniseren tussen telefoon en computer</h3>'+
-     (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien (stappen in de handleiding).</p><label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div>'
+     (!c?'<p style="margin:0 0 8px">Nu staat alles alleen op dit toestel. Koppel een gratis Supabase-project om overal dezelfde gegevens te zien. Gebruik je de app maar op één toestel? Dan heb je dit niet nodig.</p>'+syncUitleg()+'<label class="f" for="sburl">Project URL</label><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url" autocomplete="off"><label class="f" for="sbkey">Publieke sleutel (anon / publishable key)</label><input type="text" id="sbkey" autocomplete="off"><div class="actions"><button class="btn pri" id="sbconnect">Koppelen</button></div>'
      :!Sync.user?'<p style="margin:0 0 8px">Gekoppeld aan <b>'+esc(c.url.replace('https://',''))+'</b>. Log in met hetzelfde e-mailadres en wachtwoord op al je toestellen.</p><label class="f" for="sbem">E-mailadres</label><input type="email" id="sbem" autocomplete="email"><label class="f" for="sbpw">Wachtwoord</label><input type="password" id="sbpw" autocomplete="current-password"><div class="actions"><button class="btn pri" id="sbin">Inloggen</button><button class="btn" id="sbup">Account aanmaken</button><button class="btn" id="sbforget">Ontkoppelen</button></div><p class="note" id="sbmsg"></p>'
      :Sync.ander?'<p style="margin:0 0 8px">Je bent ingelogd als <b>'+esc(Sync.user.email||'')+'</b>, maar op dit toestel staan gegevens van een ander account. Ik meng niets zonder dat jij het zegt.</p><div class="mlist"><button id="sbwis"><span class="tx">Dit toestel leegmaken en mijn gegevens ophalen<small>Wat hier staat, verdwijnt van dit toestel</small></span></button><button id="sbmee"><span class="tx">Dit zijn ook mijn gegevens: meenemen<small>Alles van dit toestel gaat naar dit account</small></span></button><button id="sbout"><span class="tx">Uitloggen<small>Er verandert niets</small></span></button></div>'
      :'<p style="margin:0">Ingelogd als <b>'+esc(Sync.user.email||'')+'</b>. '+(Sync.err?esc(Sync.err):Sync.last?'Laatst gesynchroniseerd om '+Sync.last.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.':'')+'</p><div class="actions"><button class="btn pri" id="sbnow">Nu synchroniseren</button><button class="btn" id="sbout">Uitloggen</button><button class="btn danger" id="sbuitwis">Uitloggen en toestel leegmaken</button></div><p class="note" style="margin:8px 0 0">Na gewoon uitloggen blijven je gegevens op dit toestel staan. Gebruik je een toestel samen met iemand, kies dan leegmaken.</p>')+
-     '<details><summary class="linkb" style="list-style:none;cursor:pointer">Code voor de SQL Editor van Supabase</summary><div class="actions" style="padding-top:4px"><button class="btn" id="copysql">Kopieer code</button></div><pre class="sql">'+esc(SQL)+'</pre></details>'+
+     (c?sqlBlok('Code voor de databank','Vraagt de app om de code opnieuw uit te voeren? Kopieer ze hier. Je gegevens blijven staan.'):'')+
      '</div>'+
      '<div class="card"><h3 style="margin:0 0 8px">Installeren als app</h3><p style="margin:0">iPhone: open in Safari, tik op Delen en kies "Zet op beginscherm". Android: tik in Chrome op ⋮ en kies "App installeren".</p></div>'+
      '<p class="note" style="margin-top:16px">Productgegevens van scans komen van Open Food Facts (openfoodfacts.org, België), een open database van vrijwilligers. Controleer de waarden met de verpakking.</p>';
   }
   return '<main class="wrap"><h2 class="sec" style="margin-top:4px">Meer</h2><div class="seg">'+[['instellingen','Instellingen'],['maaltijden','Mijn maaltijden'],['producten','Producten']].map(([v,n])=>'<button data-mseg="'+v+'" class="'+(seg===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+body+'<p class="note" style="text-align:center;margin:16px 0 0">Versie '+APPV+'</p></main>';
 }
+/* de databankcode, met kopieerknop */
+const sqlBlok=(titel,uitleg)=>'<details class="sqlb"><summary class="linkb">'+titel+'</summary>'+(uitleg?'<p class="note">'+uitleg+'</p>':'')+'<div class="actions"><button class="btn" data-copysql>Kopieer de code</button></div><pre class="sql" tabindex="0" aria-label="SQL-code">'+esc(SQL)+'</pre></details>';
+function syncUitleg(){return '<details class="sqlb"><summary class="linkb">Stap voor stap: zo zet je het klaar</summary><ol class="syncst">'+
+  ['Maak een gratis account op <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">supabase.com</a> en kies <b>New project</b>. Neem als regio iets in Europa.',
+   'Open links <b>SQL Editor</b>, plak de code hieronder en klik op <b>Run</b>. Onderaan hoort te staan: <i>Klaar. Alles staat goed</i>.'+sqlBlok('Toon de code'),
+   'Ga naar <b>Authentication → URL Configuration</b> en zet dit adres bij <b>Site URL</b>:<code>'+esc(location.origin+location.pathname)+'</code>',
+   'Klik bovenaan op <b>Connect</b>, of ga naar <b>Settings → API Keys</b>. Kopieer de <b>Project URL</b> en de <b>publishable key</b> (of anon). Neem nooit de secret key.',
+   'Plak ze hieronder, tik op <b>Koppelen</b> en maak een account. Bevestig de mail die je krijgt.',
+   'Zet daarna in Supabase bij <b>Authentication → Sign In / Providers</b> de schakelaar <b>Allow new users to sign up</b> uit. Zo kan niemand anders een account maken.',
+   'Doe stap 5 ook op je andere toestel, maar kies daar <b>Inloggen</b>.'].map(x=>'<li>'+x+'</li>').join('')+'</ol></details>'}
 function bindMore(){
   const pq=$('#pq');if(pq)pq.addEventListener('input',e=>{st.pq=e.target.value;const pos=e.target.selectionStart;render();const n=$('#pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}});
   const b=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   b('#sbconnect',async()=>{const u=$('#sburl').value,k=$('#sbkey').value;if(!projectURL(u)){toast('De Project URL klopt niet. Ze begint met https://');return}
     const sf=sleutelFout(k);if(sf){if(sf==='geheim')$('#sbkey').value='';toast(sf==='geheim'?'Dit is een geheime sleutel. Die mag nooit in een app. Neem de publieke sleutel (anon of publishable).':'Deze sleutel klopt niet. Kopieer de publieke sleutel (anon of publishable) helemaal.');return}await Sync.connect(u,k);render()});
-  b('#copysql',async()=>{try{await navigator.clipboard.writeText(SQL);toast('Code gekopieerd')}catch(e){toast('Kopiëren lukte niet: selecteer de code zelf')}});
+  document.querySelectorAll('[data-copysql]').forEach(el=>el.onclick=async()=>{try{await navigator.clipboard.writeText(SQL);toast('Code gekopieerd')}catch(e){toast('Kopiëren lukte niet: selecteer de code zelf')}});
   const msg=t=>{const m=$('#sbmsg');if(m){m.textContent=t;m.classList.toggle('laadt',t.endsWith('…'))}};
   const mailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#sbem').value.trim());
   b('#sbin',async()=>{try{msg('Inloggen…');if(!mailOk()||!$('#sbpw').value){msg('Vul je e-mailadres en wachtwoord in.');return}await Sync.signIn($('#sbem').value.trim(),$('#sbpw').value);render()}catch(e){msg('Inloggen lukte niet: '+nlErr(e)+'.')}});
@@ -1901,7 +1911,7 @@ async function wisToestel(metKoppeling){
   if(opslag==='idb')await dbTx(['docs','meta'],'readwrite',t=>{t.objectStore('docs').clear();t.objectStore('meta').clear()});
   await fotoTx('readwrite',s=>s.clear()).catch(()=>{});
   const cfg=metKoppeling?null:Sync.cfg;Object.keys(localStorage).filter(k=>k.startsWith('mijnvoeding:')&&(metKoppeling||k!=='mijnvoeding:auth')).forEach(k=>localStorage.removeItem(k));
-  localStorage.setItem(LM,String(Date.now()));if(cfg)localStorage.setItem(LC,JSON.stringify({...cfg,pulled:null}));
+  localStorage.setItem(LM,String(Date.now()));if(cfg)localStorage.setItem(LC,JSON.stringify({...cfg,seq:null,pulled:null}));
   if(kanaal)kanaal.postMessage('gewist');location.reload();
 }
 

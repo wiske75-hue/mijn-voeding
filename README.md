@@ -76,14 +76,16 @@ De eerste keer dat je scant, vraagt de app of hij de camera mag gebruiken: kies 
 ## 3. Telefoon en computer gelijk houden (optioneel, gratis)
 
 1. Maak een gratis account aan op [supabase.com](https://supabase.com) en klik op **New project**. Kies een naam en een wachtwoord, en als regio iets in Europa.
-2. Open in je project **SQL Editor**. Plak de code uit `supabase.sql` (die staat ook in de app, onder Meer → Synchroniseren en back-up) en klik op **Run**.
-3. Ga naar **Project Settings → API** (of **Connect**). Kopieer de **Project URL** en de publieke sleutel (**anon** of **publishable**). Gebruik nooit de *service_role*- of *secret*-sleutel.
+2. Open in je project **SQL Editor**. Plak de code uit `supabase.sql` (die staat ook in de app, onder Instellingen → Synchroniseren) en klik op **Run**.
+3. Klik bovenaan op **Connect**, of ga naar **Settings → API Keys**. Kopieer de **Project URL** en de publieke sleutel (**publishable** of **anon**). Gebruik nooit de *service_role*- of *secret*-sleutel.
 4. Ga naar **Authentication → URL Configuration** en zet je app-adres uit stap 1 bij **Site URL**.
-5. Open in de app **Meer → Synchroniseren en back-up**. Plak de URL en de sleutel, tik op **Koppelen**, en daarna op **Account aanmaken**. Bevestig je e-mailadres via de mail die je krijgt.
+5. Open in de app **Instellingen → Synchroniseren**. Plak de URL en de sleutel, tik op **Koppelen**, en daarna op **Account aanmaken**. Bevestig je e-mailadres via de mail die je krijgt.
 6. Doe op je andere toestel hetzelfde, maar tik daar op **Inloggen** met hetzelfde e-mailadres en wachtwoord.
 7. **Belangrijk:** heb je je account, ga dan in Supabase naar **Authentication → Sign In / Providers** en zet **Allow new users to sign up** uit. Dan kan niemand anders nog een account maken in jouw project.
 
-Had je dit al ingesteld voor versie 43? Voer de code uit stap 2 dan één keer opnieuw uit. Je gegevens blijven staan; enkel het slot op de tabel wordt strenger.
+Had je dit al ingesteld voor versie 59? Voer de code uit stap 2 dan één keer opnieuw uit. Je gegevens blijven staan. Tot dan synchroniseert de app niet en vraagt ze erom.
+
+Goed om te weten: pas je dezelfde dag op twee toestellen aan terwijl ze offline zijn, dan blijft de laatst gewijzigde versie van die dag over. Foto's van recepten synchroniseren niet mee; die zitten wel in je back-up.
 
 ### Veiligheid
 

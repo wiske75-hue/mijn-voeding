@@ -272,3 +272,10 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Aanzetten** gaat altijd via `mtAan`: die zorgt dat er maar één hoed, bril of uitzicht tegelijk is (`MTGRP`) en geeft een nieuw object terug.
 - **Kamer** (muur, behang, vloer, gordijn), kapsels en kleuren blijven gratis.
 - **Geen stempels of dagkaartjes.** Terugkijken gebeurt in de kalender: vlam = calorieën, halter = eiwit, druppel = water. Vorm en vaste plaats dragen de betekenis, niet enkel de kleur; het label leest het voor.
+
+## Synchroniseren (v59)
+
+- **Volgnummer van de server** (`docs.seq`, trigger `docs_bewaak`) bepaalt wat een toestel nog moet ophalen. Nooit `updated_at` gebruiken als grens: dat is de klok van een toestel, en een wijziging die lang offline stond zou dan gemist worden.
+- **`updated_at` beslist enkel wie wint.** De databank weigert een oudere versie over een nieuwere, en de app haalt altijd eerst op en verstuurt daarna.
+- **SQL gewijzigd?** Pas `supabase.sql` en `SQL` samen aan, test op een echte Postgres (`PGTEST="-h … -U …" node --test tests/databank.test.mjs`), ook op een databank met de vorige code, en geef in `nlErr` een duidelijke melding als de oude code nog draait.
+- **Wat de databank weigert** (te groot) houdt de rest niet tegen en blijft in de rij.

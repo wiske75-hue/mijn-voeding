@@ -1562,3 +1562,10 @@ p.trx{padding:12px 16px}
 .mtdoel .th{flex:none;width:44px;height:36px;border-radius:8px;background:light-dark(#eaefe9,#2c302a);display:grid;place-items:center;overflow:hidden}.mtdoel .th svg{width:90%;height:90%}
 .mtdoel .tx{flex:1;min-width:0}.mtdoel b{display:block;font-size:var(--t-s)}.mtdoel em{font-style:normal;font-weight:700;font-size:var(--t-s);font-variant-numeric:tabular-nums}
 .mtbar{display:block;height:6px;margin-top:4px;border-radius:4px;background:var(--soft);overflow:hidden}.mtbar i{display:block;height:100%;border-radius:4px;background:var(--vz)}
+
+/* ---------- Synchroniseren: stappen en databankcode (v59) ---------- */
+.sqlb>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}.sqlb>summary::-webkit-details-marker{display:none}
+.sqlb .sql{max-height:260px;overflow:auto}.sqlb .actions{margin:4px 0 8px}
+.syncst{margin:0 0 16px;padding-left:24px;font-size:var(--t-m);line-height:1.5}.syncst>li{margin-bottom:12px}.syncst>li::marker{font-weight:700}
+.syncst code{display:block;margin-top:4px;padding:8px 12px;border-radius:8px;background:var(--soft);font-size:var(--t-s);overflow-wrap:anywhere;user-select:all}
+.syncst a{color:var(--acct);font-weight:700}
