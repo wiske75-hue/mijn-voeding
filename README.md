@@ -51,7 +51,7 @@ Een eenvoudige voedings- en calorieëntracker als web-app. Je zet hem op het beg
 - Speels: je maatje springt op als je iets invult en krijgt sterretjes bij je eiwitdoel. Mijlpalen (7 en 30 dagen ingevuld, 10 keer eiwit, 25 keer water, 5 recepten geproefd) geven een uniek spulletje en een kleine viering. Seizoensspulletjes zoals een kerstmuts of strohoed.
 - Weekuitdaging: kies elke week één uit drie (bv. drie keer vis). Gelukt = 25 zaadjes, niet gelukt = niets aan de hand.
 - Waterplantje dat groeit met elk glas, bloembak op Voortgang, kalender met symbolen voor gehaalde doelen, proefboekje bij Recepten.
-- Ideeën voor nu heeft twee hoofdknoppen: Maak mijn dag af (precies passende combinatie) en Inspireer me (swipe door ideeën, de app onthoudt wat je lekker vindt). Weekmenu vullen staat onderaan en bij Week.
+- Wat eten we?: swipe door ideeën die passen bij wat je nog over hebt (de app onthoudt wat je lekker vindt), Verras me met drie rollen, Maak mijn dag af (precies passende combinatie) en een weekmenu met dobbelsteen (ook te openen bij Week).
 - Typ alles in één keer, bv. "2 boterhammen met jonge kaas, 1 appel en een koffie met melk": de app maakt er losse items van.
 - Gescande producten blijven op het toestel, met je eigen verbeteringen, en werken daarna zonder internet. Antwoordt een gratis dienst niet binnen 6 seconden, dan kan je meteen zelf verder.
 - Filters Alles in huis, Klaar in 15 min en Kliekjes van gisteren. Elk idee toont hoe het je dag aanvult.

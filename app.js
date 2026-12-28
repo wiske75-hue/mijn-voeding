@@ -1822,8 +1822,6 @@ function dagTip(anders){
   return x;
 }
 const tipHTML=()=>{const x=dagTip();return '<section class="card dtip"><h3>Tip van vandaag</h3><p>'+esc(x[2])+'</p>'+whyHTML(x[3])+'<button class="linkb" data-tipnieuw>Andere tip</button></section>'};
-/* een weekmenu maak je één keer per week: onderaan Ideeën en bij Week */
-const weekLink='<div class="wklink"><button class="linkb" data-pick="week">Weekmenu vullen</button></div>';
 function viewIdeas(){
   const k=st.date,rem=remaining(k),ci=cycInfo(k),fr=Object.keys(S.fridge).filter(id=>prod(id));sugCache=[];sugCyc=false;
   const A=fr.length?fridgeIdeas(rem,ci):[],B=recipeIdeas(rem,ci),inHouse=B.filter(r=>r.miss.length<=1),N=8;
@@ -1832,11 +1830,12 @@ function viewIdeas(){
   const zk=Object.keys(inHuis()).map(id=>prod(id)).filter(p=>p.cat==='eiwit'||p.cat==='groente').map(p=>kort(p.id)).sort((a,b)=>hsh(a+sugN+k)-hsh(b+sugN+k)).slice(0,2).join(' ')||'snel gezond avondeten';
   let i=0;const q=goals().quiz;
   return '<section class="hero"><div class="wrap">'+isegHTML()+'<div class="dayline"><button class="icon-btn" data-nav="-1" aria-label="Vorige dag">'+I.l+'</button><h2>Waar heb je zin in?<small>'+(rem.kcal>0?'nog '+n0(rem.kcal)+' kcal over':'je zit op je doel')+' · '+esc(nice(k))+'</small></h2><button class="icon-btn" data-nav="1" aria-label="Volgende dag">'+I.r+'</button></div>'+
-  '<div class="doe2"><button class="hoofd" data-pick="finish">'+I.ok+'<b>Maak mijn dag af</b><small>past bij wat je over hebt</small></button><button data-pick="swipe"><span class="pti sw" aria-hidden="true"><i></i><i></i><i></i></span><b>Inspireer me</b><small>swipe door ideeën</small></button></div>'+
-  '<div class="chips scroll" aria-label="Filter de ideeën">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar'],['huis','Alles in huis'],['15','Klaar in 15 min'],['kliek','Kliekjes']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v&&(v||!st.want)?'sel':'')+'">'+n+'</button>'+(v?'':[['snack','Snack'],['maaltijd','Maaltijd']].map(([w,l])=>'<button data-want="'+w+'" class="'+(st.want===w?'sel':'')+'">'+l+'</button>').join(''))).join('')+'</div>'+
+  '<div class="big2"><button data-want="snack" class="'+(st.want==='snack'?'sel':'')+'">Snack<small>klein tussendoortje</small></button><button data-want="maaltijd" class="'+(st.want==='maaltijd'?'sel':'')+'">Maaltijd<small>ontbijt, lunch of diner</small></button></div>'+
+  '<div class="chips scroll">'+[['','Alles'],...(gDay(k).isTrain?[['voor','Voor de training'],['na','Na de training']]:[]),['zoet','Zoet'],['hartig','Hartig'],['licht','Licht en fris'],['warm','Warm'],['snel','Snel klaar'],['huis','Alles in huis'],['15','Klaar in 15 min'],['kliek','Kliekjes']].map(([v,n])=>'<button data-mood="'+v+'" class="'+(st.mood===v?'sel':'')+'">'+n+'</button>').join('')+'</div>'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="btn sm" data-fridgeopen>Mijn koelkast · '+fr.length+'</button>'+(ci?'<button class="cyc" data-cycinfo><i style="background:'+ci.P.kleur+'"></i>'+ci.P.n+'</button>':'')+'</div></div></section>'+
   '<main class="wrap">'+(q?'':'<button class="banner" data-quiz>'+I.spark+'<span>Doe de korte quiz, dan worden de ideeën persoonlijker</span>'+I.r+'</button>')+
-  (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+weekLink+'</main>':'')+(st.mood==='kliek'?'':
+  '<div class="ptiles"><button data-pick="swipe"><span class="pti sw"><i></i><i></i><i></i></span><b>Wat eten we?</b><small>swipe door ideeën</small></button><button data-pick="slot"><span class="pti sl">'+I.spark+'</span><b>Verras me</b><small>drie voorstellen</small></button><button data-pick="finish"><span class="pti fi">'+I.ok+'</span><b>Maak mijn dag af</b><small>precies passend</small></button><button data-pick="week"><span class="pti wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><b>Weekmenu</b><small>gooi de dobbelsteen</small></button></div>'+
+  (st.mood==='kliek'?'<h2 class="sec">Kliekjes van gisteren</h2><p class="lead">Restjes opmaken: lekker en zonde om weg te gooien.</p>'+kliekHTML(k)+'</main>':'')+(st.mood==='kliek'?'':
   nuHTML(k,{A,B})+
   (()=>{const L=canMake();if(!L.length)return '';const nA=L.filter(x=>x.hv.all).length;
     return '<h2 class="sec">Nu te maken uit je receptenboek</h2><p class="lead">'+(nA?nA+(nA===1?' recept kan':' recepten kan')+' je meteen maken, zonder extra boodschappen.':'Hiervoor mis je nog maar één of twee dingen.')+'</p><div class="carousel rcar">'+L.map(x=>recCardHTML(x,x.hv)).join('')+'</div>'})()+
@@ -1845,7 +1844,7 @@ function viewIdeas(){
   '<div class="sech"><h2 class="sec">Om eens te maken</h2><button class="btn sm" data-sugnew aria-label="Andere ideeën tonen">'+I.spark+'Andere</button></div><p class="lead">Wat je mist, zet je met één tik op je boodschappenlijst.</p>'+
   (other.length?'<div class="carousel">'+other.slice(0,N).map(s=>sugCard(s,i++)).join('')+'</div>':'<div class="card">Geen extra ideeën voor deze keuze.</div>')+
   '<h2 class="sec">Zoek op het internet</h2><p class="lead">Zie je iets lekkers? Kopieer de link en plak hem bij Recepten. Dan staat het in jouw boek.</p><div class="weblinks">'+[['Dagelijkse Kost','dagelijksekost.vrt.be'],['Libelle Lekker','libelle-lekker.be'],['Allerhande','ah.be/allerhande'],['Overal','']].map(([n,h])=>'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(zoekWeb((h?'site:'+h+' ':'')+'recept '+zk))+'">'+I.link+n+'</a>').join('')+'</div><p class="note">Zoekt nu op: '+esc(zk)+'.</p>'+
-  '<p class="note">Hoeveelheden zijn afgerond op hele sneden, stuks of 5 gram. Voedingswaarden zijn gemiddelden.</p>'+weekLink+'</main>');
+  '<p class="note">Hoeveelheden zijn afgerond op hele sneden, stuks of 5 gram. Voedingswaarden zijn gemiddelden.</p></main>');
 }
 function addSug(ix){
   const s=sugCache[ix];if(!s)return;
@@ -1927,7 +1926,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=60;
+const APPV=61;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -2980,7 +2979,7 @@ function bloomHTML(){
 /* proefboekje */
 const tasted=()=>dstats().rids;
 
-/* ---------- Inspireer me (swipe-kaarten), maak mijn dag af, weekmenu ---------- */
+/* ---------- Wat eten we? swipe-kiezer, verras me, maak mijn dag af, weekmenu ---------- */
 const taste=()=>goals().taste||{};
 function fitLine(m,k){const g=gDay(k),rem=remaining(k),left=Math.round(rem.kcal-m.kcal),pp=Math.round((g.p-rem.p+m.p)/(g.p||1)*100);
   return 'Vult je eiwit tot '+Math.min(pp,199)+'% · '+(left>=0?'laat nog '+n0(left)+' kcal over':n0(-left)+' kcal boven je doel')}
@@ -3006,7 +3005,7 @@ function pickCardHTML(x,k,cls){return '<article class="pk'+(cls?' '+cls:'')+'"><
 function openSwipe(){
   const k=st.date;let L=pickPool(k).slice(0,24),i=0;
   const draw=()=>{const rest=L.slice(i,i+3);
-    sheet('Inspireer me',rest.length?'<p class="lead" style="margin-top:0">Veeg naar rechts als je er zin in hebt, naar links voor "vandaag niet".</p><div class="pstack">'+rest.map((x,j)=>pickCardHTML(x,k,'d'+j)).reverse().join('')+'<span class="pyes" aria-hidden="true">Lekker</span><span class="pno" aria-hidden="true">Vandaag niet</span></div><div class="pbtns"><button class="pbn no" data-pno aria-label="Vandaag niet">'+I.x+'</button><button class="pbn yes" data-pyes aria-label="Lekker, kiezen">'+I.ok+'</button></div><p class="note" style="text-align:center">'+(L.length-i)+' ideeën over · ik onthoud wat je graag eet</p>':'<div class="card empty">'+ILL.bowl+'<b>Dat waren ze allemaal</b><p>Kies een andere filter bij Ideeën, of kijk later nog eens.</p></div>','Op basis van wat je vandaag nog over hebt');
+    sheet('Wat eten we?',rest.length?'<p class="lead" style="margin-top:0">Veeg naar rechts als je er zin in hebt, naar links voor "vandaag niet".</p><div class="pstack">'+rest.map((x,j)=>pickCardHTML(x,k,'d'+j)).reverse().join('')+'<span class="pyes" aria-hidden="true">Lekker</span><span class="pno" aria-hidden="true">Vandaag niet</span></div><div class="pbtns"><button class="pbn no" data-pno aria-label="Vandaag niet">'+I.x+'</button><button class="pbn yes" data-pyes aria-label="Lekker, kiezen">'+I.ok+'</button></div><p class="note" style="text-align:center">'+(L.length-i)+' ideeën over · ik onthoud wat je graag eet</p>':'<div class="card empty">'+ILL.bowl+'<b>Dat waren ze allemaal</b><p>Kies andere filters bij Ideeën, of probeer "Verras me".</p></div>','Op basis van wat je vandaag nog over hebt');
     const top=$('#sh .pk.d0');if(!top)return;let sx=null,dx=0;
     const fly=dir=>{top.style.transition='transform .32s ease-in,opacity .32s';top.style.transform='translateX('+dir*130+'%) rotate('+dir*18+'deg)';top.style.opacity='0';buzzP(8);
       const x=L[i];setTimeout(()=>{if(dir>0){closeSheet();useCard(x,k)}else{const T=taste();saveSet({taste:{...T,[x.name]:Math.max(-3,(T[x.name]||0)-1)}});i++;draw()}},REDUCED()?0:300)};
@@ -3017,6 +3016,16 @@ function openSwipe(){
     $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('pyes' in b.dataset)fly(1);if('pno' in b.dataset)fly(-1)};
   };
   draw();
+}
+/* C2 verras me: drie rollen die één voor één stoppen */
+function openSlot(){
+  const k=st.date,P=pickPool(k).slice(0,18);if(P.length<3){toast('Te weinig ideeën voor deze keuze. Kies andere filters.');return}
+  const pick=[0,1,2].map(j=>P[(j*5+Math.floor(Math.random()*5))%P.length]).filter((x,j,a)=>a.indexOf(x)===j);while(pick.length<3)pick.push(P[pick.length]);
+  const reel=(j)=>{const seq=[];for(let n=0;n<8;n++)seq.push(P[(n*3+j*7)%P.length]);seq.push(pick[j]);return '<div class="reel"><div class="strip2" style="--n:'+(seq.length-1)+';--d:'+(1.1+j*.45)+'s">'+seq.map(x=>'<span>'+dishSVG(x.name,x.cat,x.ings)+'</span>').join('')+'</div></div>'};
+  sheet('Verras me','<div class="slot3">'+[0,1,2].map(reel).join('')+'</div><div class="slotpick">'+pick.map((x,j)=>'<button class="slp" data-slp="'+j+'" style="--j:'+j+'"><b>'+esc(x.name)+'</b><small>'+n0(x.m.kcal)+' kcal · '+n0(x.m.p)+' g eiwit</small><small class="pkf">'+esc(fitLine(x.m,k))+'</small></button>').join('')+'</div><div class="actions"><button class="btn" data-slagain>'+I.spark+'Nog eens draaien</button></div>','Drie voorstellen die passen bij je dag');
+  buzzP([6,40,6,40,6]);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#sh').querySelectorAll('.strip2').forEach(s=>s.classList.add('go'))));
+  $('#sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.slp!=null){closeSheet();useCard(pick[+b.dataset.slp],k)}if('slagain' in b.dataset)openSlot()};
 }
 /* C5 maak mijn dag af */
 function openFinish(){
@@ -3928,11 +3937,11 @@ document.addEventListener('click',e=>{
   if(d.adjust){const g=goals();saveSet({kcal:g.kcal+ +d.adjust});toast('Dagdoel is nu '+n0(g.kcal+ +d.adjust)+' kcal');return}
   if(d.syncw){saveSet({w:+d.syncw});toast('Gewicht bijgewerkt. Kijk bij je doelen of je het advies wilt overnemen.','Doelen',openGoals);return}
   if(d.want!=null){st.want=st.want===d.want?null:d.want;render();return}
-  if(d.mood!=null){st.mood=d.mood;if(!d.mood)st.want=null;render();return}
+  if(d.mood!=null){st.mood=d.mood;render();return}
   if('fridgeopen' in d){openFridge();return}
   if('coachrep' in d){openCoachRep(14);return}
   if('maatje' in d){openMaatje(goals().maatje?null:'look');return}
-  if(d.pick){const f={swipe:openSwipe,finish:openFinish,week:()=>{wkMenu=null;openWeekMenu()}}[d.pick];if(f)f();return}
+  if(d.pick){const f={swipe:openSwipe,slot:openSlot,finish:openFinish,week:()=>{wkMenu=null;openWeekMenu()}}[d.pick];if(f)f();return}
   if(d.kliek){const y=addD(st.date,-1),i=dayItems(y).find(x=>x.id===d.kliek);if(i){addWithUndo(st.date,[copyIt(i,i.slot)],'Restje staat op je dag');buzzP(10)}return}
   if('haptic' in d){const on=goals().haptic===false;saveSet({haptic:on});if(on)buzzP(15);toast(on?'Zacht trillen staat aan':'Zacht trillen staat uit');return}
   if('chopen' in d){openChallenge();return}

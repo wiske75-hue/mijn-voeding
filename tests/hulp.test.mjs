@@ -1,4 +1,4 @@
-/* Typen in gewone woorden, tijdslimiet van 6 seconden, gescande producten en de twee hoofdknoppen (v60). In een echte browser. */
+/* Typen in gewone woorden, tijdslimiet van 6 seconden, gescande producten en de tegels bij Ideeën (v60). In een echte browser. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -88,12 +88,12 @@ test('recept in het Engels: vertaaldienst traag → recept staat er toch, met ee
   const EN = '<html><body><h1>Tomato soup</h1><h2>Ingredients</h2><ul><li>500 g tomatoes</li><li>1 large onion, chopped</li><li>2 cups of water</li></ul><h2>Instructions</h2><p>Add the onion and the tomatoes to the pan and cook for 20 minutes.</p><p>Stir in the salt and pepper, then serve with the bread.</p></body></html>' + ' '.repeat(400);
   const p = await open({ 'r.jina.ai': { body: EN, contentType: 'text/html' }, mymemory: 'hang' }); await p.evaluate(() => openRecipeForm()); await p.fill('#rimp', 'https://www.voorbeeld.com/soup'); await p.click('#rimpgo'); await p.waitForSelector('#rtrgo', { timeout: 9000 }); assert.match(await p.inputValue('#ring'), /tomatoes/); await klaar(p);
 });
-test('ideeën: twee hoofdknoppen, weekmenu onderaan en bij Week, quiz enkel zolang ze niet is ingevuld', { skip }, async () => {
+test('ideeën: vier tegels, weekmenu ook bij Week, quiz enkel zolang ze niet is ingevuld', { skip }, async () => {
   const p = await open(); await p.evaluate(() => { saveSet({ quiz: null }); st.tab = 'ideeen'; st.iseg = 'ideeen'; render(); });
-  assert.deepEqual(await p.$$eval('.doe2 [data-pick]', L => L.map(x => x.querySelector('b').textContent)), ['Maak mijn dag af', 'Inspireer me']); assert.equal(await p.locator('#view [data-quiz]').count(), 1);
+  assert.deepEqual(await p.$$eval('.ptiles [data-pick]', L => L.map(x => x.querySelector('b').textContent)), ['Wat eten we?', 'Verras me', 'Maak mijn dag af', 'Weekmenu']); assert.equal(await p.locator('#view [data-quiz]').count(), 1);
   await p.click('[data-pick="swipe"]'); assert.ok(await p.locator('.pstack .pk').count()); await p.evaluate(() => closeSheet()); await p.click('[data-pick="finish"]'); assert.match(await p.textContent('#sh h3'), /Maak mijn dag af/); await p.evaluate(() => closeSheet());
-  await p.click('.wklink button'); assert.equal(await p.locator('.wkr').count(), 7); await p.evaluate(() => closeSheet());
-  await p.click('[data-want="snack"]'); assert.equal(await p.evaluate(() => st.want), 'snack'); await p.click('[data-mood=""]'); assert.equal(await p.evaluate(() => st.want), null);
+  await p.click('[data-pick="slot"]'); assert.equal(await p.locator('.slp').count(), 3); await p.evaluate(() => closeSheet()); await p.click('.ptiles [data-pick="week"]'); assert.equal(await p.locator('.wkr').count(), 7); await p.evaluate(() => closeSheet());
+  await p.click('[data-want="snack"]'); assert.equal(await p.evaluate(() => st.want), 'snack'); await p.click('[data-want="snack"]'); assert.equal(await p.evaluate(() => st.want), null);
   await p.click('#view [data-quiz]'); for (let i = 0; i < 15 && await p.locator('.qz').count(); i++) { const n = await p.locator('#qn').count(); await p.locator('.qz button').first().click(); if (n) await p.click('#qn'); }
   await p.evaluate(() => closeSheet()); await p.waitForFunction(() => !document.querySelector('#view [data-quiz]')); await p.reload(); await p.waitForFunction(() => geladen); await p.evaluate(() => { st.tab = 'ideeen'; st.iseg = 'ideeen'; render(); }); assert.equal(await p.locator('#view [data-quiz]').count(), 0);
   await p.evaluate(() => { st.tab = 'meer'; st.mseg = 'instellingen'; render(); }); await p.click('#view [data-quiz]'); await p.click('#qagain'); assert.equal(await p.locator('.qz').count(), 1);
