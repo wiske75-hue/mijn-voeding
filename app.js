@@ -3,7 +3,7 @@
 /* ---------- Hulpjes ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf0=new Intl.NumberFormat('nl-BE',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('nl-BE',{maximumFractionDigits:1});
+const nf0=new Intl.NumberFormat('nl-BE',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('nl-BE',{maximumFractionDigits:1}),nf2=new Intl.NumberFormat('nl-BE',{maximumFractionDigits:2});
 const n0=x=>nf0.format(Math.round(x||0)),n1=x=>nf1.format(x||0);
 const num=v=>{let x=String(v??'').trim().replace(/\s/g,'');if(!x)return 0;
   if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(x))x=x.replace(/\./g,'').replace(',','.');
@@ -1510,6 +1510,20 @@ function weekCh(x,L){const p=L.find(y=>y.w===addD(x.w,-7));return p?x.avg-p.avg:
    Eindstand min beginstand, gedeeld door het echte aantal weken: een week zonder metingen telt dus gewoon mee in de tijd. */
 function gewTempo(){const L=gewWeken();if(L.length<2)return null;const b=L[L.length-1],a=L.find(x=>x.w>=addD(b.w,-28)),wk=diffD(b.w,a.w)/7;if(!wk)return null;
   const R=L.filter(x=>x.w>=a.w),kg=(b.avg-a.avg)/wk;return {a,b,wk,kg,pct:kg/a.avg*100,dun:R.some(x=>x.n<2),oud:diffD(monday(today()),b.w)>21}}
+/* Tempo sinds de start: de rechte lijn die het best door ALLE weekgemiddelden past, ook door de lopende week.
+   Zo bepaalt één uitschieter het tempo niet. Een week met maar één of twee metingen weegt minder door. kg = verandering per week. */
+function gewLijn(){const L=weekAvgs();if(L.length<2)return null;const P=L.map(x=>({x:diffD(x.w,L[0].w)/7,y:x.avg,g:Math.min(x.n,3)})),G=P.reduce((s,p)=>s+p.g,0),mx=P.reduce((s,p)=>s+p.g*p.x,0)/G,my=P.reduce((s,p)=>s+p.g*p.y,0)/G;
+  return {kg:P.reduce((s,p)=>s+p.g*(p.x-mx)*(p.y-my),0)/P.reduce((s,p)=>s+p.g*(p.x-mx)**2,0),n:L.length,oud:diffD(monday(today()),L[L.length-1].w)>21}}
+/* hoelang nog tot je streefgewicht, in woorden */
+function gewEta(rest){
+  if(Math.abs(rest)<.3)return 'Je zit op je streefgewicht!';
+  const g=goals(),T=gewLijn(),kg=x=>nf2.format(Math.abs(x))+' kg',duur=r=>{const w=Math.ceil(Math.abs(rest)/r-1e-9),d=addD(today(),w*7);return w>104?'<b>meer dan twee jaar</b>':'ongeveer <b>'+w+(w===1?' week':' weken')+'</b>, rond '+esc(nice(d))+(d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):'')};
+  const plan=g.doel==='afvallen'?.5:g.doel==='aankomen'?.25:g.doel==='recomp'?.2:0,gepland=plan?'Met het geplande tempo ('+kg(plan)+' per week) ben je er over '+duur(plan)+'.':'';
+  if(!T)return gepland+(gepland?' ':'')+'Vanaf je tweede week met metingen reken ik met je eigen tempo.';
+  if(T.oud)return 'Je woog je al even niet, dus je eigen tempo ken ik nu niet. '+gepland;
+  const r=Math.round(T.kg*100)/100;
+  if(Math.abs(r)>=.05&&Math.sign(r)===Math.sign(rest))return 'Je '+(r<0?'verliest':'komt')+' gemiddeld <b>'+kg(r)+' per week</b>'+(r<0?'':' bij')+', berekend uit al je '+T.n+' weekgemiddelden. Zo ben je er over '+duur(Math.abs(r))+'.'+(T.n<4?' Dit is nog een vroege schatting: met elke week wordt ze juister.':'');
+  return (Math.abs(r)<.05?'Volgens al je '+T.n+' weekgemiddelden blijft je gewicht ongeveer gelijk.':'Volgens al je '+T.n+' weekgemiddelden '+(r>0?'kom je '+kg(r)+' per week bij':'verlies je '+kg(r)+' per week')+', dus weg van je doel.')+' Daarmee kan ik nog geen aantal weken geven. '+gepland}
 const kgT=v=>{const r=Math.sign(v)*r1(Math.abs(v)+1e-9);return (r>0?'+':r<0?'−':'')+n1(Math.abs(r))+' kg'},pctT=v=>kgT(v).replace(' kg','%'),r1v=(a,b)=>r1(r1(a)-r1(b));
 function weightAdvice(){
   const g=goals(),t=gewTempo(),L=gewWeken();
@@ -1554,7 +1568,7 @@ function gewichtHTML(){
   const vak=(x,naam)=>'<div><span>'+naam+'</span><b>'+n1(x.avg)+' kg</b><small>'+nice(x.w).split(' ').slice(1).join(' ')+' – '+nice(addD(x.w,6)).split(' ').slice(1).join(' ')+'<br>'+x.n+(x.n===1?' meting':' metingen')+'</small></div>';
   const cyc=[...new Set(L.slice(-2).flatMap(x=>Array.from({length:7},(_,i)=>cycInfo(addD(x.w,i))).filter(Boolean).map(c=>c.ph)))].includes('men');
   return '<h2 class="sec" style="margin-top:0">Je gewicht per week</h2><div class="card gew">'+
-    (t?'<p class="gewk"><b>'+(stil?'Stabiel':kgT(t.kg))+'</b><span>'+(stil?'je gewicht verandert nauwelijks per week':'gemiddeld per week ('+pctT(t.pct)+')')+'</span></p><p class="note gewo">'+(t.wk>1?'Over '+t.wk+' weken: van '+n1(t.a.avg)+' naar '+n1(t.b.avg)+' kg.':'Gebaseerd op je laatste twee volle weken.')+'</p>':'')+
+    (t?'<p class="gewk"><b>'+(stil?'Stabiel':kgT(t.kg))+'</b><span>'+(stil?'je gewicht verandert nauwelijks per week':'gemiddeld per week, de laatste tijd ('+pctT(t.pct)+')')+'</span></p><p class="note gewo">'+(t.wk>1?'Over '+t.wk+' weken: van '+n1(t.a.avg)+' naar '+n1(t.b.avg)+' kg.':'Gebaseerd op je laatste twee volle weken.')+'</p>':'')+
     (p?'<div class="gewv">'+vak(p,'De week ervoor')+vak(b,'Laatste volle week')+'</div><p class="gewd">Verschil: <b>'+(r1(ch)===0?'geen':kgT(ch))+'</b></p>':b&&t?'<p class="note">In de week voor '+nice(b.w)+' woog je je niet. Daarom vergelijk ik met een vroegere week en verdeel ik het verschil over '+t.wk+' weken.</p>':'')+
     (p&&(p.n<2||b.n<2)?'<p class="note">Met één meting per week speelt toeval sterk mee. Drie of meer is beter.</p>':'')+
     (lopend?'<p class="note">Deze week loopt nog: '+n1(lopend.avg)+' kg na '+lopend.n+(lopend.n===1?' meting':' metingen')+'. Die telt mee zodra de week voorbij is.</p>':'')+
@@ -1584,14 +1598,10 @@ function viewProgress(){
       '<div class="card"><b>Cyclus bijhouden</b><p style="margin:8px 0 0">Vul de eerste dag van je menstruatie in. De app toont dan je fase op het eerste scherm en in de kalender, en stemt tips en suggesties af op wat je lichaam in die fase kan gebruiken.</p><div class="actions"><button class="btn pri" data-cycset>Cyclus instellen</button></div></div>')+'</main>'}
   const g=goals(),pair=pairOf(v),M=pair.map(m=>MEASURES.find(x=>x[0]===m)),rows=bodyRows(pair[0]);
   let top='';
-  if(v==='w'){const wa=weekAvgs(),vol=gewWeken(),cur=wa.length?(vol[vol.length-1]||wa[wa.length-1]).avg:null,start=wa.length?{v:wa[0].avg,d:wa[0].w}:null;
-    if(start&&cur!=null){const goal=g.streef?+g.streef:null,ch=cur-start.v;
+  if(v==='w'){const wa=weekAvgs(),vol=gewWeken(),cur=wa.length?(vol[vol.length-1]||wa[wa.length-1]).avg:null,start=rows.length?{v:+rows[0].v,d:rows[0].d}:null;
+    if(start&&cur!=null){const goal=g.streef?+g.streef:null,ch=r1v(cur,start.v);
       let bar='';if(goal!=null&&goal!==+start.v){const prog=Math.max(0,Math.min(100,(start.v-cur)/(start.v-goal)*100));bar='<div class="goalbar"><div class="tr"><i style="width:'+prog+'%"></i><b style="left:'+prog+'%"></b></div><div class="lbl"><span>Start '+n1(start.v)+' kg</span><span>Nu '+n1(cur)+' kg</span><span>Doel '+n1(goal)+' kg</span></div></div>'}
-      const T=gewTempo(),rate=T&&T.wk>=2&&!T.oud?T.kg:null,rest=goal!=null?goal-cur:null;let eta='';
-      if(rest!=null&&Math.abs(rest)>=.3){const dir=Math.sign(rest);let r=rate&&Math.sign(rate)===dir&&Math.abs(rate)>=.05?Math.abs(rate):null,src='je huidige tempo';
-        if(!r){r=g.doel==='afvallen'?.5:g.doel==='aankomen'?.25:g.doel==='recomp'?.2:null;src='het geplande tempo'}
-        if(r){const wks=Math.ceil(Math.abs(rest)/r);eta='Met '+src+' ('+n1(r)+' kg per week) ben je er over ongeveer <b>'+wks+' weken</b>, rond '+esc(nice(addD(today(),wks*7)))+'.'}}
-      else if(rest!=null)eta='Je zit op je streefgewicht!';
+      const eta=goal!=null?gewEta(goal-cur):'';
       top='<div class="kpis"><div class="kpi"><b>'+n1(cur)+' kg</b><span>gemiddeld</span></div><div class="kpi"><b>'+(r1(ch)===0?'0 kg':kgT(ch))+'</b><span>sinds '+pk(start.d).getDate()+' '+MON[pk(start.d).getMonth()]+'</span></div><div class="kpi"><b>'+(goal!=null?n1(Math.abs(goal-cur))+' kg':'–')+'</b><span>'+(goal!=null?'tot je doel':'geen doel')+'</span></div></div>'+bar+(eta?'<p style="margin:12px 0 0;opacity:.9">'+eta+'</p>':'')}}
   else if(rows.length){top='<div class="kpis">'+M.map(([m,n,u])=>{const r=bodyRows(m);if(!r.length)return '';const l=r[r.length-1],f=r[0];return '<div class="kpi"><b>'+n1(l.v)+' '+u+'</b><span>'+(pair.length>1?esc(n.split(' ').pop())+' · ':'')+(r.length>1?(l.v-f.v>0?'+':'')+n1(l.v-f.v)+' sinds start':'eerste meting')+'</span></div>'}).join('')+'</div>'}
   return head+top+'</div></section><main class="wrap">'+(v==='w'?gewichtHTML()+(rows.length?'<h2 class="sec">Verloop</h2>':''):'')+
@@ -1926,7 +1936,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=61;
+const APPV=62;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));

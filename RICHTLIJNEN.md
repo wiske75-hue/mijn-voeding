@@ -288,3 +288,9 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 - **Typen:** `nlDelen` knipt de zin, `zoekNL` vindt het product, `parseNL` rekent. Gewone woorden staan in `NLW` (los van `SYN`, dat is voor recepten). Hoeveelheden voor beleg (`BELEG`) en melk of suiker in de koffie (`INKOFFIE`) gelden per boterham of tas. Nieuw woord? Zet er een zin bij in `tests/hulp.test.mjs`.
 - **Ideeën:** de vier tegels en de grote knoppen Snack en Maaltijd blijven. Een versie met twee hoofdknoppen (v60) vond de gebruiker minder handig; niet opnieuw invoeren zonder dat erom gevraagd wordt.
 - **Namen** bovenaan een bestand moeten uniek zijn over alle bestanden heen: een functie in `app.js` met de naam van een functie in `store.js` neemt die over en dan opent de app niet meer.
+
+## Start en tempo bij Lichaam (v62)
+
+- **Start** is de allereerste meting, niet het eerste weekgemiddelde.
+- **Tempo en aantal weken** bovenaan komen uit `gewLijn()`: alle weekgemiddelden, ook de lopende week. Gaat het gewicht niet richting doel, dan zeggen we dat en verzinnen we geen aantal weken.
+- **Advies over het dagdoel** blijft op `gewTempo()` (laatste volle weken): daar telt wat er nu gebeurt.

@@ -104,3 +104,15 @@ test('geen dubbele namen tussen de bestanden: anders overschrijft het ene stuk c
   const N = {}; for (const f of ['data', 'ideeen', 'tips', 'store', 'dieren', 'app']) for (const m of readFileSync(R + f + '.js', 'utf8').matchAll(/^(?:async )?(?:function|const|let|var) ([\w$]+)/gm)) (N[m[1]] ||= new Set()).add(f);
   assert.deepEqual(Object.entries(N).filter(([, s]) => s.size > 1).map(([n, s]) => n + ': ' + [...s]), []);
 });
+test('gewicht: start is de allereerste meting, tempo en weken uit alle weekgemiddelden', { skip }, async () => {
+  const p = await open(), zet = (L, o = {}) => p.evaluate(([L, o]) => { Object.keys(S.body).forEach(d => del('body', d)); const M = monday(today()); L.forEach(([w, d, v]) => put('body', addD(M, -7 * w + d), { w: v })); saveSet({ doel: 'recomp', streef: 74, ...o }); st.tab = 'voortgang'; st.pv = 'lichaam'; st.pm = 'w'; render(); return [document.querySelector('.goalbar .lbl').textContent, document.querySelector('.hero').textContent, gewLijn() && Math.round(gewLijn().kg * 1000) / 1000]; }, [L, o]);
+  await p.clock.setFixedTime(new Date('2026-12-30T12:00:00'));
+  let r = await zet([[1, 1, 80.3], [1, 3, 79.8], [1, 5, 79.3], [0, 0, 79.6], [0, 1, 79.6], [0, 2, 79.6]]);
+  assert.match(r[0], /Start 80,3 kgNu 79,8 kgDoel 74 kg/); assert.equal(r[2], -.2); assert.match(r[1], /−0,5 kgsinds 22 dec/); assert.match(r[1], /verliest gemiddeld 0,2 kg per week, berekend uit al je 2 weekgemiddelden\. Zo ben je er over ongeveer 29 weken, rond .* 2027/);
+  /* vijf weken: alle weken tellen, ook die langer geleden dan vier weken */
+  r = await zet([8, 7, 6, 5, 4, 3, 2, 1].flatMap(w => [0, 2, 4].map(d => [w, d, 78 + w * .4]))); assert.equal(r[2], -.4); assert.match(r[1], /al je 8 weekgemiddelden/); assert.doesNotMatch(r[1], /vroege schatting/);
+  r = await zet([[2, 1, 79], [1, 1, 79.5]]); assert.match(r[1], /weg van je doel\. Daarmee kan ik nog geen aantal weken geven/);
+  r = await zet([[2, 1, 79], [1, 1, 79]]); assert.match(r[1], /ongeveer gelijk/);
+  r = await zet([[0, 1, 79]]); assert.match(r[1], /geplande tempo.*tweede week/); assert.equal(r[2], null);
+  r = await zet([[2, 1, 70], [1, 1, 70.5]], { doel: 'aankomen' }); assert.match(r[1], /komt gemiddeld 0,5 kg per week bij/); await klaar(p);
+});
