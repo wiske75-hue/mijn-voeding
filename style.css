@@ -1571,3 +1571,4 @@ p.trx{padding:12px 16px}
 .syncst a{color:var(--acct);font-weight:700}
 .offchk{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:var(--t-s);line-height:1.4}.offchk .fr{flex:none}
 .mis small{display:block;margin-top:4px}.mis .actions{padding-bottom:0}
+.startb{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px}

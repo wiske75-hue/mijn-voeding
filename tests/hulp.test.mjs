@@ -116,3 +116,13 @@ test('gewicht: start is de allereerste meting, tempo en weken uit alle weekgemid
   r = await zet([[0, 1, 79]]); assert.match(r[1], /geplande tempo.*tweede week/); assert.equal(r[2], null);
   r = await zet([[2, 1, 70], [1, 1, 70.5]], { doel: 'aankomen' }); assert.match(r[1], /komt gemiddeld 0,5 kg per week bij/); await klaar(p);
 });
+test('startgewicht aanpassen: vroegere meting erbij, voorstel uit doelen, ongedaan maken', { skip }, async () => {
+  const p = await open(); await p.setViewportSize({ width: 320, height: 740 }); await p.clock.setFixedTime(new Date('2026-12-30T12:00:00'));
+  await p.evaluate(() => { Object.keys(S.body).forEach(d => del('body', d)); put('body', '2026-12-22', { w: 79.8, taille: 80 }); put('body', '2026-12-28', { w: 79.6 }); saveSet({ doel: 'recomp', streef: 74, w: 80.6 }); st.tab = 'voortgang'; st.pv = 'lichaam'; st.pm = 'w'; render(); });
+  const lbl = () => p.locator('.goalbar .lbl').textContent(); await p.waitForTimeout(80); assert.match(await lbl(), /Start 79,8/);
+  assert.ok((await p.locator('[data-startw]').boundingBox()).height >= 44);
+  await p.click('[data-startw]'); await p.click('#swh'); await p.click('#ok'); await p.waitForTimeout(80); assert.match(await lbl(), /Start 80,6/);
+  assert.deepEqual(await p.evaluate(() => S.body['2026-12-21']), { w: 80.6 }); await p.click('#toast button'); await p.waitForTimeout(80); assert.match(await lbl(), /Start 79,8/);
+  await p.click('[data-startw]'); await p.fill('#sw', '80,2'); await p.fill('#sd', '2026-12-25'); await p.click('#ok'); assert.equal(await p.evaluate(() => S.body['2026-12-25']), undefined);
+  await p.fill('#sd', '2026-12-22'); await p.click('#ok'); await p.waitForTimeout(80); assert.match(await lbl(), /Start 80,2/); assert.equal(await p.evaluate(() => S.body['2026-12-22'].taille), 80); await klaar(p);
+});

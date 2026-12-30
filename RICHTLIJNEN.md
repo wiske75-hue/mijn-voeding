@@ -291,6 +291,6 @@ Bron: [taste-skill](https://github.com/Leonxlnx/taste-skill), de delen *taste-co
 
 ## Start en tempo bij Lichaam (v62)
 
-- **Start** is de allereerste meting, niet het eerste weekgemiddelde.
+- **Start** is de allereerste meting, niet het eerste weekgemiddelde. `openStart()` (v63) bewaart geen apart getal, maar voegt een vroegere meting toe of verbetert de eerste.
 - **Tempo en aantal weken** bovenaan komen uit `gewLijn()`: alle weekgemiddelden, ook de lopende week. Gaat het gewicht niet richting doel, dan zeggen we dat en verzinnen we geen aantal weken.
 - **Advies over het dagdoel** blijft op `gewTempo()` (laatste volle weken): daar telt wat er nu gebeurt.

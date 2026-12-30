@@ -1602,7 +1602,7 @@ function viewProgress(){
     if(start&&cur!=null){const goal=g.streef?+g.streef:null,ch=r1v(cur,start.v);
       let bar='';if(goal!=null&&goal!==+start.v){const prog=Math.max(0,Math.min(100,(start.v-cur)/(start.v-goal)*100));bar='<div class="goalbar"><div class="tr"><i style="width:'+prog+'%"></i><b style="left:'+prog+'%"></b></div><div class="lbl"><span>Start '+n1(start.v)+' kg</span><span>Nu '+n1(cur)+' kg</span><span>Doel '+n1(goal)+' kg</span></div></div>'}
       const eta=goal!=null?gewEta(goal-cur):'';
-      top='<div class="kpis"><div class="kpi"><b>'+n1(cur)+' kg</b><span>gemiddeld</span></div><div class="kpi"><b>'+(r1(ch)===0?'0 kg':kgT(ch))+'</b><span>sinds '+pk(start.d).getDate()+' '+MON[pk(start.d).getMonth()]+'</span></div><div class="kpi"><b>'+(goal!=null?n1(Math.abs(goal-cur))+' kg':'–')+'</b><span>'+(goal!=null?'tot je doel':'geen doel')+'</span></div></div>'+bar+(eta?'<p style="margin:12px 0 0;opacity:.9">'+eta+'</p>':'')}}
+      top='<div class="kpis"><div class="kpi"><b>'+n1(cur)+' kg</b><span>gemiddeld</span></div><div class="kpi"><b>'+(r1(ch)===0?'0 kg':kgT(ch))+'</b><span>sinds '+pk(start.d).getDate()+' '+MON[pk(start.d).getMonth()]+'</span></div><div class="kpi"><b>'+(goal!=null?n1(Math.abs(goal-cur))+' kg':'–')+'</b><span>'+(goal!=null?'tot je doel':'geen doel')+'</span></div></div>'+bar+'<button class="linkb startb" data-startw>Startgewicht aanpassen</button>'+(eta?'<p style="margin:4px 0 0;opacity:.9">'+eta+'</p>':'')}}
   else if(rows.length){top='<div class="kpis">'+M.map(([m,n,u])=>{const r=bodyRows(m);if(!r.length)return '';const l=r[r.length-1],f=r[0];return '<div class="kpi"><b>'+n1(l.v)+' '+u+'</b><span>'+(pair.length>1?esc(n.split(' ').pop())+' · ':'')+(r.length>1?(l.v-f.v>0?'+':'')+n1(l.v-f.v)+' sinds start':'eerste meting')+'</span></div>'}).join('')+'</div>'}
   return head+top+'</div></section><main class="wrap">'+(v==='w'?gewichtHTML()+(rows.length?'<h2 class="sec">Verloop</h2>':''):'')+
    (rows.length?'<div class="chips scroll" style="margin-top:0">'+[['14','2 weken'],['30','1 maand'],['90','3 maanden'],['180','6 maanden'],['365','1 jaar'],['all','Vanaf start']].filter(([k])=>st.perOpen||st.per===k).map(([k,n])=>'<button data-per="'+k+'" class="'+(st.per===k?'sel':'')+'">'+n+'</button>').join('')+(st.perOpen?'':'<button data-peropen class="ghost">Andere periode ▾</button>')+'</div><div class="card" style="padding:12px 8px 4px"><svg class="chart" id="chart" role="img" aria-label="Grafiek"></svg></div><p class="note">'+(v==='w'?'Grijze punten = metingen, bietenrode lijn = gemiddelde van volle weken'+(g.streef?', stippellijn = streefgewicht':'')+'.':pair.length>1?'Bosgroen = links, bietenrood = rechts.':'')+'</p>':'<div class="card empty">'+(v==='w'?ILL.chart:ILL.tape)+'<b>Nog geen metingen van '+esc(M.map(x=>x[1].toLowerCase()).join(' en '))+'</b><p>Meet altijd op hetzelfde moment van de dag, dan zie je hier mooi je verloop.</p><div class="actions"><button class="btn pri" data-bodyadd>'+I.plus+'Eerste meting</button></div></div>')+
@@ -1625,6 +1625,21 @@ function openBody(d0,focus){
     if(!Object.keys(o).length){toast('Vul minstens één waarde in');return}
     if(d0&&date!==d0)del('body',d0);put('body',date,{...(date!==d0?S.body[date]||{}:{}),...o});closeSheet();toast('Meting opgeslagen')};
   if(d0)$('#rm').onclick=()=>{const old=S.body[d0];del('body',d0);closeSheet();toast('Meting verwijderd','Ongedaan maken',()=>put('body',d0,old))};
+}
+/* Het startgewicht is altijd de allereerste meting. Aanpassen = een vroegere meting toevoegen, of de eerste verbeteren. */
+function openStart(){
+  const f=bodyRows('w')[0];if(!f)return;const mn=S.settings.main||{},dw=+mn.w,hint=dw>25&&Math.abs(dw-f.v)>=.1?dw:null;
+  sheet('Startgewicht','<p class="lead">Nu is je start '+n1(f.v)+' kg op '+nice(f.d)+', je eerste meting in de app.</p>'+
+   '<label class="f" for="sw">Met welk gewicht begon je? (kg)</label><input type="text" inputmode="decimal" id="sw" placeholder="'+n1(hint||f.v)+'">'+
+   (hint?'<button class="btn sm" id="swh" style="margin-top:8px">Neem '+n1(hint)+' kg uit mijn doelen</button>':'')+
+   '<label class="f" for="sd">Op welke dag was dat?</label><input type="date" id="sd" max="'+f.d+'" value="'+addD(f.d,-1)+'">'+
+   '<p class="note">Weet je de dag niet precies? Een schatting is goed genoeg, maar ze telt mee voor je tempo. Kies '+nice(f.d)+' als je die eerste meting wilt verbeteren.</p>'+
+   '<div class="actions"><button class="btn pri" id="ok">Opslaan</button></div>');
+  if(hint)$('#swh').onclick=()=>{$('#sw').value=n1(hint)};
+  $('#ok').onclick=()=>{const w=num($('#sw').value),d=$('#sd').value;
+    if(!(w>25&&w<350)){toast('Vul je gewicht in kilo in, bijvoorbeeld 80,4');return}
+    if(!d||d>f.d){toast('Kies '+nice(f.d)+' of een dag ervoor');return}
+    const old=S.body[d];put('body',d,{...(old||{}),w:r1(w)});closeSheet();toast('Startgewicht '+n1(w)+' kg opgeslagen','Ongedaan maken',()=>old?put('body',d,old):del('body',d))};
 }
 let chartRO=null;
 /* vloeiende lijn door alle punten (zonder over- of onderschieten) */
@@ -1936,7 +1951,7 @@ function openShopMeal(){
 }
 
 /* ---------- MEER ---------- */
-const APPV=62;
+const APPV=63;
 function viewMore(){
   const seg=st.mseg;let body='';
   if(seg==='maaltijden'){const ms=Object.entries(S.meals).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -3942,6 +3957,7 @@ document.addEventListener('click',e=>{
   if('copyweek' in d){copyWeek();return}
   if(d.pv){st.pv=d.pv;render();return}
   if(d.per){st.per=d.per;st.perOpen=false;render();return}
+  if('startw' in d){openStart();return}
   if('bodyadd' in d){openBody(null,focusFor(pvEff()));return}
   if(d.bodyedit){openBody(d.bodyedit,focusFor(pvEff()));return}
   if(d.adjust){const g=goals();saveSet({kcal:g.kcal+ +d.adjust});toast('Dagdoel is nu '+n0(g.kcal+ +d.adjust)+' kcal');return}
@@ -4071,6 +4087,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     gevraagd=w;toast('Er is een nieuwe versie','Vernieuwen',async()=>{try{await allesBewaard()}catch(e){gevraagd=null;setTimeout(()=>{toast('Nog niet alles is opgeslagen. Ik vraag het zo opnieuw.');setTimeout(()=>vraag(w),6000)},50);return}if(w.state!=='installed')return location.reload();herlaad=true;w.postMessage('vernieuw')},20000)};
   sw.register('sw.js').then(r=>{if(r.waiting)vraag(r.waiting);
     r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(()=>vraag(w),1000)})});
-    let laatst=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-laatst>36e5){laatst=Date.now();r.update().catch(()=>{})}});
+    let laatst=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-laatst>3e5){laatst=Date.now();r.update().catch(()=>{})}});
   }).catch(()=>{})}
 }
